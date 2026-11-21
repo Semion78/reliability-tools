@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Model Training Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,600;1,400&display=swap">
+<style>
+/* Layout: example strip on top, then a sticky settings rail (left) beside the training and results column (right); stacks on phones. Dark-first lab-notebook palette shared with the other reliability tools. */
+:root{
+  --bg:#0f1a2b; --panel:#162540; --panel2:#1c2e4d; --line:#2b4166; --grid:rgba(147,163,191,.16);
+  --fg:#e8edf5; --muted:#93a3bf; --amber:#e7b04a; --teal:#2ec4a6; --red:#e8626a; --blue:#6aa3f0; --violet:#c792ea;
+  --display:"Source Serif 4",Georgia,serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f3f5f9; --panel:#ffffff; --panel2:#eef2f8; --line:#d3dbe8; --grid:rgba(19,33,58,.09); --fg:#13213a; --muted:#5a6a86; --amber:#a8720f; --teal:#11806c; --red:#c4434b; --blue:#2f6fc4; --violet:#8a4fc8; color-scheme:light }}
+:root[data-theme="light"]{
+  --bg:#f3f5f9; --panel:#ffffff; --panel2:#eef2f8; --line:#d3dbe8; --grid:rgba(19,33,58,.09); --fg:#13213a; --muted:#5a6a86; --amber:#a8720f; --teal:#11806c; --red:#c4434b; --blue:#2f6fc4; --violet:#8a4fc8; color-scheme:light }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-block:26px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+h1{font:600 clamp(26px,3.6vw,34px)/1.1 var(--display);margin:0;text-wrap:balance}
+h1 small{display:block;font:italic 400 15.5px/1.45 var(--display);color:var(--muted);margin-top:6px;max-width:74ch}
+.eyebrow{font:500 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h2{font:600 11.5px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+h3{font:600 18px/1.25 var(--display);margin:0 0 6px;text-wrap:balance}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5;max-width:86ch}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:var(--fg)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13.5px}
+.btn:hover{border-color:var(--amber)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#14203a;font-weight:600;min-width:92px}
+:root[data-theme="light"] .btn.primary{color:#fff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .btn.primary{color:#fff}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:13.5px}
+
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 18px}
+.ex{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:grid;gap:3px;align-content:start}
+.ex:hover,.ex[aria-pressed="true"]{border-color:var(--amber)}
+.ex[aria-pressed="true"]{background:var(--panel2)}
+.ex .tag{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.ex b{font:600 15px/1.25 var(--display)}
+.ex span{font-size:12.5px;color:var(--muted)}
+.ex:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:940px){main{grid-template-columns:1fr}}
+aside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sl{margin-bottom:11px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:2px}
+.sl label output{font-family:var(--mono);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--amber);margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:5px 11px;cursor:pointer;color:var(--muted);font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--fg);font-weight:500}
+.field{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.checks{display:grid;gap:5px}
+.checks label{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
+.checks label span:last-child{font:11.5px var(--mono);color:var(--muted)}
+.checks input{accent-color:var(--amber);width:15px;height:15px;margin:0}
+.sub{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 3px}
+
+.verdict{border-left:4px solid var(--teal)}
+.verdict.sig{border-left-color:var(--amber)} .verdict.warn{border-left-color:var(--red)}
+.pill{display:inline-block;font:600 11.5px var(--body);letter-spacing:.04em;border-radius:999px;padding:3px 10px}
+.pill.sig{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--amber)}
+.pill.ns{background:color-mix(in srgb,var(--teal) 20%,transparent);color:var(--teal)}
+.pill.warn{background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
+.pill.run{background:color-mix(in srgb,var(--blue) 20%,transparent);color:var(--blue)}
+.read{font:italic 400 15.5px/1.55 var(--display);margin:10px 0 12px;max-width:80ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px}
+.kpi{background:var(--panel2);border-radius:8px;padding:9px 11px}
+.kpi b{display:block;font:500 20px/1.15 var(--mono);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.progress{height:4px;background:var(--panel2);border-radius:2px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:var(--amber);width:0}
+
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--muted);font:11px var(--mono)}
+.chart text.fg{fill:var(--fg)} .chart text.b{font-family:var(--body);font-size:12px}
+.tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12px;opacity:0;z-index:3;max-width:250px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:0 0 6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+.legend i.dot{width:9px;height:9px;border-radius:50%;vertical-align:-1px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.probe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:4px 18px;margin-top:10px}
+.tw{overflow-x:auto}
+table.res{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.res th{text-align:left;font:600 11px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+table.res td{padding:7px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);white-space:nowrap}
+table.res td:first-child{font-family:var(--body)}
+table.res th.n,table.res td.n{text-align:right}
+tr.hl td{background:color-mix(in srgb,var(--amber) 13%,transparent)}
+table.cm{border-collapse:separate;border-spacing:3px;font-size:13px;width:100%}
+table.cm th{font:500 11px var(--body);color:var(--muted);padding:2px 4px;text-align:center}
+table.cm th.r{text-align:right;white-space:nowrap}
+table.cm td{text-align:center;font:500 14px var(--mono);padding:9px 4px;border-radius:6px;min-width:54px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
+.stat{background:var(--panel2);border-radius:8px;padding:10px 12px;border-left:3px solid var(--line);font-size:13px}
+.stat b{display:block;font:600 11px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.stat .v{font:500 19px var(--mono)}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:12.5px;max-width:95ch}
+footer p{margin:5px 0} footer a{color:var(--amber)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Neural network · backpropagation · held-out pumps · missed faults · false alarms</p>
+    <h1>Model Training Lab<small>Watch a small neural network learn to tell a healthy centrifugal pump from bearing damage and cavitation, then judge it the way that matters: on pumps it has never seen, against a simple benchmark.</small></h1>
+  </header>
+
+  <p class="eyebrow" style="margin:18px 0 0">Worked examples · click to load</p>
+  <div class="examples" id="examples" role="group" aria-label="Worked examples"></div>
+
+  <main>
+    <aside>
+      <div class="card">
+        <h2>Fleet and labels</h2>
+        <div class="sl"><label for="pumps">Pumps with verified recordings <output id="pumpsO"></output></label><input type="range" id="pumps" min="6" max="30" step="1"></div>
+        <div class="sl"><label for="share">Pumps with a confirmed fault <output id="shareO"></output></label><input type="range" id="share" min="0.1" max="0.6" step="0.05"></div>
+        <div class="sl"><label for="noise">Sensor noise <output id="noiseO"></output></label><input type="range" id="noise" min="0.4" max="2" step="0.1"></div>
+        <div class="sl"><label for="pv">Pump-to-pump variation <output id="pvO"></output></label><input type="range" id="pv" min="0" max="2" step="0.1"></div>
+        <div class="row"><button type="button" class="btn" id="newFleet">Draw a new fleet</button></div>
+        <p class="note" id="dataNote"></p>
+      </div>
+      <div class="card">
+        <h2>Signals the model sees</h2>
+        <div class="checks" id="checks"></div>
+        <p class="note">Speed, flow and temperature are context. A healthy pump at high speed is louder than a damaged pump at low speed.</p>
+      </div>
+      <div class="card">
+        <h2>Network</h2>
+        <div class="field"><span>Hidden layers</span><div class="seg" id="layersSeg" role="group" aria-label="Hidden layers"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button></div></div>
+        <div class="sl"><label for="neurons">Neurons per hidden layer <output id="neuronsO"></output></label><input type="range" id="neurons" min="2" max="12" step="1"></div>
+        <div class="field"><span>Activation</span><div class="seg" id="actSeg" role="group" aria-label="Activation"><button type="button" data-v="tanh">tanh</button><button type="button" data-v="relu">ReLU</button></div></div>
+        <div class="field"><label for="lr">Learning rate</label><select id="lr"><option>0.001</option><option>0.004</option><option>0.01</option><option>0.03</option></select></div>
+        <div class="field"><label for="target">Train for</label><select id="target"><option value="80">80 epochs</option><option value="150">150 epochs</option><option value="400">400 epochs</option><option value="1000">1,000 epochs</option></select></div>
+        <p class="note" id="netNote"></p>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="card verdict" id="verdict">
+        <div class="row" style="justify-content:space-between">
+          <span class="pill run" id="pill">Training</span>
+          <div class="row">
+            <button type="button" class="btn primary" id="play">Pause</button>
+            <button type="button" class="btn" id="step">One epoch</button>
+            <button type="button" class="btn" id="restart">Restart from random weights</button>
+            <div class="seg" id="speedSeg" role="group" aria-label="Training speed"><button type="button" data-v="0">Slow</button><button type="button" data-v="1">Normal</button><button type="button" data-v="2">Fast</button></div>
+          </div>
+        </div>
+        <p class="read" id="read"></p>
+        <div class="kpis" id="kpis"></div>
+        <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+      </div>
+
+      <div class="card">
+        <h3>Inside the network</h3>
+        <p class="note" style="margin:0 0 8px">Each line is a weight. Blue pushes the next neuron up, red pushes it down, thickness is strength. Training starts from random weights and adjusts every one of them after each batch of windows. Node brightness is the activation for the window shown.</p>
+        <div class="chart" id="netChart"></div>
+        <div class="probe">
+          <div class="sl"><label for="pRpm">Speed <output id="pRpmO"></output></label><input type="range" id="pRpm" min="1200" max="3600" step="50" value="2400"></div>
+          <div class="sl"><label for="pD">Bearing damage <output id="pDO"></output></label><input type="range" id="pD" min="0" max="1" step="0.02" value="0"></div>
+          <div class="sl"><label for="pC">Cavitation severity <output id="pCO"></output></label><input type="range" id="pC" min="0" max="1" step="0.02" value="0"></div>
+        </div>
+        <p class="note" id="probeNote"></p>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <h3>Loss while learning</h3>
+          <div class="legend"><span><i style="background:var(--muted)"></i>Training windows</span><span><i style="background:var(--blue)"></i>Same pumps, held-back windows</span><span><i style="background:var(--amber)"></i>Unseen pumps</span></div>
+          <div class="chart" id="lossChart"></div>
+          <p class="note" id="lossNote"></p>
+        </div>
+        <div class="card">
+          <h3>Accuracy while learning</h3>
+          <div class="legend"><span><i style="background:var(--muted)"></i>Training windows</span><span><i style="background:var(--blue)"></i>Same pumps, held-back windows</span><span><i style="background:var(--amber)"></i>Unseen pumps</span></div>
+          <div class="chart" id="accChart"></div>
+          <p class="note">Windows held back from the training pumps sit next to their neighbours from the same run, so the blue line flatters the model. The amber line is the honest one.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>How effective is it? Three ways to watch the same unseen pumps</h3>
+        <div class="tw"><table class="res"><thead><tr><th>Method</th><th class="n">Missed faults</th><th class="n">False alarms / 100 h</th><th class="n">Fault named correctly</th><th class="n">Windows right</th></tr></thead><tbody id="cmpRows"></tbody></table></div>
+        <p class="note">576 one-hour windows from 12 pumps that took no part in training: 360 healthy, 120 with bearing damage, 96 cavitating. The fixed limit is the 99th percentile of healthy vibration in the training fleet. It can raise an alarm but cannot name a mechanism.</p>
+        <div class="two" style="margin-top:14px">
+          <div><h2>Neural network: prediction against truth</h2><div id="cmNet"></div></div>
+          <div><h2>Linear benchmark: prediction against truth</h2><div id="cmLin"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Prediction against truth, window by window</h3>
+        <div class="row" style="margin-bottom:8px">
+          <label for="sx" class="note" style="margin:0">Across</label><select id="sx"></select>
+          <label for="sy" class="note" style="margin:0">Up</label><select id="sy"></select>
+        </div>
+        <div class="legend"><span><i class="dot" style="background:var(--teal)"></i>Healthy</span><span><i class="dot" style="background:var(--amber)"></i>Bearing damage</span><span><i class="dot" style="background:var(--violet)"></i>Cavitation</span><span><i class="dot" style="background:transparent;border:2px solid var(--red)"></i>Network got it wrong</span></div>
+        <div class="chart" id="scatter"></div>
+        <p class="note">Fill colour is the verified condition of each unseen-pump window. A red ring marks a wrong answer from the network. Click any point to send that window through the network above.</p>
+      </div>
+
+      <div class="card">
+        <h3>Warning time on one unseen pump</h3>
+        <div class="row" style="margin-bottom:6px">
+          <div class="seg" id="scenSeg" role="group" aria-label="Scenario"><button type="button" data-v="0">Bearing wears out</button><button type="button" data-v="1">Cavitation episode</button><button type="button" data-v="2">Healthy, speed changes</button></div>
+        </div>
+        <div class="sl" style="max-width:340px"><label for="thr">Alarm when fault probability reaches <output id="thrO"></output></label><input type="range" id="thr" min="0.3" max="0.95" step="0.05"></div>
+        <div class="chart" id="timeChart"></div>
+        <div class="stats" id="timeStats"></div>
+        <p class="note" id="timeNote"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p><b>Method.</b> A multilayer perceptron with a softmax output is trained by backpropagation on cross-entropy loss, in batches of 32 windows, with the Adam optimiser. Inputs are standardised with the training mean and standard deviation. The benchmark is a softmax regression (no hidden layer) on the same inputs. Missed faults = fault windows called healthy ÷ fault windows. False alarms per 100 h = healthy windows called faulty ÷ healthy windows × 100, one assessment per operating hour. The cavitation model uses a simple NPSH margin: suction pressure minus vapour pressure minus a term that grows with (flow × speed)².</p>
+    <p>All data are simulated for illustration and are not field data from any company. Companion to the article <a href="https://www.linkedin.com/pulse/model-training-teaching-machines-recognize-developing-gengrinovich-3w2wc/" target="_blank" rel="noopener">Model Training: Teaching Machines to Recognize Developing Failure</a> by Semion Gengrinovich.</p>
+  </footer>
+</div>
+<script>
+/* ===== core: pump simulator + neural network (no DOM) ===== */
+function rng32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+const FEATS=[
+  {k:'vib', name:'Vibration RMS',        short:'Vibration',  unit:'mm/s',  dp:2, kind:'signal'},
+  {k:'env', name:'Bearing-band envelope',short:'Envelope',   unit:'gE',    dp:2, kind:'signal'},
+  {k:'snd', name:'Sound level',          short:'Sound',      unit:'dB(A)', dp:1, kind:'signal'},
+  {k:'pul', name:'Discharge pulsation',  short:'Pulsation',  unit:'% head',dp:2, kind:'signal'},
+  {k:'suc', name:'Suction pressure',     short:'Suction',    unit:'bar',   dp:2, kind:'signal'},
+  {k:'flow',name:'Flow',                 short:'Flow',       unit:'% BEP', dp:0, kind:'context'},
+  {k:'rpm', name:'Speed',                short:'Speed',      unit:'rpm',   dp:0, kind:'context'},
+  {k:'temp',name:'Fluid temperature',    short:'Fluid temp', unit:'°C',    dp:0, kind:'context'}
+];
+const CLASSES=['Healthy','Bearing damage','Cavitation'];
+const D_LABEL=0.10, C_LABEL=0.15;
+
+function vapour(T){return 0.00611*Math.exp(17.27*T/(T+237.3))}           // bar, Magnus
+function npshNeed(op){const s=op.rpm/3000,q=op.flow/100;return vapour(op.temp)+0.35*q*q*s*s}
+function cavFromSuction(op){return clamp((0.25-(op.suc-npshNeed(op)))/0.5,0,1)}
+function suctionForCav(op,c){return npshNeed(op)+0.25-0.5*c}
+
+function makePump(r,pv,id){return{id,gv:Math.exp(0.22*pv*gauss(r)),ge:Math.exp(0.25*pv*gauss(r)),os:2.5*pv*gauss(r),op:0.3*pv*gauss(r),site:0.2*pv*gauss(r)}}
+
+/* One assessment window. op = {rpm, flow, temp, suc}; d = bearing damage 0..1; c = cavitation 0..1 */
+function signals(op,d,c,pump,noise,r){
+  const s=op.rpm/3000,q=op.flow/100,n=()=>r?gauss(r)*noise:0;
+  const vib=(1.1*s*s*(1+0.5*Math.abs(q-1))*pump.gv+1.5*d*s+0.5*c*s)*Math.max(0.3,1+0.12*n());
+  const env=(0.18*s*pump.ge+0.55*d*Math.sqrt(s)+0.08*c)*Math.max(0.3,1+0.18*n());
+  const snd=74+45*Math.log10(s)+pump.os+2.5*d+5*c+1.8*n();
+  const pul=Math.max(0.1,1.2+2.0*Math.abs(q-1)+2.6*c+0.3*d+pump.op+0.5*n());
+  return [vib,env,snd,pul,op.suc+0.06*n(),op.flow*(1-0.08*c)+1.5*n(),op.rpm+5*n(),op.temp+0.5*n()];
+}
+function labelOf(d,c){return d>=D_LABEL?1:(c>=C_LABEL?2:0)}
+
+function makeRun(pump,kind,r,frac){
+  const op={rpm:1200+2400*r(),flow:60+60*r(),temp:20+55*r(),suc:0};let d=0,c=0;
+  if(kind===1)d=0.10+0.90*Math.pow(frac!=null?(0.15+0.85*frac)*(0.8+0.2*r()):r(),1.3);
+  if(kind===2){c=0.2+0.8*r();op.suc=suctionForCav(op,c)+0.04*gauss(r)*0;}
+  else op.suc=Math.max(npshNeed(op)+0.32,0.7+1.1*r()+pump.site);
+  return {op,d,c};
+}
+const RUNS=8, WIN=6;
+function pumpWindows(pump,type,r,noise,out){
+  // type 0: healthy pump · 1: bearing history (3 healthy runs, then 5 with growing damage) · 2: cavitation-prone site (4 + 4)
+  for(let k=0;k<RUNS;k++){
+    let kind=0,frac=null;
+    if(type===1&&k>=3){kind=1;frac=(k-3)/4}
+    if(type===2&&k%2===1)kind=2;
+    const run=makeRun(pump,kind,r,frac);
+    for(let w=0;w<WIN;w++){
+      const op={rpm:run.op.rpm+8*gauss(r),flow:run.op.flow+0.8*gauss(r),temp:run.op.temp+0.3*gauss(r),suc:run.op.suc+0.01*gauss(r)};
+      out.push({x:signals(op,run.d,run.c,pump,noise,r),y:labelOf(run.d,run.c),pump:pump.id,run:k,d:run.d,c:run.c});
+    }
+  }
+}
+function fleetTypes(n,share){
+  const nf=clamp(Math.round(n*share),2,n-1),t=[];
+  for(let i=0;i<n;i++)t.push(i<nf?(i%2?2:1):0);
+  return t;
+}
+function makeData(cfg){
+  const r=rng32(cfg.seed*7919+13),train=[],same=[],unseen=[];
+  const types=fleetTypes(cfg.pumps,cfg.share),all=[];
+  types.forEach((t,i)=>pumpWindows(makePump(r,cfg.pv,'T'+(i+1)),t,r,cfg.noise,all));
+  all.forEach(w=>(r()<0.25?same:train).push(w));
+  const r2=rng32(cfg.seed*104729+7);
+  [0,0,0,0,1,1,1,1,2,2,2,2].forEach((t,i)=>pumpWindows(makePump(r2,cfg.pv,'U'+(i+1)),t,r2,cfg.noise,unseen));
+  const healthyVib=train.filter(w=>w.y===0).map(w=>w.x[0]).sort((a,b)=>a-b);
+  const vibLimit=healthyVib[Math.min(healthyVib.length-1,Math.floor(healthyVib.length*0.99))];
+  return {train,same,unseen,types,vibLimit,probePump:makePump(r2,cfg.pv,'P')};
+}
+function scaler(rows,idx){
+  const mu=idx.map(()=>0),sd=idx.map(()=>0);
+  rows.forEach(w=>idx.forEach((j,a)=>mu[a]+=w.x[j]));mu.forEach((_,a)=>mu[a]/=rows.length);
+  rows.forEach(w=>idx.forEach((j,a)=>sd[a]+=(w.x[j]-mu[a])**2));sd.forEach((_,a)=>sd[a]=Math.sqrt(sd[a]/rows.length)||1);
+  return {idx,mu,sd,z:x=>idx.map((j,a)=>(x[j]-mu[a])/sd[a])};
+}
+
+/* ----- multilayer perceptron, softmax output, cross-entropy, backpropagation, Adam ----- */
+function makeNet(sizes,act,seed){
+  const r=rng32(seed),L=[];
+  for(let l=1;l<sizes.length;l++){
+    const ni=sizes[l-1],no=sizes[l],W=new Float64Array(ni*no),g=Math.sqrt((act==='relu'&&l<sizes.length-1?2:1)/ni);
+    for(let i=0;i<W.length;i++)W[i]=gauss(r)*g;
+    L.push({ni,no,W,b:new Float64Array(no),gW:new Float64Array(ni*no),gb:new Float64Array(no),mW:new Float64Array(ni*no),vW:new Float64Array(ni*no),mb:new Float64Array(no),vb:new Float64Array(no)});
+  }
+  return {sizes,act,L,t:0,epoch:0};
+}
+function forward(net,x){
+  const A=[x];let a=x;
+  for(let l=0;l<net.L.length;l++){
+    const {ni,no,W,b}=net.L[l],z=new Array(no),last=l===net.L.length-1;
+    for(let o=0;o<no;o++){let s=b[o];const k=o*ni;for(let i=0;i<ni;i++)s+=W[k+i]*a[i];z[o]=s}
+    if(last){const m=Math.max(...z);let t=0;for(let o=0;o<no;o++){z[o]=Math.exp(z[o]-m);t+=z[o]}for(let o=0;o<no;o++)z[o]/=t}
+    else for(let o=0;o<no;o++)z[o]=net.act==='relu'?Math.max(0,z[o]):Math.tanh(z[o]);
+    A.push(z);a=z;
+  }
+  return A;
+}
+function backward(net,A,y){
+  let delta=A[A.length-1].slice();delta[y]-=1;                       // dLoss/dz at the softmax output
+  for(let l=net.L.length-1;l>=0;l--){
+    const {ni,no,W,gW,gb}=net.L[l],a=A[l],prev=new Array(ni).fill(0);
+    for(let o=0;o<no;o++){const dl=delta[o],k=o*ni;gb[o]+=dl;for(let i=0;i<ni;i++){gW[k+i]+=dl*a[i];prev[i]+=dl*W[k+i]}}
+    if(l>0){for(let i=0;i<ni;i++)prev[i]*=net.act==='relu'?(a[i]>0?1:0):(1-a[i]*a[i]);delta=prev}
+  }
+}
+function adamStep(net,lr,n){
+  net.t++;const b1=0.9,b2=0.999,c1=1-Math.pow(b1,net.t),c2=1-Math.pow(b2,net.t);
+  for(const Ly of net.L)for(const [p,g,m,v] of [[Ly.W,Ly.gW,Ly.mW,Ly.vW],[Ly.b,Ly.gb,Ly.mb,Ly.vb]])
+    for(let i=0;i<p.length;i++){const gi=g[i]/n;m[i]=b1*m[i]+(1-b1)*gi;v[i]=b2*v[i]+(1-b2)*gi*gi;p[i]-=lr*(m[i]/c1)/(Math.sqrt(v[i]/c2)+1e-8);g[i]=0}
+}
+function trainEpoch(net,X,Y,lr,r,batch=32){
+  const n=X.length,ix=Array.from({length:n},(_,i)=>i);
+  for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+  for(let s=0;s<n;s+=batch){const e=Math.min(n,s+batch);for(let k=s;k<e;k++){const A=forward(net,X[ix[k]]);backward(net,A,Y[ix[k]])}adamStep(net,lr,e-s)}
+  net.epoch++;
+}
+function evaluate(net,X,Y){
+  const cm=[[0,0,0],[0,0,0],[0,0,0]],pred=new Array(X.length);let loss=0;
+  for(let i=0;i<X.length;i++){const p=forward(net,X[i]).pop();let b=0;if(p[1]>p[b])b=1;if(p[2]>p[b])b=2;pred[i]=b;cm[Y[i]][b]++;loss-=Math.log(Math.max(p[Y[i]],1e-12))}
+  return Object.assign(scores(cm),{loss:loss/Math.max(1,X.length),cm,pred});
+}
+function scores(cm){
+  const n=cm.flat().reduce((a,b)=>a+b,0),healthy=cm[0][0]+cm[0][1]+cm[0][2],faults=n-healthy;
+  return {n,acc:(cm[0][0]+cm[1][1]+cm[2][2])/Math.max(1,n),missed:(cm[1][0]+cm[2][0])/Math.max(1,faults),
+          falsePer100:100*(cm[0][1]+cm[0][2])/Math.max(1,healthy),named:(cm[1][1]+cm[2][2])/Math.max(1,faults)};
+}
+function limitScores(rows,limit){
+  let fp=0,h=0,miss=0,f=0;rows.forEach(w=>{const al=w.x[0]>limit;if(w.y===0){h++;if(al)fp++}else{f++;if(!al)miss++}});
+  return {missed:miss/Math.max(1,f),falsePer100:100*fp/Math.max(1,h),acc:(h-fp+f-miss)/Math.max(1,h+f)};
+}
+
+/* ----- a single unseen pump followed over 200 operating hours ----- */
+const SPEEDS=[1500,2700,3300,2100,1800,3000,2400,3400,1600,2800];
+function timeline(kind,pump,noise,seed){
+  const r=rng32(seed*31+kind*977+5),pts=[];
+  for(let t=0;t<=200;t++){
+    const seg=Math.floor(t/20)%SPEEDS.length,op={rpm:SPEEDS[seg]+8*gauss(r),flow:kind===2?100+15*Math.sin(t/17):95+10*Math.sin(t/23),temp:45+8*Math.sin(t/40),suc:1.6+pump.site};
+    let d=0,c=0;
+    if(kind===0&&t>80)d=Math.pow((t-80)/120,1.6);
+    if(kind===1&&t>90&&t<150){c=0.85*Math.sin(Math.PI*(t-90)/60);op.suc=suctionForCav(op,c)}
+    else op.suc=Math.max(op.suc,npshNeed(op)+0.32);
+    pts.push({t,x:signals(op,d,c,pump,noise,r),y:labelOf(d,c),d,c});
+  }
+  return pts;
+}
+
+/* ===== interface ===== */
+const $=id=>document.getElementById(id);
+const pct=(v,d=0)=>(v*100).toFixed(d)+'%';
+const CCOL=['var(--teal)','var(--amber)','var(--violet)'];
+const NEUTRAL={gv:1,ge:1,os:0,op:0,site:0};
+const EX=[
+  {tag:'Example 1',t:'A sensible first model',s:'16 pumps, all eight signals, one hidden layer of 8. Compare the network with the linear benchmark and the fixed limit.',
+   c:{pumps:16,share:0.4,noise:1,pv:1,inputs:[1,1,1,1,1,1,1,1],layers:1,neurons:8,act:'tanh',lr:0.004,target:80,scen:0,sx:6,sy:0}},
+  {tag:'Example 2',t:'Take away the operating context',s:'Same fleet without speed, flow, temperature and suction pressure. Loud now looks like faulty.',
+   c:{pumps:16,share:0.4,noise:1,pv:1,inputs:[1,1,1,1,0,0,0,0],layers:1,neurons:8,act:'tanh',lr:0.004,target:150,scen:2,sx:6,sy:0}},
+  {tag:'Example 3',t:'Big network, six pumps',s:'Two layers of 12 on a small, noisy fleet. Training loss goes to zero while unseen-pump loss climbs.',
+   c:{pumps:6,share:0.5,noise:1.6,pv:1.6,inputs:[1,1,1,1,1,1,1,1],layers:2,neurons:12,act:'relu',lr:0.03,target:400,scen:0,sx:6,sy:0}},
+  {tag:'Example 4',t:'Confirmed faults are scarce',s:'20 pumps but only 2 with a verified fault. Accuracy still looks fine. Look at missed faults.',
+   c:{seed:2,pumps:20,share:0.1,noise:1,pv:1,inputs:[1,1,1,1,1,1,1,1],layers:1,neurons:8,act:'tanh',lr:0.004,target:150,scen:0,sx:1,sy:0}}
+];
+const S=Object.assign({seed:1,speed:1,thr:0.5,ex:0},JSON.parse(JSON.stringify(EX[0].c)));
+const R={playing:false,hist:[],probe:{mode:'slider'},frame:0};
+const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function idx(){return S.inputs.map((v,i)=>v?i:-1).filter(i=>i>=0)}
+function build(){
+  R.D=makeData(S);R.sc=scaler(R.D.train,idx());
+  const mk=s=>({X:s.map(w=>R.sc.z(w.x)),Y:s.map(w=>w.y)});
+  R.tr=mk(R.D.train);R.sm=mk(R.D.same);R.un=mk(R.D.unseen);
+  const lin=makeNet([idx().length,3],'tanh',S.seed+1),r=rng32(S.seed+3);
+  for(let e=0;e<200;e++)trainEpoch(lin,R.tr.X,R.tr.Y,0.05,r);
+  R.lin=evaluate(lin,R.un.X,R.un.Y);R.limit=limitScores(R.D.unseen,R.D.vibLimit);
+  R.tl=[0,1,2].map(k=>timeline(k,R.D.probePump,S.noise,S.seed));
+  R.netSeed=S.seed+99;resetNet();
+}
+function resetNet(){
+  const hidden=Array(S.layers).fill(S.neurons);
+  R.net=makeNet([idx().length,...hidden,3],S.act,R.netSeed);R.rng=rng32(R.netSeed+5);R.hist=[];R.goal=S.target;record();
+  if(reduced){while(R.net.epoch<R.goal)epoch();R.playing=false;renderAll()}else{R.playing=true;loop()}
+}
+function record(){
+  const a=evaluate(R.net,R.tr.X,R.tr.Y),b=evaluate(R.net,R.sm.X,R.sm.Y),c=evaluate(R.net,R.un.X,R.un.Y);
+  R.m={tr:a,sm:b,un:c};R.hist.push({e:R.net.epoch,lt:a.loss,ls:b.loss,lu:c.loss,at:a.acc,as:b.acc,au:c.acc});
+}
+function epoch(){trainEpoch(R.net,R.tr.X,R.tr.Y,S.lr,R.rng);record()}
+let raf=0;
+function loop(){
+  cancelAnimationFrame(raf);
+  const tick=()=>{
+    if(!R.playing)return;
+    R.frame++;
+    const n=S.speed===0?(R.frame%4===0?1:0):S.speed===1?1:5;
+    for(let i=0;i<n&&R.net.epoch<R.goal;i++)epoch();
+    if(R.net.epoch>=R.goal){R.playing=false;renderAll();return}
+    if(n){renderLive();if(R.frame%6===0)renderHeavy()}
+    raf=requestAnimationFrame(tick);
+  };
+  renderAll();raf=requestAnimationFrame(tick);
+}
+
+/* ----- controls ----- */
+function seg(id,key,after,num){
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{S[key]=num?+b.dataset.v:b.dataset.v;after()});
+}
+function sync(){
+  const set=(id,v,txt)=>{$(id).value=v;$(id+'O').textContent=txt};
+  set('pumps',S.pumps,S.pumps);set('share',S.share,pct(S.share));set('noise',S.noise,'×'+S.noise.toFixed(1));set('pv',S.pv,'×'+S.pv.toFixed(1));
+  set('neurons',S.neurons,S.neurons);set('thr',S.thr,pct(S.thr));$('lr').value=String(S.lr);$('target').value=String(S.target);
+  [['layersSeg','layers'],['actSeg','act'],['speedSeg','speed'],['scenSeg','scen']].forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S[k])))));
+  document.querySelectorAll('#checks input').forEach((c,i)=>c.checked=!!S.inputs[i]);
+  document.querySelectorAll('.ex').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===S.ex)));
+  $('sx').value=S.sx;$('sy').value=S.sy;
+}
+function changed(what){S.ex=-1;sync();clearTimeout(changed.t);changed.t=setTimeout(what==='net'?resetNet:build,180)}
+function initUI(){
+  EX.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.className='ex';
+    b.innerHTML=`<span class="tag">${e.tag}</span><b>${e.t}</b><span>${e.s}</span>`;
+    b.onclick=()=>{Object.assign(S,{seed:1},JSON.parse(JSON.stringify(e.c)),{ex:i,thr:0.5});R.probe={mode:'slider'};sync();build()};$('examples').append(b)});
+  let lastKind='';
+  FEATS.forEach((f,i)=>{if(f.kind!==lastKind){const h=document.createElement('div');h.className='sub';h.textContent=f.kind==='signal'?'Condition signals':'Operating context';$('checks').append(h);lastKind=f.kind}
+    const l=document.createElement('label');l.innerHTML=`<input type="checkbox" id="in${i}"><span>${f.name}</span><span>${f.unit}</span>`;$('checks').append(l);
+    l.firstChild.onchange=e=>{S.inputs[i]=e.target.checked?1:0;if(idx().length<1){S.inputs[i]=1;e.target.checked=true;return}changed('data')};
+    for(const id of ['sx','sy']){const o=document.createElement('option');o.value=i;o.textContent=f.name;$(id).append(o)}});
+  for(const k of ['pumps','share','noise','pv'])$(k).oninput=e=>{S[k]=+e.target.value;changed('data')};
+  $('neurons').oninput=e=>{S.neurons=+e.target.value;changed('net')};
+  $('lr').onchange=e=>{S.lr=+e.target.value;changed('net')};
+  $('target').onchange=e=>{S.target=+e.target.value;changed('net')};
+  seg('layersSeg','layers',()=>changed('net'),true);seg('actSeg','act',()=>changed('net'));
+  seg('speedSeg','speed',sync,true);seg('scenSeg','scen',()=>{sync();renderTime()},true);
+  $('newFleet').onclick=()=>{S.seed++;S.ex=-1;sync();build()};
+  $('play').onclick=()=>{if(R.playing){R.playing=false;renderAll()}else{if(R.net.epoch>=R.goal)R.goal=R.net.epoch+S.target;R.playing=true;loop()}};
+  $('step').onclick=()=>{R.playing=false;epoch();R.goal=Math.max(R.goal,R.net.epoch);renderAll()};
+  $('restart').onclick=()=>{R.netSeed+=7;resetNet()};
+  $('thr').oninput=e=>{S.thr=+e.target.value;$('thrO').textContent=pct(S.thr);renderTime()};
+  $('sx').onchange=e=>{S.sx=+e.target.value;renderScatter()};$('sy').onchange=e=>{S.sy=+e.target.value;renderScatter()};
+  for(const k of ['pRpm','pD','pC'])$(k).oninput=()=>{R.probe={mode:'slider'};renderNet()};
+}
+
+/* ----- drawing helpers ----- */
+function svg(el,W,H,inner){$(el).querySelectorAll('svg').forEach(s=>s.remove());$(el).insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img">${inner}</svg>`)}
+const lin=(d0,d1,r0,r1)=>v=>r0+(v-d0)/(d1-d0||1)*(r1-r0);
+function ticks(a,b,n){const st=Math.pow(10,Math.floor(Math.log10((b-a)/n||1))),e=(b-a)/n/st,s=st*(e>=5?10:e>=2?5:e>=1?2:1),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(10));return o}
+function path(pts){return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}
+
+/* ----- verdict ----- */
+function renderVerdict(){
+  const m=R.m,h=R.hist,done=!R.playing&&R.net.epoch>=R.goal;
+  let best=h[0];h.forEach(p=>{if(p.lu<best.lu)best=p});R.best=best;
+  const gap=m.sm.acc-m.un.acc,over=R.net.epoch>best.e+15&&m.un.loss>best.lu*1.3;
+  let cls='ns',label='Holds up on unseen pumps';
+  if(R.playing){cls='run';label='Training · epoch '+R.net.epoch}
+  else if(over){cls='warn';label='Overfitting'}
+  else if(m.un.missed>0.2){cls='warn';label='Misses too many faults'}
+  else if(m.un.falsePer100>8){cls='warn';label='Too many false alarms'}
+  else if(gap>0.06){cls='sig';label='Own-pump score is inflated'}
+  $('pill').className='pill '+cls;$('pill').textContent=label;$('verdict').className='card verdict '+(cls==='warn'?'warn':cls==='sig'?'sig':'');
+  $('play').textContent=R.playing?'Pause':done?'Train more':'Train';
+  let t=`After ${R.net.epoch} epoch${R.net.epoch===1?'':'s'} the network is right on ${pct(m.un.acc)} of windows from pumps it has never seen, against ${pct(m.sm.acc)} on held-back windows from its own training pumps. On the unseen pumps it misses ${pct(m.un.missed)} of faults and raises ${m.un.falsePer100.toFixed(1)} false alarms per 100 operating hours. `;
+  const d=m.un.acc-R.lin.acc;
+  t+=Math.abs(d)<0.015?`The linear benchmark does about as well (${pct(R.lin.acc)}), so the extra layers have not earned their keep here.`:d>0?`That beats the linear benchmark (${pct(R.lin.acc)}).`:`The linear benchmark is better (${pct(R.lin.acc)}): a deeper network is not automatically better.`;
+  if(over)t+=` Unseen-pump loss was lowest at epoch ${best.e} and has risen since. The network is now memorising its training recordings.`;
+  $('read').textContent=t;
+  const k=[[R.net.epoch,'epochs trained'],[m.tr.loss.toFixed(3),'training loss'],[pct(m.sm.acc,1),'accuracy, own pumps'],[pct(m.un.acc,1),'accuracy, unseen pumps'],[pct(m.un.missed,1),'missed faults, unseen'],[m.un.falsePer100.toFixed(1),'false alarms / 100 h']];
+  $('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('bar').style.width=Math.min(100,100*R.net.epoch/R.goal)+'%';
+}
+
+/* ----- network diagram ----- */
+function probeX(){
+  if(R.probe.mode==='sample')return R.probe.w.x;
+  const d=+$('pD').value,c=+$('pC').value,op={rpm:+$('pRpm').value,flow:100,temp:45,suc:1.6};
+  if(c>0)op.suc=Math.min(1.6,suctionForCav(op,c));
+  return signals(op,d,c,NEUTRAL,0,null);
+}
+function renderNet(){
+  $('pRpmO').textContent=$('pRpm').value+' rpm';$('pDO').textContent=pct(+$('pD').value);$('pCO').textContent=pct(+$('pC').value);
+  const x=probeX(),ids=idx(),A=forward(R.net,R.sc.z(x)),sizes=R.net.sizes,W=780,H=Math.max(300,Math.max(...sizes)*30+40),x0=196,x1=W-200;
+  const cx=l=>x0+(x1-x0)*l/(sizes.length-1),cy=(l,i)=>{const n=sizes[l],gap=Math.min(40,(H-40)/n);return H/2+(i-(n-1)/2)*gap};
+  let s='';
+  R.net.L.forEach((Ly,l)=>{for(let o=0;o<Ly.no;o++)for(let i=0;i<Ly.ni;i++){const w=Ly.W[o*Ly.ni+i],a=Math.abs(w);
+    s+=`<line x1="${cx(l)}" y1="${cy(l,i).toFixed(1)}" x2="${cx(l+1)}" y2="${cy(l+1,o).toFixed(1)}" style="stroke:var(${w>0?'--blue':'--red'});stroke-width:${Math.min(5,0.3+a*1.5).toFixed(2)};opacity:${Math.min(0.9,0.07+a*0.45).toFixed(2)}"/>`}});
+  sizes.forEach((n,l)=>{for(let i=0;i<n;i++){const a=A[l][i],last=l===sizes.length-1,op=last?a:Math.min(1,Math.abs(a)/(l===0?2:1));
+    s+=`<circle cx="${cx(l)}" cy="${cy(l,i).toFixed(1)}" r="${last?11:9}" style="fill:var(--panel);stroke:none"/><circle cx="${cx(l)}" cy="${cy(l,i).toFixed(1)}" r="${last?11:9}" style="fill:${last?CCOL[i]:'var(--fg)'};fill-opacity:${(0.06+0.94*op).toFixed(2)};stroke:${last?CCOL[i]:'var(--muted)'};stroke-width:1.5"/>`;
+    if(l===0){const f=FEATS[ids[i]];s+=`<text class="b fg" x="${x0-18}" y="${cy(l,i)-1}" text-anchor="end">${f.name}</text><text x="${x0-18}" y="${cy(l,i)+12}" text-anchor="end">${x[ids[i]].toFixed(f.dp)} ${f.unit}</text>`}
+    if(last){const y=cy(l,i);s+=`<text class="b fg" x="${x1+20}" y="${y-3}">${CLASSES[i]}</text><rect x="${x1+20}" y="${y+3}" width="110" height="6" rx="3" style="fill:var(--panel2)"/><rect x="${x1+20}" y="${y+3}" width="${(110*a).toFixed(1)}" height="6" rx="3" style="fill:${CCOL[i]}"/><text class="fg" x="${x1+136}" y="${y+10}">${pct(a)}</text>`}}});
+  const lab=['Inputs',...Array(sizes.length-2).fill(0).map((_,i)=>'Hidden '+(i+1)),'Answer'];
+  lab.forEach((t,l)=>s+=`<text x="${cx(l)}" y="12" text-anchor="middle">${t}</text>`);
+  svg('netChart',W,H,s);
+  let b=0;const p=A[A.length-1];if(p[1]>p[b])b=1;if(p[2]>p[b])b=2;
+  if(R.probe.mode==='sample'){const w=R.probe.w;$('probeNote').innerHTML=`Showing a real window from unseen pump ${w.pump.slice(1)}. Verified condition: <b style="color:${CCOL[w.y]}">${CLASSES[w.y]}</b>. Network says <b style="color:${CCOL[b]}">${CLASSES[b]}</b> ${b===w.y?'✓':'✗'}. Move a slider to return to the test pump.`}
+  else{const d=+$('pD').value,c=+$('pC').value,y=labelOf(d,c);$('probeNote').innerHTML=`Showing a noise-free test pump set by the sliders, at best-efficiency flow and 45 °C. True condition: <b style="color:${CCOL[y]}">${CLASSES[y]}</b>. Network says <b style="color:${CCOL[b]}">${CLASSES[b]}</b> ${b===y?'✓':'✗'}. Try raising speed with no fault, then add damage at low speed.`}
+  const nw=R.net.L.reduce((a,L)=>a+L.W.length+L.b.length,0);
+  $('netNote').textContent=`${nw} adjustable weights for ${R.D.train.length} training windows.`;
+}
+
+/* ----- learning curves ----- */
+function curve(el,keys,isAcc){
+  const h=R.hist,W=520,H=250,m={l:40,r:12,t:10,b:28},xm=Math.max(R.goal,10);
+  let y0=0,y1=isAcc?1:Math.max(0.5,...h.map(p=>Math.max(p[keys[0]],p[keys[1]],p[keys[2]])));
+  if(isAcc)y0=Math.max(0,Math.min(0.5,...h.map(p=>Math.min(p[keys[0]],p[keys[1]],p[keys[2]])))-0.05);else y1=Math.min(y1*1.05,6);
+  const X=lin(0,xm,m.l,W-m.r),Y=lin(y0,y1,H-m.b,m.t);let s='';
+  ticks(y0,y1,4).forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${isAcc?Math.round(v*100)+'%':v}</text>`);
+  ticks(0,xm,5).forEach(v=>s+=`<text x="${X(v)}" y="${H-10}" text-anchor="middle">${v}</text>`);
+  s+=`<text x="${W-m.r}" y="${H-10}" text-anchor="end" dy="12"> </text><text x="${(m.l+W-m.r)/2}" y="${H}" text-anchor="middle">epoch</text>`;
+  if(!isAcc&&R.best&&h.length>2){s+=`<line x1="${X(R.best.e)}" x2="${X(R.best.e)}" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--amber);stroke-dasharray:3 3;opacity:.7"/><text x="${X(R.best.e)+5}" y="${m.t+10}" style="fill:var(--amber)">lowest unseen loss, epoch ${R.best.e}</text>`}
+  ['var(--muted)','var(--blue)','var(--amber)'].forEach((c,i)=>{const pts=h.map(p=>[X(p.e),Y(Math.min(y1,p[keys[i]]))]);
+    s+=`<path d="${path(pts)}" style="fill:none;stroke:${c};stroke-width:${i===2?2.4:1.6}"/>`;const e=pts[pts.length-1];s+=`<circle cx="${e[0]}" cy="${e[1]}" r="${i===2?4:3}" style="fill:${c}"/>`});
+  svg(el,W,H,s);
+}
+function renderCurves(){
+  curve('lossChart',['lt','ls','lu'],false);curve('accChart',['at','as','au'],true);
+  const m=R.m;$('lossNote').textContent=`Cross-entropy loss: training ${m.tr.loss.toFixed(3)}, own pumps ${m.sm.loss.toFixed(3)}, unseen pumps ${m.un.loss.toFixed(3)}. When the amber line turns upward while the grey one keeps falling, further training only memorises.`;
+}
+
+/* ----- comparison ----- */
+function cmTable(el,cm){
+  let s='<table class="cm"><tr><th></th>'+CLASSES.map(c=>`<th>says ${c.toLowerCase()}</th>`).join('')+'</tr>';
+  cm.forEach((row,i)=>{const t=row.reduce((a,b)=>a+b,0)||1;s+=`<tr><th class="r">${CLASSES[i]}</th>`+row.map((v,j)=>`<td style="background:color-mix(in srgb,${i===j?'var(--teal)':'var(--red)'} ${Math.round((i===j?70:90)*v/t)}%,var(--panel2))">${v}</td>`).join('')+'</tr>'});
+  $(el).innerHTML=s+'</table>';
+}
+function renderCompare(){
+  const u=R.m.un,rows=[['Fixed vibration limit ('+R.D.vibLimit.toFixed(2)+' mm/s)',R.limit,false],['Linear benchmark',R.lin,true],['Neural network, epoch '+R.net.epoch,u,true]];
+  $('cmpRows').innerHTML=rows.map(([n,m,named],i)=>`<tr class="${i===2?'hl':''}"><td>${n}</td><td class="n">${pct(m.missed,1)}</td><td class="n">${m.falsePer100.toFixed(1)}</td><td class="n">${named?pct(m.named,1):'cannot name'}</td><td class="n">${named?pct(m.acc,1):pct(m.acc,1)+' *'}</td></tr>`).join('')
+    +'<tr><td colspan="5" style="font:12px var(--body);color:var(--muted);border:0;white-space:normal">* alarm or no alarm only</td></tr>';
+  cmTable('cmNet',u.cm);cmTable('cmLin',R.lin.cm);
+}
+
+/* ----- scatter ----- */
+function renderScatter(){
+  const rows=R.D.unseen,pred=R.m.un.pred,W=860,H=380,m={l:52,r:14,t:10,b:36},fx=FEATS[S.sx],fy=FEATS[S.sy];
+  const ext=j=>{let a=Infinity,b=-Infinity;rows.forEach(w=>{a=Math.min(a,w.x[j]);b=Math.max(b,w.x[j])});const p=(b-a)*0.05||1;return[a-p,b+p]};
+  const [xa,xb]=ext(S.sx),[ya,yb]=ext(S.sy),X=lin(xa,xb,m.l,W-m.r),Y=lin(ya,yb,H-m.b,m.t);let s='';
+  ticks(ya,yb,5).forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+  ticks(xa,xb,7).forEach(v=>s+=`<text x="${X(v)}" y="${H-m.b+15}" text-anchor="middle">${v}</text>`);
+  s+=`<text x="${(m.l+W-m.r)/2}" y="${H-3}" text-anchor="middle">${fx.name}, ${fx.unit}</text><text transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">${fy.name}, ${fy.unit}</text>`;
+  const L=R.D.vibLimit;
+  if(S.sy===0&&L<yb)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(L)}" y2="${Y(L)}" style="stroke:var(--red);stroke-dasharray:5 4"/><text x="${W-m.r}" y="${Y(L)-5}" text-anchor="end" style="fill:var(--red);paint-order:stroke;stroke:var(--panel);stroke-width:4px">fixed alarm limit ${L.toFixed(2)} mm/s</text>`;
+  if(S.sx===0&&L<xb)s+=`<line y1="${m.t}" y2="${H-m.b}" x1="${X(L)}" x2="${X(L)}" style="stroke:var(--red);stroke-dasharray:5 4"/>`;
+  [0,2,1].forEach(c=>rows.forEach((w,i)=>{if(w.y!==c)return;const bad=pred[i]!==w.y,sel=R.probe.mode==='sample'&&R.probe.w===w;
+    s+=`<circle data-i="${i}" cx="${X(w.x[S.sx]).toFixed(1)}" cy="${Y(w.x[S.sy]).toFixed(1)}" r="${sel?7:4.2}" style="fill:${CCOL[c]};fill-opacity:${bad?1:.7};stroke:${sel?'var(--fg)':bad?'var(--red)':'none'};stroke-width:${sel?2.5:2};cursor:pointer"/>`}));
+  svg('scatter',W,H,s);
+  const el=$('scatter');let tip=el.querySelector('.tip');if(!tip){tip=document.createElement('div');tip.className='tip';el.append(tip)}
+  const sv=el.querySelector('svg');
+  sv.onpointermove=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null){tip.style.opacity=0;return}const w=rows[i],b=el.getBoundingClientRect();
+    tip.innerHTML=`<b>Pump ${w.pump.slice(1)}, run ${w.run+1}</b><br>Verified: ${CLASSES[w.y]}<br>Network: ${CLASSES[pred[i]]} ${pred[i]===w.y?'✓':'✗'}<br>${fx.short} ${w.x[S.sx].toFixed(fx.dp)} ${fx.unit} · ${fy.short} ${w.x[S.sy].toFixed(fy.dp)} ${fy.unit}`;
+    tip.style.left=Math.min(e.clientX-b.left+12,b.width-200)+'px';tip.style.top=Math.max(0,e.clientY-b.top-70)+'px';tip.style.opacity=1};
+  sv.onpointerleave=()=>tip.style.opacity=0;
+  sv.onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null)return;R.probe={mode:'sample',w:rows[i]};renderNet();renderScatter();$('netChart').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})};
+}
+
+/* ----- timeline ----- */
+function renderTime(){
+  const pts=R.tl[S.scen],P=pts.map(p=>forward(R.net,R.sc.z(p.x)).pop()),L=R.D.vibLimit,W=900,m={l:52,r:14};
+  const X=lin(0,200,m.l,W-m.r),pan=[[14,70],[104,210],[244,380]],H=412;let s='';
+  const fault=pts.filter(p=>p.y!==0),f0=fault.length?fault[0].t:null,f1=fault.length?fault[fault.length-1].t:null;
+  if(f0!=null)s+=`<rect x="${X(f0)}" y="${pan[0][0]}" width="${X(f1)-X(f0)}" height="${pan[2][1]-pan[0][0]}" style="fill:${CCOL[S.scen===0?1:2]};opacity:.09"/><text x="${X(f0)+4}" y="${pan[0][0]-3}" style="fill:${CCOL[S.scen===0?1:2]}">${S.scen===0?'bearing damage present':'cavitating'}</text>`;
+  if(S.scen===0)s+=`<line x1="${X(200)}" x2="${X(200)}" y1="${pan[0][0]}" y2="${pan[2][1]}" style="stroke:var(--red);stroke-width:2"/><text x="${X(200)-5}" y="${pan[1][0]+11}" text-anchor="end" style="fill:var(--red);paint-order:stroke;stroke:var(--panel);stroke-width:4px">bearing fails</text>`;
+  const panel=(k,lo,hi,label,fmt)=>{const Y=lin(lo,hi,pan[k][1],pan[k][0]);ticks(lo,hi,3).forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${fmt?fmt(v):v}</text>`);
+    s+=`<text class="b" x="${m.l+4}" y="${pan[k][0]-3}">${label}</text>`;return Y};
+  const Y0=panel(0,1000,3600,'Speed, rpm');s+=`<path d="${path(pts.map(p=>[X(p.t),Y0(p.x[6])]))}" style="fill:none;stroke:var(--muted);stroke-width:1.6"/>`;
+  const vmax=Math.max(L*1.15,...pts.map(p=>p.x[0]))*1.05,Y1=panel(1,0,vmax,'Vibration RMS, mm/s');
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y1(L)}" y2="${Y1(L)}" style="stroke:var(--red);stroke-dasharray:5 4"/><text x="${m.l+150}" y="${Y1(L)-4}" style="fill:var(--red);paint-order:stroke;stroke:var(--panel);stroke-width:4px">fixed limit</text><path d="${path(pts.map(p=>[X(p.t),Y1(p.x[0])]))}" style="fill:none;stroke:var(--blue);stroke-width:1.6"/>`;
+  const Y2=panel(2,0,1,'Network: probability of each fault',v=>Math.round(v*100)+'%');
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y2(S.thr)}" y2="${Y2(S.thr)}" style="stroke:var(--fg);stroke-dasharray:5 4;opacity:.6"/><text x="${W-m.r-4}" y="${Y2(S.thr)-4}" text-anchor="end" class="fg">alarm threshold</text>`;
+  [1,2].forEach(c=>s+=`<path d="${path(pts.map((p,i)=>[X(p.t),Y2(P[i][c])]))}" style="fill:none;stroke:${CCOL[c]};stroke-width:1.8"/>`);
+  const aN=pts.map((p,i)=>1-P[i][0]>=S.thr),aL=pts.map(p=>p.x[0]>L);
+  pts.forEach((p,i)=>{if(aL[i])s+=`<rect x="${X(p.t)-1.5}" y="${pan[1][1]+3}" width="3" height="7" style="fill:${p.y===0?'var(--red)':'var(--teal)'}"/>`;if(aN[i])s+=`<rect x="${X(p.t)-1.5}" y="${pan[2][1]+3}" width="3" height="7" style="fill:${p.y===0?'var(--red)':'var(--teal)'}"/>`});
+  ticks(0,200,10).forEach(v=>s+=`<text x="${X(v)}" y="${H-10}" text-anchor="middle">${v}</text>`);s+=`<text x="${(m.l+W-m.r)/2}" y="${H+3}" text-anchor="middle">operating hours</text>`;
+  svg('timeChart',W,H+6,s);
+  const stat=(name,al,col)=>{const first=pts.find((p,i)=>al[i]&&p.y!==0),fa=pts.filter((p,i)=>al[i]&&p.y===0).length;let v,d;
+    if(S.scen===0){v=first?(200-first.t)+' h warning':'No warning';d=first?`First correct alarm at ${first.t} h, ${first.t-f0} h after damage became measurable.`:'Never alarmed before the bearing failed.'}
+    else if(S.scen===1){const hit=pts.filter((p,i)=>al[i]&&p.y!==0).length;v=first?`${Math.round(100*hit/fault.length)}% of episode flagged`:'Episode missed';d=first?`First alarm ${first.t-f0} h into the episode.`:'No alarm during cavitation.'}
+    else{v=fa+' false alarm hours';d=fa?'Alarmed on a healthy pump.':'Stayed quiet through every speed change.'}
+    return `<div class="stat" style="border-left-color:${col}"><b>${name}</b><span class="v">${v}</span><br>${d}${S.scen!==2?` False alarm hours: ${fa}.`:''}</div>`};
+  let named='';if(S.scen<2&&fault.length){const c=S.scen===0?1:2,ok=fault.filter(p=>{const q=P[p.t];return q[c]>q[3-c]&&1-q[0]>=S.thr}).length;named=`<div class="stat" style="border-left-color:${CCOL[c]}"><b>Mechanism named</b><span class="v">${Math.round(100*ok/fault.length)}%</span><br>of fault hours alarmed and called ${CLASSES[c].toLowerCase()} by the network.</div>`}
+  $('timeStats').innerHTML=stat('Neural network',aN,'var(--teal)')+stat('Fixed vibration limit',aL,'var(--red)')+named;
+  $('timeNote').textContent=['One pump from outside the training fleet runs 200 hours while its speed steps every 20 hours. Bearing damage starts at hour 80 and grows until failure at hour 200. Ticks under each panel are alarms: green correct, red false.',
+    'Suction pressure sags between hours 90 and 150 and the pump cavitates. Vibration barely moves, so the fixed limit has nothing to react to. Ticks under each panel are alarms: green correct, red false.',
+    'Nothing is wrong with this pump. It only changes speed and flow. Every alarm here is a false alarm, shown as a red tick.'][S.scen];
+}
+
+function renderLive(){renderVerdict();renderNet();renderCurves()}
+function renderHeavy(){renderCompare();renderScatter();renderTime()}
+function renderAll(){
+  const t=fleetTypes(S.pumps,S.share),nb=t.filter(v=>v===1).length,nc=t.filter(v=>v===2).length;
+  $('dataNote').textContent=`${S.pumps} pumps: ${S.pumps-nb-nc} healthy, ${nb} with confirmed bearing damage, ${nc} at cavitation-prone sites. ${R.D.train.length} one-hour windows for training, ${R.D.same.length} held back from the same pumps. 12 more pumps are kept completely apart.`;
+  renderLive();renderHeavy();
+}
+initUI();sync();build();
+new MutationObserver(()=>renderAll()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+</body>
+</html>
