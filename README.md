@@ -9,6 +9,7 @@ Free interactive reliability engineering tools by Semion Gengrinovich. Each tool
 | OC Curve: Accept / Reject Batch | tools/oc-curve.html |
 | ALT & Miner's Rule Workbench | tools/alt-miners-rule.html |
 | Stress–Strength Interference Console | tools/stress-strength-monte-carlo.html |
+| Lognormal Crack Life Explorer | tools/lognormal-crack-life.html |
 | Mann-Kendall Trend Test | tools/mann-kendall.html |
 | DOE & Gage R&R Workbench | tools/doe-grr-workbench.html |
 | Taguchi Robust Design | tools/taguchi-robust-design.html |

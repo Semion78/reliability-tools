@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lognormal Crack Life Explorer</title>
+<style>
+:root{
+  /* layout: header, four tabs; each tab = controls column on the left, tiles + charts on the right */
+  color-scheme: dark;
+  --bg:#0a1424; --panel:#111f36; --panel2:#16284a; --line:#263a5e;
+  --text:#e9eff8; --muted:#94a6c0;
+  --amber:#f5b041; --teal:#2ec4b6;
+  --blue:#5aa9f5; --red:#f0706a; --green:#6fcf7f; --violet:#a78bfa;
+  --sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 48px}
+header h1{font-size:26px;margin:0 0 6px;letter-spacing:.2px;text-wrap:balance}
+header h1 span{color:var(--amber)}
+header p{margin:0;color:var(--muted);max-width:70ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.tab:hover{color:var(--text);border-color:var(--teal)}
+.tab[aria-selected="true"]{background:var(--teal);color:#06212a;border-color:var(--teal);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.view{display:none}
+.view.on{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+@media (max-width:820px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{font-size:15px;margin:0 0 10px;color:var(--amber);font-weight:600}
+.panel h3{font-size:14px;margin:0 0 2px;font-weight:600}
+.panel .sub{color:var(--muted);font-size:13px;margin:0 0 8px}
+.side{display:flex;flex-direction:column;gap:14px;align-self:start}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.presets{display:flex;flex-direction:column;gap:6px}
+.preset{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+.preset small{display:block;color:var(--muted);font-size:12px}
+.preset:hover{border-color:var(--teal)}
+.preset.on{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+.ctl{margin-top:12px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted)}
+.ctl label b{color:var(--text);font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);margin:6px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn.on{background:var(--teal);border-color:var(--teal);color:#06212a;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .k{color:var(--muted);font-size:12.5px}
+.tile .v{font-family:var(--mono);font-size:21px;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .n{color:var(--muted);font-size:12px}
+.tile.key{border-color:var(--amber)}
+canvas{display:block;width:100%;height:300px}
+canvas.tall{height:380px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0;max-width:75ch}
+.note b{color:var(--text)}
+textarea{width:100%;min-height:150px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:var(--mono);font-size:13px;resize:vertical}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+td{font-family:var(--mono)}
+td:first-child{font-family:var(--sans)}
+.verdict{margin-top:10px;padding:10px 12px;border-left:3px solid var(--amber);background:var(--panel2);border-radius:0 8px 8px 0;font-size:13.5px}
+.err{color:var(--red);font-size:13px;margin-top:6px;min-height:1.2em}
+footer{margin-top:22px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Lognormal <span>Crack Life</span> Explorer</h1>
+  <p>Companion tool for the article on why crack growth follows a lognormal pattern. Every example is preloaded with invented numbers, so each tab opens ready to explore.</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-t="crack" aria-selected="true">1 · Crack growth</button>
+  <button class="tab" role="tab" data-t="shape" aria-selected="false">2 · Lognormal shape</button>
+  <button class="tab" role="tab" data-t="fit" aria-selected="false">3 · Probability plot and fit</button>
+  <button class="tab" role="tab" data-t="mult" aria-selected="false">4 · Why multiplication</button>
+</div>
+
+<!-- ============ TAB 1 ============ -->
+<section class="view on" id="v-crack">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="crackPresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Parameters</h2>
+      <div class="ctl"><label for="cM">Paris exponent m <b id="cMv"></b></label><input type="range" id="cM" min="2" max="4" step="0.1"></div>
+      <div class="ctl"><label for="cS">Scatter of growth rate, σ <b id="cSv"></b></label><input type="range" id="cS" min="0.1" max="1" step="0.05"></div>
+      <div class="ctl"><label for="cMed">Median life, cycles <b id="cMedv"></b></label><input type="range" id="cMed" min="20" max="500" step="5"></div>
+      <div class="ctl"><label for="cAc">Critical crack size, mm <b id="cAcv"></b></label><input type="range" id="cAc" min="5" max="40" step="1"></div>
+      <div class="row">
+        <button class="btn" id="cLog">Log length axis</button>
+        <button class="btn" id="cNew">New random parts</button>
+      </div>
+      <p class="note">Initial crack size is fixed at 0.5 mm. Each part gets its own growth-rate constant, drawn from a lognormal with the chosen σ.</p>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="crackTiles"></div>
+    <div class="panel">
+      <h3>Crack length against load cycles</h3>
+      <p class="sub">12 parts with the same design, loading and initial flaw</p>
+      <canvas id="cCurves"></canvas>
+      <div class="legend"><span><i style="background:var(--amber)"></i>median part</span><span><i style="background:var(--teal)"></i>other parts</span><span><i style="background:var(--green)"></i>initial crack size</span><span><i style="background:var(--red)"></i>critical crack size</span></div>
+    </div>
+    <div class="panel">
+      <h3>Lives of 4,000 simulated parts</h3>
+      <p class="sub">Histogram with the matching lognormal curve</p>
+      <canvas id="cHist"></canvas>
+      <div class="legend"><span><i style="background:var(--green)"></i>mode</span><span><i style="background:var(--blue)"></i>median</span><span><i style="background:var(--red)"></i>mean</span><span><i style="background:var(--violet)"></i>lognormal curve</span></div>
+      <p class="note">Life is inversely proportional to the growth-rate constant, so when that constant is lognormal the life is lognormal with the same σ, for any Paris exponent. A higher exponent changes the curve shape, not the spread.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="view" id="v-shape">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="shapePresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Parameters</h2>
+      <div class="ctl"><label for="sMed">Median life, cycles <b id="sMedv"></b></label><input type="range" id="sMed" min="10" max="500" step="5"></div>
+      <div class="ctl"><label for="sS">σ of ln(life) <b id="sSv"></b></label><input type="range" id="sS" min="0.1" max="1.5" step="0.05"></div>
+      <p class="note">μ = ln(median). Move the pointer over either chart to read the fraction failed, reliability and hazard at that life.</p>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="shapeTiles"></div>
+    <div class="panel">
+      <h3>Probability density of life</h3>
+      <p class="sub" id="shapeRead">Shaded area is the first 10 percent of failures</p>
+      <canvas id="sPdf"></canvas>
+      <div class="legend"><span><i style="background:var(--green)"></i>mode e^(μ−σ²)</span><span><i style="background:var(--blue)"></i>median e^μ</span><span><i style="background:var(--red)"></i>mean e^(μ+σ²/2)</span><span><i style="background:var(--amber)"></i>B10</span></div>
+    </div>
+    <div class="panel">
+      <h3>Hazard rate</h3>
+      <p class="sub" id="hazRead"></p>
+      <canvas id="sHaz"></canvas>
+      <p class="note">The lognormal hazard rises, peaks, then falls. The falling part is a property of the model and can mislead if it is extrapolated past the data.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="view" id="v-fit">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="fitPresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Lives to failure</h2>
+      <label for="fData" class="sub" style="display:block">Cycles, separated by commas, spaces or new lines. Complete failures only.</label>
+      <textarea id="fData" spellcheck="false"></textarea>
+      <div class="err" id="fErr"></div>
+      <div class="row">
+        <button class="btn on" id="fLn">Lognormal paper</button>
+        <button class="btn" id="fWb">Weibull paper</button>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="fitTiles"></div>
+    <div class="panel">
+      <h3 id="fitTitle">Lognormal probability plot</h3>
+      <p class="sub" id="fitRead">Points at median ranks, line from the maximum likelihood fit</p>
+      <canvas id="fPlot" class="tall"></canvas>
+      <div class="legend"><span><i style="background:var(--teal)"></i>fitted line</span><span><i style="background:var(--red)"></i>B10</span><span><i style="background:var(--green)"></i>median</span></div>
+    </div>
+    <div class="panel">
+      <h3>Lognormal against Weibull on the same data</h3>
+      <div class="tablewrap"><table id="fTable"></table></div>
+      <div class="verdict" id="fVerdict"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="view" id="v-mult">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="multPresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Parameters</h2>
+      <div class="ctl"><label for="mK">Number of multiplied factors <b id="mKv"></b></label><input type="range" id="mK" min="1" max="30" step="1"></div>
+      <div class="ctl"><label for="mS">Spread of each factor, ± % <b id="mSv"></b></label><input type="range" id="mS" min="5" max="60" step="5"></div>
+      <div class="row"><button class="btn" id="mNew">New random sample</button></div>
+      <p class="note">Each factor is drawn evenly between 1 − spread and 1 + spread. 6,000 products are simulated.</p>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="multTiles"></div>
+    <div class="panel">
+      <h3>Product of the factors</h3>
+      <p class="sub">Skewed to the right, with a lognormal curve matched to the sample</p>
+      <canvas id="mProd"></canvas>
+    </div>
+    <div class="panel">
+      <h3>Logarithm of the product</h3>
+      <p class="sub">A sum of scattered terms, with a normal curve matched to the sample</p>
+      <canvas id="mLog"></canvas>
+      <p class="note">Multiplying positive effects adds their logarithms. The ordinary central limit theorem then pulls the logarithm toward a normal shape, which makes the product lognormal.</p>
+    </div>
+  </div>
+</section>
+
+<footer>All numbers are illustrative. Check any distribution choice against real data with probability plots and goodness of fit statistics.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = {};
+["text","muted","line","amber","teal","blue","red","green","violet","panel2"].forEach(n => C[n] = css("--" + n));
+
+/* ---------- math ---------- */
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r){ let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+function phi(z){ return Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI); }
+function Phi(z){ const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = phi(z) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return z >= 0 ? 1 - d : d; }
+function PhiInv(p){
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.3577518672690,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  if (p < 0.02425){ const q = Math.sqrt(-2*Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p > 1-0.02425){ return -PhiInv(1-p); }
+  const q = p-0.5, r = q*q;
+  return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const ln = {
+  pdf:(t,mu,s) => t <= 0 ? 0 : phi((Math.log(t)-mu)/s)/(t*s),
+  cdf:(t,mu,s) => t <= 0 ? 0 : Phi((Math.log(t)-mu)/s),
+  q:(p,mu,s) => Math.exp(mu + s*PhiInv(p)),
+  haz:(t,mu,s) => { const R = 1 - ln.cdf(t,mu,s); return R < 1e-12 ? NaN : ln.pdf(t,mu,s)/R; }
+};
+function fitLognormal(x){ const L = x.map(Math.log), n = L.length; const mu = L.reduce((a,b)=>a+b,0)/n; const s = Math.sqrt(L.reduce((a,b)=>a+(b-mu)**2,0)/n); const ll = L.reduce((a,l)=>a + Math.log(phi((l-mu)/s)/s) - l, 0); return {mu, s, ll}; }
+function fitWeibull(x){
+  const n = x.length, L = x.map(Math.log), mL = L.reduce((a,b)=>a+b,0)/n; let b = 1.5;
+  for (let i = 0; i < 100; i++){
+    let s0 = 0, s1 = 0, s2 = 0; for (let j = 0; j < n; j++){ const p = Math.pow(x[j], b); s0 += p; s1 += p*L[j]; s2 += p*L[j]*L[j]; }
+    const f = s1/s0 - 1/b - mL, df = (s2*s0 - s1*s1)/(s0*s0) + 1/(b*b), nb = b - f/df;
+    if (!isFinite(nb) || nb <= 0) break; if (Math.abs(nb - b) < 1e-10){ b = nb; break; } b = nb;
+  }
+  const eta = Math.pow(x.reduce((a,v)=>a+Math.pow(v,b),0)/n, 1/b);
+  const ll = x.reduce((a,v)=>a + Math.log(b/eta) + (b-1)*Math.log(v/eta) - Math.pow(v/eta,b), 0);
+  return {beta:b, eta, ll, q:p => eta*Math.pow(-Math.log(1-p), 1/b)};
+}
+function corr(a,b){ const n=a.length, ma=a.reduce((x,y)=>x+y,0)/n, mb=b.reduce((x,y)=>x+y,0)/n; let sab=0,saa=0,sbb=0; for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)**2;sbb+=(b[i]-mb)**2;} return sab/Math.sqrt(saa*sbb); }
+
+/* ---------- formatting ---------- */
+const fmtInt = v => Math.round(v).toLocaleString("en-US");
+const fmtCyc = v => v >= 1e6 ? (v/1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/,"") + "M" : v >= 1000 ? (v/1000).toFixed(v < 10000 && v % 1000 ? 1 : 0) + "k" : String(Math.round(v));
+function linTicks(a,b,n,fmt){ const raw=(b-a)/n, p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p, st=(f<1.5?1:f<3.5?2:f<7.5?5:10)*p, out=[]; for(let v=Math.ceil(a/st-1e-9)*st; v<=b+st*1e-9; v+=st) out.push([v, fmt? fmt(v) : String(+v.toPrecision(6))]); return out; }
+function logTicks(a,b,fmt){ const out=[]; for(let e=Math.floor(Math.log10(a)); e<=Math.ceil(Math.log10(b)); e++) for(const m of [1,2,5]){ const v=m*Math.pow(10,e); if(v>=a*0.999 && v<=b*1.001) out.push([v, fmt(v)]); } return out; }
+const pctTicks = [1,5,10,25,50,75,90,95,99];
+
+/* ---------- canvas plot helper ---------- */
+function plot(cv, o){
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (r.width < 10) return;
+  cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d);
+  const g = cv.getContext("2d"); g.setTransform(d,0,0,d,0,0);
+  const W = r.width, H = r.height, m = {l:62, r:18, t:14, b:44}, pw = W-m.l-m.r, ph = H-m.t-m.b;
+  const fx = o.xlog ? Math.log : v => v, fy = o.ylog ? Math.log : v => v;
+  const X = v => m.l + (fx(v)-fx(o.x0))/(fx(o.x1)-fx(o.x0))*pw;
+  const Y = v => m.t + ph - (fy(v)-fy(o.y0))/(fy(o.y1)-fy(o.y0))*ph;
+  cv._inv = px => { const u = (px-m.l)/pw; if (u < 0 || u > 1) return null; const w = fx(o.x0) + u*(fx(o.x1)-fx(o.x0)); return o.xlog ? Math.exp(w) : w; };
+  g.font = "12px " + css("--sans"); g.lineWidth = 1;
+  g.strokeStyle = C.line; g.fillStyle = C.muted;
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (const [v,l] of o.xt){ const x = X(v); if (x < m.l-1 || x > m.l+pw+1) continue; g.globalAlpha=.55; g.beginPath(); g.moveTo(x,m.t); g.lineTo(x,m.t+ph); g.stroke(); g.globalAlpha=1; g.fillText(l, x, m.t+ph+7); }
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (const [v,l] of o.yt){ const y = Y(v); if (y < m.t-1 || y > m.t+ph+1) continue; g.globalAlpha=.55; g.beginPath(); g.moveTo(m.l,y); g.lineTo(m.l+pw,y); g.stroke(); g.globalAlpha=1; g.fillText(l, m.l-8, y); }
+  g.strokeStyle = C.muted; g.beginPath(); g.moveTo(m.l,m.t); g.lineTo(m.l,m.t+ph); g.lineTo(m.l+pw,m.t+ph); g.stroke();
+  g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(o.xl, m.l+pw/2, H-4);
+  g.save(); g.translate(13, m.t+ph/2); g.rotate(-Math.PI/2); g.textBaseline = "middle"; g.fillText(o.yl, 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(m.l, m.t, pw, ph); g.clip();
+  const api = {g, X, Y, m, pw, ph,
+    line(pts, color, w=2, dash){ g.strokeStyle=color; g.lineWidth=w; g.setLineDash(dash||[]); g.lineJoin="round"; g.beginPath(); let pen=false; for(const [x,y] of pts){ if(!isFinite(y)){pen=false;continue;} const px=X(x), py=Y(y); pen? g.lineTo(px,py) : g.moveTo(px,py); pen=true; } g.stroke(); g.setLineDash([]); },
+    vline(x, color, w=2, dash){ api.line([[x,o.y0],[x,o.y1]], color, w, dash); },
+    hline(y, color, w=2, dash){ api.line([[o.x0,y],[o.x1,y]], color, w, dash); },
+    label(txt, x, y, align="left", color=C.text){ g.font="12.5px "+css("--sans"); g.textAlign=align; g.textBaseline="middle"; g.lineWidth=4; g.strokeStyle=css("--panel"); g.strokeText(txt,x,y); g.fillStyle=color; g.fillText(txt,x,y); }
+  };
+  o.draw(api); g.restore();
+}
+function hist(vals, a, b, nb){ const h = new Array(nb).fill(0), w = (b-a)/nb; let n = 0; for (const v of vals){ n++; const i = Math.floor((v-a)/w); if (i >= 0 && i < nb) h[i]++; } return h.map((c,i) => ({x0:a+i*w, x1:a+(i+1)*w, d:c/(n*w)})); }
+function bars(p, bins, color){ const g = p.g; g.fillStyle = color; for (const b of bins){ const x0 = p.X(b.x0)+1, x1 = p.X(b.x1)-1, y = p.Y(b.d), y0 = p.Y(0); g.globalAlpha=.42; g.fillRect(x0, y, Math.max(1,x1-x0), y0-y); g.globalAlpha=1; } }
+function tiles(el, list){ $(el).innerHTML = list.map(t => `<div class="tile${t.key?" key":""}"><div class="k">${t.k}</div><div class="v">${t.v}</div><div class="n">${t.n||""}</div></div>`).join(""); }
+function presets(el, list, apply){ const box = $(el); box.innerHTML = list.map((p,i) => `<button class="preset" data-i="${i}">${p.name}<small>${p.note}</small></button>`).join(""); box.addEventListener("click", e => { const b = e.target.closest(".preset"); if (!b) return; mark(el, +b.dataset.i); apply(list[+b.dataset.i]); }); }
+function mark(el, i){ [...$(el).children].forEach((c,j) => c.classList.toggle("on", j === i)); }
+
+/* ================= TAB 1: crack growth ================= */
+const A0 = 0.5;
+const crack = {m:2, s:0.5, med:100, ac:20, log:false, seed:7};
+const crackPresets = [
+  {name:"Article sketch", note:"m = 2, σ = 0.5, median 100,000 cycles", m:2, s:0.5, med:100, ac:20},
+  {name:"Steeper Paris law", note:"m = 3.5: flatter for longer, sharper finish", m:3.5, s:0.5, med:100, ac:20},
+  {name:"Tightly controlled parts", note:"σ = 0.2: lives cluster together", m:3, s:0.2, med:100, ac:20},
+  {name:"Wide scatter", note:"σ = 0.9: more than tenfold range of lives", m:3, s:0.9, med:100, ac:20}
+];
+function lifeFrac(a, ac, m){ const q = m/2; if (Math.abs(q-1) < 1e-6) return Math.log(a/A0)/Math.log(ac/A0); return (1-Math.pow(a/A0,1-q))/(1-Math.pow(ac/A0,1-q)); }
+function crackAt(u, ac, m){ /* u = fraction of life used */ const q = m/2; if (Math.abs(q-1) < 1e-6) return A0*Math.pow(ac/A0, u); const G = 1-Math.pow(ac/A0,1-q); return A0*Math.pow(1-u*G, 1/(1-q)); }
+function drawCrack(){
+  const c = crack, med = c.med*1000;
+  $("cMv").textContent = c.m.toFixed(1); $("cSv").textContent = c.s.toFixed(2); $("cMedv").textContent = fmtInt(med); $("cAcv").textContent = c.ac;
+  $("cM").value = c.m; $("cS").value = c.s; $("cMed").value = c.med; $("cAc").value = c.ac; $("cLog").classList.toggle("on", c.log);
+  const r = rng(c.seed), lives = [med]; for (let i = 0; i < 11; i++) lives.push(med*Math.exp(c.s*gauss(r)));
+  const sorted = lives.slice().sort((a,b)=>a-b), xmax = Math.max(sorted[sorted.length-1]*1.06, med*1.5);
+  const half = lifeFrac(c.ac/2, c.ac, c.m);
+  tiles("crackTiles", [
+    {k:"Shortest life in this sample", v:fmtInt(sorted[0]), n:"cycles"},
+    {k:"Longest life in this sample", v:fmtInt(sorted[sorted.length-1]), n:"cycles"},
+    {k:"Longest ÷ shortest", v:(sorted[sorted.length-1]/sorted[0]).toFixed(1)+"×", n:"same design, same load", key:true},
+    {k:"Life used at half the critical size", v:(half*100).toFixed(0)+"%", n:"the rest goes quickly"}
+  ]);
+  plot($("cCurves"), {x0:0, x1:xmax, y0:c.log?A0*0.8:0, y1:c.ac*(c.log?1.5:1.15), ylog:c.log,
+    xt:linTicks(0,xmax,6,fmtCyc), yt:c.log?logTicks(A0*0.8,c.ac*1.5,v=>String(v)):linTicks(0,c.ac*1.15,5),
+    xl:"load cycles", yl:"crack length, mm" + (c.log?" (log scale)":""),
+    draw(p){
+      p.hline(A0, C.green, 2); p.hline(c.ac, C.red, 2);
+      lives.forEach((L,i) => { if (i === 0) return; const pts = []; for (let k = 0; k <= 80; k++){ const u = k/80; pts.push([u*L, crackAt(u,c.ac,c.m)]); } p.g.globalAlpha=.75; p.line(pts, C.teal, 1.5); p.g.globalAlpha=1; });
+      const pts = []; for (let k = 0; k <= 120; k++){ const u = k/120; pts.push([u*med, crackAt(u,c.ac,c.m)]); } p.line(pts, C.amber, 3);
+      p.label("critical crack size", p.m.l+p.pw-8, p.Y(c.ac)-11, "right");
+      p.label("initial crack size", p.m.l+p.pw-8, p.Y(A0)-11, "right");
+    }});
+  const r2 = rng(c.seed+99), many = []; for (let i = 0; i < 4000; i++) many.push(med*Math.exp(c.s*gauss(r2)));
+  const mu = Math.log(med), hx = ln.q(0.985, mu, c.s), bins = hist(many, 0, hx, 36);
+  const mode = Math.exp(mu-c.s*c.s), mean = Math.exp(mu+c.s*c.s/2), top = ln.pdf(mode,mu,c.s)*1.2;
+  plot($("cHist"), {x0:0, x1:hx, y0:0, y1:top, xt:linTicks(0,hx,6,fmtCyc), yt:[], xl:"cycles to failure", yl:"share of parts",
+    draw(p){ bars(p, bins, C.violet); const pts=[]; for(let k=1;k<=300;k++){ const t=hx*k/300; pts.push([t, ln.pdf(t,mu,c.s)]); } p.line(pts, C.violet, 2.5);
+      p.vline(mode, C.green, 2); p.vline(med, C.blue, 2); p.vline(mean, C.red, 2); }});
+}
+presets("crackPresets", crackPresets, p => { Object.assign(crack, {m:p.m, s:p.s, med:p.med, ac:p.ac}); drawCrack(); });
+[["cM","m"],["cS","s"],["cMed","med"],["cAc","ac"]].forEach(([id,k]) => $(id).addEventListener("input", e => { crack[k] = +e.target.value; mark("crackPresets",-1); drawCrack(); }));
+$("cLog").addEventListener("click", () => { crack.log = !crack.log; drawCrack(); });
+$("cNew").addEventListener("click", () => { crack.seed = (crack.seed*31+17) % 100000; drawCrack(); });
+
+/* ================= TAB 2: lognormal shape ================= */
+const shape = {med:100, s:0.5, hover:null};
+const shapePresets = [
+  {name:"Article example", note:"median 100,000 cycles, σ = 0.5", med:100, s:0.5},
+  {name:"Narrow spread", note:"σ = 0.2: nearly symmetric, B10 close to the median", med:100, s:0.2},
+  {name:"Wide spread", note:"σ = 1.0: mode, median and mean far apart", med:100, s:1.0},
+  {name:"Long-life part", note:"median 400,000 cycles, σ = 0.35", med:400, s:0.35}
+];
+function drawShape(){
+  const med = shape.med*1000, s = shape.s, mu = Math.log(med);
+  $("sMedv").textContent = fmtInt(med); $("sSv").textContent = s.toFixed(2); $("sMed").value = shape.med; $("sS").value = s;
+  const mode = Math.exp(mu-s*s), mean = Math.exp(mu+s*s/2), b10 = ln.q(.1,mu,s), b1 = ln.q(.01,mu,s);
+  tiles("shapeTiles", [
+    {k:"Mode", v:fmtInt(mode), n:"most likely life"},
+    {k:"Median (B50)", v:fmtInt(med), n:"half have failed"},
+    {k:"Mean", v:fmtInt(mean), n:"pulled up by the tail"},
+    {k:"B10 life", v:fmtInt(b10), n:"10% have failed", key:true},
+    {k:"B1 life", v:fmtInt(b1), n:"1% have failed"},
+    {k:"B10 ÷ median", v:(b10/med).toFixed(2), n:"shrinks as σ grows"}
+  ]);
+  const x1 = ln.q(.985,mu,s), top = ln.pdf(mode,mu,s)*1.18, h = shape.hover;
+  $("shapeRead").textContent = h ? `At ${fmtInt(h)} cycles: ${(ln.cdf(h,mu,s)*100).toFixed(1)}% failed, reliability ${(100-ln.cdf(h,mu,s)*100).toFixed(1)}%` : "Shaded area is the first 10 percent of failures";
+  plot($("sPdf"), {x0:0, x1, y0:0, y1:top, xt:linTicks(0,x1,6,fmtCyc), yt:[], xl:"cycles to failure", yl:"probability density",
+    draw(p){ const g=p.g, pts=[]; for(let k=1;k<=400;k++){ const t=x1*k/400; pts.push([t, ln.pdf(t,mu,s)]); }
+      g.beginPath(); g.moveTo(p.X(0),p.Y(0)); for(const [t,f] of pts){ if(t>b10) break; g.lineTo(p.X(t),p.Y(f)); } g.lineTo(p.X(b10),p.Y(ln.pdf(b10,mu,s))); g.lineTo(p.X(b10),p.Y(0)); g.closePath(); g.fillStyle=C.amber; g.globalAlpha=.3; g.fill(); g.globalAlpha=1;
+      p.line(pts, C.violet, 2.5);
+      p.line([[mode,0],[mode,ln.pdf(mode,mu,s)]], C.green, 2); p.line([[med,0],[med,ln.pdf(med,mu,s)]], C.blue, 2); p.line([[mean,0],[mean,ln.pdf(mean,mu,s)]], C.red, 2);
+      p.line([[b10,0],[b10,ln.pdf(b10,mu,s)]], C.amber, 2);
+      if (h) p.vline(h, C.text, 1, [4,4]); }});
+  let peakT = 0, peakH = 0; const hp = []; for (let k=1;k<=400;k++){ const t=x1*1.6*k/400, v=ln.haz(t,mu,s); hp.push([t,v]); if (v>peakH){peakH=v;peakT=t;} }
+  $("hazRead").textContent = h ? `At ${fmtInt(h)} cycles: ${(ln.haz(h,mu,s)*1e6).toFixed(2)} failures per million cycles among survivors` : `Peaks near ${fmtInt(peakT)} cycles, then falls`;
+  plot($("sHaz"), {x0:0, x1:x1*1.6, y0:0, y1:peakH*1.2e6, xt:linTicks(0,x1*1.6,6,fmtCyc), yt:linTicks(0,peakH*1.2e6,4), xl:"cycles", yl:"failures per million cycles",
+    draw(p){ p.line(hp.map(([t,v])=>[t,v*1e6]), C.teal, 2.5); p.vline(peakT, C.amber, 1.5, [5,4]); if (h) p.vline(h, C.text, 1, [4,4]); }});
+}
+presets("shapePresets", shapePresets, p => { shape.med = p.med; shape.s = p.s; drawShape(); });
+$("sMed").addEventListener("input", e => { shape.med = +e.target.value; mark("shapePresets",-1); drawShape(); });
+$("sS").addEventListener("input", e => { shape.s = +e.target.value; mark("shapePresets",-1); drawShape(); });
+["sPdf","sHaz"].forEach(id => { const cv = $(id);
+  cv.addEventListener("mousemove", e => { const v = cv._inv ? cv._inv(e.clientX - cv.getBoundingClientRect().left) : null; shape.hover = v && v > 0 ? v : null; drawShape(); });
+  cv.addEventListener("mouseleave", () => { shape.hover = null; drawShape(); }); });
+
+/* ================= TAB 3: fit ================= */
+const fit = {paper:"ln", data:[]};
+const fitPresets = [
+  {name:"Article example, 20 lives", note:"simulated from median 100,000, σ = 0.5", d:[45000,52100,57500,59000,72900,75100,77900,82900,90100,94500,98500,101000,129300,138400,146500,152300,159800,184900,205000,244700]},
+  {name:"Fatigue coupons, 12 lives", note:"simulated lognormal, tighter scatter", d:[125700,199500,200700,216200,232000,235300,242900,293000,311700,368400,386300,415300]},
+  {name:"Wear-out parts, 25 lives", note:"simulated Weibull: watch the left tail bend", d:[31300,44600,58300,59600,65100,65400,66700,67600,70500,75500,76600,77900,80400,81900,85000,86600,86900,87300,89300,93700,102100,106600,108900,110200,118500]},
+  {name:"Small sample, 6 lives", note:"too few points to separate the two models", d:[36800,53000,69600,73900,112200,116000]}
+];
+function parseData(){ const v = $("fData").value.split(/[\s,;]+/).filter(Boolean).map(Number); if (v.some(x => !isFinite(x) || x <= 0)) return "Every value must be a positive number."; if (v.length < 3) return "Enter at least 3 lives."; if (new Set(v).size < 2) return "The lives must not all be equal."; fit.data = v.sort((a,b)=>a-b); return ""; }
+function drawFit(){
+  const err = parseData(); $("fErr").textContent = err; if (err) return;
+  const x = fit.data, n = x.length, L = fitLognormal(x), Wb = fitWeibull(x);
+  const F = x.map((_,i) => (i+1-0.3)/(n+0.4)), z = F.map(PhiInv), w = F.map(f => Math.log(-Math.log(1-f))), lx = x.map(Math.log);
+  const rL = corr(lx,z), rW = corr(lx,w), b10L = ln.q(.1,L.mu,L.s), b10W = Wb.q(.1), b1L = ln.q(.01,L.mu,L.s), b1W = Wb.q(.01);
+  tiles("fitTiles", [
+    {k:"Sample size", v:n, n:"complete failures"},
+    {k:"Lognormal median", v:fmtInt(Math.exp(L.mu)), n:"cycles"},
+    {k:"Lognormal σ", v:L.s.toFixed(3), n:"of ln(life)"},
+    {k:"Lognormal B10", v:fmtInt(b10L), n:"cycles", key:true},
+    {k:"Weibull B10", v:fmtInt(b10W), n:"cycles"}
+  ]);
+  $("fTable").innerHTML = `<tr><th></th><th>Lognormal</th><th>Weibull</th></tr>
+    <tr><td>Parameters</td><td>median ${fmtInt(Math.exp(L.mu))}, σ ${L.s.toFixed(3)}</td><td>η ${fmtInt(Wb.eta)}, β ${Wb.beta.toFixed(2)}</td></tr>
+    <tr><td>B10 life, cycles</td><td>${fmtInt(b10L)}</td><td>${fmtInt(b10W)}</td></tr>
+    <tr><td>B1 life, cycles</td><td>${fmtInt(b1L)}</td><td>${fmtInt(b1W)}</td></tr>
+    <tr><td>Median life, cycles</td><td>${fmtInt(Math.exp(L.mu))}</td><td>${fmtInt(Wb.q(.5))}</td></tr>
+    <tr><td>Log-likelihood</td><td>${L.ll.toFixed(2)}</td><td>${Wb.ll.toFixed(2)}</td></tr>
+    <tr><td>Plot correlation r</td><td>${rL.toFixed(4)}</td><td>${rW.toFixed(4)}</td></tr>`;
+  const dll = L.ll - Wb.ll, gap = Math.abs(b1L-b1W)/Math.min(b1L,b1W)*100;
+  const lead = Math.abs(dll) < 1 ? "The two models are hard to tell apart on this sample (log-likelihoods differ by less than 1)." : dll > 0 ? `The lognormal fits better (log-likelihood higher by ${dll.toFixed(2)}).` : `The Weibull fits better (log-likelihood higher by ${(-dll).toFixed(2)}).`;
+  $("fVerdict").textContent = `${lead} Their B1 lives still differ by ${gap.toFixed(0)}%, because the tails disagree more than the middle. Choose the model from the failure mechanism, then confirm it here.`;
+  const isLn = fit.paper === "ln"; $("fLn").classList.toggle("on", isLn); $("fWb").classList.toggle("on", !isLn);
+  $("fitTitle").textContent = isLn ? "Lognormal probability plot" : "Weibull probability plot";
+  const tr = isLn ? PhiInv : (f => Math.log(-Math.log(1-f))), yv = isLn ? z : w;
+  const x0 = Math.min(x[0], isLn?b1L:b1W)*0.8, x1 = x[n-1]*1.35, y0 = tr(0.006), y1 = tr(0.994);
+  const lineY = t => isLn ? (Math.log(t)-L.mu)/L.s : Wb.beta*(Math.log(t)-Math.log(Wb.eta));
+  const b10 = isLn ? b10L : b10W, medv = isLn ? Math.exp(L.mu) : Wb.q(.5);
+  plot($("fPlot"), {x0, x1, xlog:true, y0, y1, xt:logTicks(x0,x1,fmtCyc), yt:pctTicks.map(p=>[tr(p/100), p+"%"]), xl:"cycles to failure (log scale)", yl:"cumulative % failed",
+    draw(p){ const g=p.g;
+      p.line([[x0,tr(.1)],[b10,tr(.1)],[b10,y0]], C.red, 1.5, [6,4]); p.line([[x0,tr(.5)],[medv,tr(.5)],[medv,y0]], C.green, 1.5, [6,4]);
+      p.line([[x0,lineY(x0)],[x1,lineY(x1)]], C.teal, 2.5);
+      for (let i=0;i<n;i++){ g.beginPath(); g.arc(p.X(x[i]), p.Y(yv[i]), 5, 0, 7); g.fillStyle=C.amber; g.fill(); g.lineWidth=1.5; g.strokeStyle=css("--panel"); g.stroke(); }
+      p.label("B10 "+fmtInt(b10), p.X(b10)+8, p.Y(y0)-12); p.label("median "+fmtInt(medv), p.X(medv)+8, p.Y(y0)-30); }});
+}
+presets("fitPresets", fitPresets, p => { $("fData").value = p.d.join(", "); drawFit(); });
+$("fData").addEventListener("input", () => { mark("fitPresets",-1); drawFit(); });
+$("fLn").addEventListener("click", () => { fit.paper = "ln"; drawFit(); });
+$("fWb").addEventListener("click", () => { fit.paper = "wb"; drawFit(); });
+
+/* ================= TAB 4: multiplication ================= */
+const mult = {k:8, s:30, seed:3};
+const multPresets = [
+  {name:"One factor", note:"a single flat factor: no bell shape yet", k:1, s:30},
+  {name:"Four factors", note:"material, geometry, stress, environment", k:4, s:30},
+  {name:"Many small factors", note:"20 factors of ±20%: clean lognormal", k:20, s:20},
+  {name:"Few large factors", note:"6 factors of ±55%: strongly skewed", k:6, s:55}
+];
+function moments(a){ const n=a.length, m=a.reduce((x,y)=>x+y,0)/n; let v=0,s3=0; for(const x of a){v+=(x-m)**2;s3+=(x-m)**3;} v/=n; return {m, sd:Math.sqrt(v), skew:(s3/n)/Math.pow(v,1.5)}; }
+function drawMult(){
+  $("mKv").textContent = mult.k; $("mSv").textContent = "±"+mult.s+"%"; $("mK").value = mult.k; $("mS").value = mult.s;
+  const r = rng(mult.seed), s = mult.s/100, prod = [], logs = [];
+  for (let i=0;i<6000;i++){ let p=1; for(let j=0;j<mult.k;j++) p *= 1-s+2*s*r(); prod.push(p); logs.push(Math.log(p)); }
+  const mp = moments(prod), ml = moments(logs);
+  tiles("multTiles", [
+    {k:"Skewness of the product", v:mp.skew.toFixed(2), n:"0 would be symmetric", key:true},
+    {k:"Skewness of its logarithm", v:ml.skew.toFixed(2), n:"moves toward 0 as factors are added"},
+    {k:"Mean ÷ median of the product", v:(mp.m/Math.exp(ml.m)).toFixed(3), n:"above 1 means a right tail"},
+    {k:"σ of ln(product)", v:ml.sd.toFixed(3), n:"grows with √(number of factors)"}
+  ]);
+  const sp = prod.slice().sort((a,b)=>a-b), px1 = sp[Math.floor(sp.length*.995)], pb = hist(prod, 0, px1, 40), ptop = Math.max(...pb.map(b=>b.d))*1.15;
+  plot($("mProd"), {x0:0, x1:px1, y0:0, y1:ptop, xt:linTicks(0,px1,6), yt:[], xl:"product of the factors", yl:"share of samples",
+    draw(p){ bars(p, pb, C.teal); const pts=[]; for(let k=1;k<=300;k++){ const t=px1*k/300; pts.push([t, ln.pdf(t,ml.m,ml.sd)]); } p.line(pts, C.amber, 2.5); }});
+  const l0 = ml.m-3.6*ml.sd, l1 = ml.m+3.6*ml.sd, lb = hist(logs, l0, l1, 40), ltop = Math.max(...lb.map(b=>b.d), phi(0)/ml.sd)*1.15;
+  plot($("mLog"), {x0:l0, x1:l1, y0:0, y1:ltop, xt:linTicks(l0,l1,6,v=>v.toFixed(Math.abs(l1-l0)<2?2:1)), yt:[], xl:"ln(product)", yl:"share of samples",
+    draw(p){ bars(p, lb, C.violet); const pts=[]; for(let k=0;k<=300;k++){ const t=l0+(l1-l0)*k/300; pts.push([t, phi((t-ml.m)/ml.sd)/ml.sd]); } p.line(pts, C.amber, 2.5); }});
+}
+presets("multPresets", multPresets, p => { mult.k = p.k; mult.s = p.s; drawMult(); });
+$("mK").addEventListener("input", e => { mult.k = +e.target.value; mark("multPresets",-1); drawMult(); });
+$("mS").addEventListener("input", e => { mult.s = +e.target.value; mark("multPresets",-1); drawMult(); });
+$("mNew").addEventListener("click", () => { mult.seed = (mult.seed*31+17) % 100000; drawMult(); });
+
+/* ---------- tabs and start-up ---------- */
+const draws = {crack:drawCrack, shape:drawShape, fit:drawFit, mult:drawMult};
+let current = "crack";
+function show(t){ current = t; document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t)); document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-"+t)); draws[t](); }
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.t)));
+mark("crackPresets",0); mark("shapePresets",0); mark("fitPresets",0); mark("multPresets",1);
+Object.assign(mult, {k:4, s:30});
+$("fData").value = fitPresets[0].d.join(", ");
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => draws[current](), 120); });
+show("crack");
+</script>
+</body>
+</html>
