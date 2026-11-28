@@ -8,7 +8,13 @@ BOOK = 'Designing Accelerated Reliability Tests for New Hardware'
 CH = [dict(n=1, id='ch01', part='Part 0 · Introduction', title='Why Accelerated Reliability Testing Matters', blurb='Rule of Ten, the bathtub curve, and why the six topics are one pipeline.', mins=0),
       dict(n=2, id='ch02', part='Part I · Requirements & Functional Definition', title='From Customer Needs to Testable Requirements', blurb='Turning "must last the life of the vehicle" into five numbers five engineers can be held to.'),
       dict(n=3, id='ch03', part='Part I · Requirements & Functional Definition', title='Functional Decomposition & System Structure', blurb='FMEA tree, reliability block diagrams, and the interface nobody owned.'),
-      dict(n=4, id='ch04', part='Part I · Requirements & Functional Definition', title='Tools for Requirements Definition', blurb='House of Quality, the P-diagram, and design reviews that are not ceremonial.')]
+      dict(n=4, id='ch04', part='Part I · Requirements & Functional Definition', title='Tools for Requirements Definition', blurb='House of Quality, the P-diagram, and design reviews that are not ceremonial.'),
+      dict(n=5, id='ch05', part='Part II · Duty Cycle Development', title='What a Duty Cycle Is and Why Everything Downstream Depends on It', blurb='Life in the product\'s own units, and what an "average" load assumption hides.'),
+      dict(n=6, id='ch06', part='Part II · Duty Cycle Development', title='Data Collection Methods for Duty Cycle Definition', blurb='Field campaigns, road-load data, surveys, and rainflow counting you can run yourself.'),
+      dict(n=7, id='ch07', part='Part II · Duty Cycle Development', title='Building a Duty Cycle From Scratch When No Historical Data Exists', blurb='The five-rung escalation ladder and an assumption register that tells its own history.'),
+      dict(n=8, id='ch08', part='Part II · Duty Cycle Development', title='From Duty Cycle to Test-Ready Stress Input', blurb='Damage equivalence, FDS and SRS, the worst-case-axis shortcut, and parts versus lives.'),
+      dict(n=9, id='ch09', part='Part III · Risk Identification — DFMEA & Risk Matrices', title='Why DFMEA Comes Before the Test Plan', blurb='Timing, the 1,664-hour cost, and three ways organizations avoid paying it.'),
+      dict(n=10, id='ch10', part='Part III · Risk Identification — DFMEA & Risk Matrices', title='Building the DFMEA — Structure, Function, Failure', blurb='The tree under the worksheet, six ways to find failure modes, and a live spacer worksheet.')]
 SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'; SC = '[' + SUP + ']'
 supnum = lambda s: ''.join(str(SUP.index(c)) for c in s)
 
@@ -21,7 +27,9 @@ def inline(t, srcs):
         return '<sup class="fn"><a href="#src-%d" title="%s">%d</a></sup>' % (n, html.escape(srcs.get(n, ''), quote=True), n)
     return re.sub(r'(?<![0-9⁻' + SUP + r'])(' + SC + r'+)', fn, t) if srcs else t
 
-REP = [(r'Parts I–IV', 'Parts one to four'), (r'(\d)\s?–\s?(\d)', r'\1 to \2'), (r'(\d|X)\s?%', r'\1 percent'), (r'\$(\d+)\b', r'\1 dollars'), (r'fail/op-hr', 'failures per operating hour'), (r'failures/operating-hr', 'failures per operating hour'), (r'operating-hrs', 'operating hours'), (r'\be\.g\.,?', 'for example,'), (r'\bi\.e\.,?', 'that is,'),
+REP = [(r'Parts I–IV', 'Parts one to four'), (r'\band/or\b', 'and or'), (r'(\d)/(day|year|hour)\b', r'\1 per \2'), (r'(\d(?:st|nd|rd|th))–(\d)', r'\1 to \2'), (r'(\d):1\b', r'\1 to 1'),
+       (r'°C', ' degrees Celsius'), (r'ΔT', 'delta T'), (r'(\d) K\b', r'\1 kelvin'), (r'(\d) h\b', r'\1 hours'), (r'\bHz\b', 'hertz'), (r'\bNm\b', 'newton metres'), (r'\bmph\b', 'miles per hour'), (r'(\d)-yr\b', r'\1-year'),
+       (r'±', 'plus or minus '), (r'≡', ' is equivalent to '), (r'~(?=\d)', 'about '), (r'#(\d)', r'number \1'), (r' > ', ' greater than '), (r' < ', ' less than '), (r'β', 'beta'), (r'η', 'eta'), (r'γ', 'gamma'), (r'ρ', 'rho'), (r'R₀', 'R zero'), (r'N₁', 'N one'), (r'N_x', 'N x'), (r'L_v', 'L v'), (r'(\d)\s?–\s?(\d)', r'\1 to \2'), (r'(\d|X)\s?%', r'\1 percent'), (r'\$(\d+)\b', r'\1 dollars'), (r'fail/op-hr', 'failures per operating hour'), (r'failures/operating-hr', 'failures per operating hour'), (r'operating-hrs', 'operating hours'), (r'\be\.g\.,?', 'for example,'), (r'\bi\.e\.,?', 'that is,'),
        (r'\bvs\.?(?=\s)', 'versus'), (r'\bhrs\b', 'hours'), (r'\byrs\b', 'years'), (r'\bhr\b', 'hour'), (r'\bkm\b', 'kilometres'), (r'\bdB\b', 'decibels'), (r'\bkg\b', 'kilograms'),
        (r'\bFigs?\.', 'Figure'), (r'\bCh\.', 'Chapter'), (r'\bEq\.', 'Equation'), (r'§', 'section '), (r'DVP&amp;R|DVP&R', 'D V P and R'), (r'\bDFMEA', 'D F M E A'), (r'\bFMEA', 'F M E A'), (r'\bDRBFM\b', 'D R B F M'),
        (r'\bALT\b', 'A L T'), (r'\bESS\b', 'E S S'), (r'\bRBDs\b', 'R B Ds'), (r'\bRBD\b', 'R B D'), (r'\bQFD\b', 'Q F D'), (r'\bECU\b', 'E C U'), (r'\bB10\b', 'B ten'), (r'\bBX\b', 'B X'),
@@ -33,6 +41,7 @@ def speak(t):
     t = re.sub(r'\*+', '', t)
     t = re.sub(r'×\s*10⁻(' + SC + '+)', lambda m: ' times ten to the minus ' + supnum(m.group(1)), t)
     t = re.sub(r'10⁻(' + SC + '+)', lambda m: 'ten to the minus ' + supnum(m.group(1)), t)
+    t = re.sub(r'(\d)(' + SC + r'+)(?=\s)', lambda m: m.group(1) + ' to the power ' + supnum(m.group(2)), t)
     t = re.sub(SC + '+', '', t)
     for a, b in REP: t = re.sub(a, b, t)
     return t.strip()
@@ -146,7 +155,7 @@ def page(c, body, narr):
 
 def index():
     cards = ''.join(f'''<a class="card" href="chapter-{c['n']:02d}.html" style="text-decoration:none;color:inherit;padding:18px"><div class="n">{html.escape(c['part'])}</div><h4 style="font-size:1.15em">Chapter {c['n']} — {html.escape(c['title'])}</h4><div style="color:var(--mute)">{html.escape(c['blurb'])}</div><div class="bars" style="margin-top:12px"><div class="trk" style="height:6px"><div class="fill" data-pct="{c['id']}" style="width:0;background:var(--amber)"></div></div></div><div class="v" data-lab="{c['id']}" style="font-size:.8em;color:var(--mute);margin-top:4px">Not started</div></a>''' for c in CH)
-    parts = [('II', 'Duty Cycle Development', '5–8'), ('III', 'Risk Identification — DFMEA & Risk Matrices', '9–13'), ('IV', 'Defining Stresses', '14–18'), ('V', 'Test Program Design', '19–25'), ('VI', 'Closing the Loop', '26–29')]
+    parts = [('III', 'Risk Identification — DFMEA & Risk Matrices', '11–13'), ('IV', 'Defining Stresses', '14–18'), ('V', 'Test Program Design', '19–25'), ('VI', 'Closing the Loop', '26–29')]
     soon = ''.join(f'<div class="card" style="cursor:default;opacity:.6"><div class="n">Part {a} · chapters {c}</div><h4>{html.escape(b)}</h4>In preparation</div>' for a, b, c in parts)
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{BOOK} — interactive edition</title>

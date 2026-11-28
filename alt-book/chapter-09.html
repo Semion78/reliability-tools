@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 9 — Why DFMEA Comes Before the Test Plan | Designing Accelerated Reliability Tests for New Hardware</title>
+<style>:root{--bg:#0b1426;--panel:#121f3a;--panel2:#18294a;--ink:#e6ecf7;--mute:#93a3bf;--amber:#f5a524;--teal:#2dd4bf;--rose:#fb7185;--blue:#7aa2ff;--line:#263a63;--fs:18px}
+html.light{--bg:#f7f5ef;--panel:#ffffff;--panel2:#f0ede3;--ink:#1a2336;--mute:#5b6880;--amber:#b86e00;--teal:#0b8577;--rose:#c8334f;--blue:#2f55c8;--line:#dcd7c8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.7 Georgia,"Iowan Old Style","Times New Roman",serif}
+a{color:var(--teal)}button,select,input{font:inherit}
+.ui,.top,.toc,.player,.widget,table,.tick,.chips,.cards,h1,h2,h3,.kicker{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.top .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.top .ttl b{color:var(--ink)}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--teal)}.btn.on{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:600}
+.btn.amber{background:var(--amber);color:#201400;border-color:var(--amber);font-weight:700}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--amber);z-index:40;width:0}
+.wrap{display:flex;max-width:1240px;margin:0 auto}
+.toc{width:270px;flex:none;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;padding:18px 12px 120px;font-size:14px;border-right:1px solid var(--line)}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--mute);text-decoration:none;line-height:1.35;margin:2px 0}
+.toc a:hover{color:var(--ink);background:var(--panel)}.toc a.cur{color:var(--ink);background:var(--panel2);border-left:3px solid var(--amber)}
+main{flex:1;min-width:0;padding:26px 34px 170px;max-width:860px}
+.kicker{color:var(--teal);text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:700}
+h1{font-size:2.1em;line-height:1.15;margin:.2em 0 .7em}
+h2{font-size:1.45em;line-height:1.25;margin:2.2em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.12em;margin:1.6em 0 .4em;color:var(--teal)}
+p,li{margin:.7em 0}ul,ol{padding-left:1.3em}
+.seg{border-radius:6px;transition:background .2s,box-shadow .2s;scroll-margin-top:90px}
+.seg.now{background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--amber) 14%,transparent),-9px 0 0 var(--amber)}
+section.ex{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.pit{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.ex h2,section.pit h2{border:0;margin-top:.8em}section.src{font-size:.85em;color:var(--mute)}
+sup.fn a{text-decoration:none;font-family:sans-serif;font-size:.72em;background:var(--panel2);border-radius:9px;padding:1px 5px;margin-left:1px}
+.tw{overflow-x:auto;margin:1.2em 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.84em;line-height:1.45}
+th{background:var(--panel2);color:var(--teal);text-align:left;padding:10px 12px;font-size:.9em;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tr:hover td{background:color-mix(in srgb,var(--teal) 6%,transparent)}
+td:first-child{font-weight:600}
+.formula{font-family:"Cambria Math",Cambria,Georgia,serif;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 18px;margin:1em 0;overflow-x:auto;font-size:1.02em}
+.note{font-family:sans-serif;font-size:.8em;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:.8em 0}
+.widget{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:1.6em 0;font-size:15px;line-height:1.5}
+.widget .wt{font-weight:700;font-size:1.02em;margin-bottom:2px}.widget .wh{color:var(--mute);font-size:.88em;margin-bottom:10px}
+.wt:before{content:"◆ ";color:var(--amber)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sl{display:grid;grid-template-columns:minmax(120px,210px) 1fr 96px;gap:10px;align-items:center;margin:6px 0;font-size:.9em}
+.sl b{color:var(--amber);text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=number],select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.chartbox{position:relative}.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.grid{stroke:var(--line);stroke-width:1}.tick{fill:var(--mute);font-size:11px}.axl{fill:var(--mute);font-size:12px}.bandl{font-size:11px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:260px;display:none;z-index:5;box-shadow:0 6px 20px #0006}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.5em;color:var(--amber);font-variant-numeric:tabular-nums;line-height:1.2}.stat span{color:var(--mute);font-size:.82em}
+.stat.t b{color:var(--teal)}.stat.r b{color:var(--rose)}
+.bars .br{display:grid;grid-template-columns:minmax(110px,200px) 1fr minmax(90px,auto);gap:10px;align-items:center;margin:5px 0;font-size:.88em}
+.bars .trk{height:16px;background:var(--bg);border-radius:8px;overflow:hidden}.bars .fill{height:100%;border-radius:8px;transition:width .3s}
+.bars .v{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-size:.9em;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--teal)}.card.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.card .n{font-size:.75em;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.card h4{margin:.2em 0;font-size:1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 11px;font-size:.84em;cursor:pointer}
+.chip.on{border-color:var(--amber);color:var(--amber)}.chip.ok{border-color:var(--teal);color:var(--teal)}.chip.bad{border-color:var(--rose);color:var(--rose)}.chip.off{opacity:.35}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92em;min-height:44px}
+.out b{color:var(--amber)}.warn{color:var(--rose)}.good{color:var(--teal)}
+.defs span.ph{border-bottom:2px dashed var(--teal);cursor:pointer;padding:0 2px;border-radius:4px}.defs span.ph.on{background:var(--amber);color:#201400;border-color:var(--amber)}
+.dots{display:grid;gap:5px;max-width:330px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}.dots i.a{background:var(--amber)}.dots i.t{background:var(--teal)}
+.hoq td,.hoq th{text-align:center;padding:6px 4px;font-size:.8em}.hoq td:first-child,.hoq th:first-child{text-align:left}
+.hoq td.c{cursor:pointer;font-weight:700;user-select:none}.hoq td.c9{background:color-mix(in srgb,var(--amber) 45%,transparent)}.hoq td.c3{background:color-mix(in srgb,var(--amber) 22%,transparent)}.hoq td.c1{background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.hoq tr.tot td{font-weight:700;color:var(--teal);border-top:2px solid var(--teal)}
+details.tree{margin:4px 0 4px 16px;border-left:2px solid var(--line);padding-left:10px}details.tree summary{cursor:pointer}details.tree .lv{font-size:.72em;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.pd{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;align-items:stretch}.pd .bx{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.pd .bx h5{margin:0 0 6px;font-size:.78em;text-transform:uppercase;letter-spacing:.08em;color:var(--teal)}
+.pd .mid{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border:2px solid var(--amber);min-height:80px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.player .pp{width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}.player .lbl{flex:1;min-width:140px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player select{max-width:190px;font-size:13px}.badge{border:1px solid var(--teal);color:var(--teal);border-radius:12px;padding:2px 9px;font-size:12px}.badge.s{border-color:var(--amber);color:var(--amber)}
+#hov{position:absolute;display:none;z-index:20;width:28px;height:28px;border-radius:50%;padding:0;font-size:12px}
+.navf{display:flex;justify-content:space-between;gap:10px;margin-top:3em;font-family:sans-serif}
+@media(max-width:900px){.toc{position:fixed;left:0;top:48px;background:var(--bg);z-index:25;transform:translateX(-100%);transition:transform .2s}.toc.open{transform:none}main{padding:18px 16px 190px}.pd{grid-template-columns:1fr}.sl{grid-template-columns:1fr 1fr 80px}}
+@media print{.top,.toc,.player,#bar,#hov{display:none}body{background:#fff;color:#000}}
+
+#tips{display:none;position:fixed;right:14px;bottom:76px;z-index:36;width:min(460px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 40px #0008}#tips p{margin:.5em 0}
+</style></head><body>
+<div id="bar"></div>
+<header class="top"><button class="btn" id="menu" aria-label="Contents">☰</button><a class="btn" href="index.html">Library</a>
+<span class="ttl"><b>Chapter 9</b> · Why DFMEA Comes Before the Test Plan</span>
+<button class="btn" id="fminus" aria-label="Smaller text">A−</button><button class="btn" id="fplus" aria-label="Larger text">A+</button><button class="btn" id="theme" aria-label="Light or dark">◐</button></header>
+<div class="wrap"><nav class="toc" aria-label="Sections"></nav><main>
+<div class="kicker">Part III · Risk Identification — DFMEA &amp; Risk Matrices</div><h1>Chapter 9 — Why DFMEA Comes Before the Test Plan</h1>
+<section id="s0" class="">
+</section>
+<section id="s1" class="">
+<h2 class="seg " >The Question the Duty Cycle Cannot Answer</h2>
+<p class="seg " >Part II ended with a duty cycle compressed into something a lab can run. It did not end with a test plan, and the gap between the two is the subject of Part III. A duty cycle says what the product will experience. It does not say which of those experiences matter — which stresses drive the failures that would actually hurt a customer, which failures are severe enough to deserve the lab's finite hours, and which a design change could eliminate before anyone tests anything.</p>
+<p class="seg " >Answering those questions is the job of the Design Failure Mode and Effects Analysis. This chapter is not about how to fill out a DFMEA worksheet — Chapter 10 does that — but about <em>when</em> the DFMEA has to exist, and why a test plan written before the DFMEA is a test plan written against the wrong list. The argument is simple once stated: the test plan's outline is derived from the failure modes, so the failure modes have to come first. What makes the chapter necessary is that almost every organization knows this and most of them still do it backwards.</p>
+</section>
+<section id="s2" class="">
+<h2 class="seg " >9.1 The DFMEA Starts at Conception, Not at Design Freeze</h2>
+<p class="seg " >Porter states the timing rule without qualification: the DFMEA process should start at the conception of the design process, be kept current throughout, lead into the Process FMEA, and provide the foundation for any follow-on development. Carlson's FMEA Quality Objectives make the same point as Objective #7, <em>Timing</em> — the FMEA is completed during the "window of opportunity" when it can most effectively influence the design, which for a Design FMEA means while the product design is being developed and before design freeze. Bertsche, writing from the VDA 4.2 tradition, says the decision to implement the method should be made as early as possible in the product design cycle, ideally in the technical specification phase and at the latest during development of the first design, and that the FMEA accompanies the design cycle and may not be treated as a static document. The RMS handbook's FMECA guidance concurs: the analysis is most effective when initiated as an integral part of the early design process and updated to reflect design changes.</p>
+<p class="seg " >Four independent sources, one rule. The reason they agree is the one this book has been building toward since Chapter 1: the Rule of Ten. A failure mode identified at concept stage costs a paper change. The same failure mode identified after design freeze costs a redesign; after tooling, a tooling change; after launch, a recall. The DFMEA is the instrument that finds failure modes, so the earlier it runs, the cheaper every finding is.</p>
+<p class="seg " >But there is a second reason, specific to this book's purpose, and Porter states it directly: at initiation, the details of specific design features may not be available and the potential failure modes will be naturally broad — and going through the disciplined process of capturing all potential failure modes at this stage, even in that broad form, <em>can be used to develop the general outline of the validation plan</em>. The concept-stage DFMEA is not a rough draft of the real DFMEA. It is the document from which the test plan's skeleton is derived. A team that waits for detailed design before starting the DFMEA is also, whether it realizes it or not, waiting for detailed design before it can know what to test.</p>
+<p class="seg " >Porter lays out how the two documents grow together across five stages:</p>
+<div class="seg tw" ><table><tr><th>Program stage</th><th>State of the design</th><th>What the DFMEA does</th><th>What the validation plan does</th></tr><tr><td><strong>Initiation</strong></td><td>Concept; specific features not yet defined</td><td>Captures all potential failure modes at the function level, naturally broad</td><td>Its general outline is derived from the broad failure modes</td></tr><tr><td><strong>Design iteration</strong></td><td>Features being developed and changed</td><td>Kept current — details added as features appear, changed as design changes</td><td>Detailed planning begins, following the DFMEA's evolving detail</td></tr><tr><td><strong>Design validation</strong></td><td>Nearly complete</td><td>Reflects all design details and their failure modes; changes are mostly closures of recommended actions</td><td>Reflects checks on all the key assumptions in the DFMEA</td></tr><tr><td><strong>Production validation</strong></td><td>Frozen; production process being proven</td><td>Reflects minor changes made to improve or correct production problems</td><td>Validation reflects checks on those changes</td></tr><tr><td><strong>Production run</strong></td><td>In production</td><td>Still updated for production-driven changes — critical because this DFMEA seeds the next project</td><td>Validation reflects checks on those changes</td></tr></table></div>
+<div class="seg widget" data-w="stages"></div>
+<p class="seg " >Read down the right-hand column and the dependency is unmistakable. At every stage the validation plan is a function of the DFMEA's current state. There is no stage at which the test plan leads.</p>
+</section>
+<section id="s3" class="">
+<h2 class="seg " >9.2 What a Real DFMEA Costs — and the Three Ways Organizations Avoid Paying</h2>
+<p class="seg " >The reason so many DFMEAs start late is not ignorance of the rule. It is the cost. Porter gives a concrete figure from a tier-one automotive supplier program he sat on: the team met for four hours every other week, with eight permanent members and five to ten additional people called in as needed, for over two years — which comes to over 1,664 hours in a room discussing potential failures and what to do about them. The arithmetic is worth making explicit, because it is the arithmetic every program manager runs in their head: twenty-six meetings a year, four hours each, eight permanent members, two years — 26 × 4 × 8 × 2 = 1,664 person-hours from the core team alone, before counting the specialists called in.</p>
+<div class="seg widget" data-w="cost"></div>
+<p class="seg " >That is a real number, and the pressure to avoid it produces three recognizable failure patterns. Porter names them, and every experienced reliability engineer will recognize all three.</p>
+<p class="seg " ><strong>Photocopy and forget.</strong> Copy the DFMEA from a previous project, make a few changes, and file it. Porter's verdict is exact: this will satisfy the quality auditors but provides no real engineering value. What it costs the organization is not the 1,664 hours saved — it is every failure mode unique to the new design, which by construction the copied document does not contain. The new design's interfaces, its new materials, its new duty cycle (Part II) are all invisible to a document written about a different product. And because the document <em>exists</em> and <em>passes audit</em>, nobody looks for what it is missing until the field does.</p>
+<p class="seg " ><strong>Strong start and revival.</strong> Start the DFMEA at project initiation — correctly — and then get sidetracked by the details of getting the work done. At the end, revive the document and try to update it to reflect all the design changes and actions taken. This pattern is more insidious than the first because it begins well. The concept-stage DFMEA is real; the validation plan outline derived from it is real. But the design then moves on for months while the DFMEA stands still, so the test plan that was correctly derived from the concept-stage DFMEA is now being executed against a design that has changed under it. Every design change made during the silent period was made without a failure-mode analysis, and every one of them is a candidate for the kind of interface or noise-factor gap Chapters 3 and 4 described. The end-of-program revival then has to reconstruct months of reasoning after the fact, and reconstructed reasoning is never as good as reasoning done at the time.</p>
+<p class="seg " ><strong>End game scramble.</strong> Put off the DFMEA until the final quality submission is due, then scramble to generate an 800-page spreadsheet reflecting eighteen months of designs, revisions, and lessons learned — Porter's analogy is cramming for finals. The cost here is total: the DFMEA never influenced the design at all, because it did not exist while the design was being made. The validation plan was written from something else — precedent, habit, the standard test list — and whatever the 800 pages contain, none of it shaped what was tested. The document is a record, not an instrument. It may even be a good record. But the window of opportunity Carlson's Objective #7 describes closed long before it was opened.</p>
+<div class="seg widget" data-w="patterns"></div>
+<p class="seg " >The three patterns share one property: in each, the DFMEA and the design are decoupled during the period when the design is actually being decided. That is what makes them failures. The 1,664 hours are not the cost of a DFMEA; they are the cost of keeping the DFMEA and the design coupled for two years. An organization that wants a cheaper DFMEA should look for a cheaper way to stay coupled — a tighter scope, a smaller core team, a better failure-mode library — not for a way to decouple and catch up later.</p>
+</section>
+<section id="s4" class="">
+<h2 class="seg " >9.3 The DFMEA Preserves Corporate Knowledge, and Needs No Prototypes to Do It</h2>
+<p class="seg " >Porter's observation about the DFMEA's economics deserves its own section, because it is the strongest argument for starting early that has nothing to do with the Rule of Ten: a DFMEA does not require any prototypes or testing time, and it can provide a key method of preserving corporate knowledge.</p>
+<p class="seg " >Consider what that means in the sequence this book has laid out. Requirements (Part I) need only a customer and a whiteboard. A duty cycle (Part II) can be built from analogues, standards, physics, and expert judgment before a single part exists (Chapter 7). And a DFMEA, likewise, needs only the concept, the functional decomposition from Chapter 3, the P-diagram's noise factors from Chapter 4, and a team of people who understand how products like this one fail. None of the three requires hardware. All three can be complete — in provisional, version-0 form — before the first prototype is cut. That is not a coincidence. It is the reason Parts I through III of this book precede the stress-definition and test-design parts: everything that determines <em>what to test</em> can and should be known before there is anything <em>to</em> test.</p>
+<p class="seg " >The corporate-knowledge point is the mechanism by which this compounds across programs. Porter describes the DFMEA as becoming the central focus for the knowledge of a product, and notes that many DFMEAs are used as the basis for the next project — which is precisely why the production-validation and production-run stages of the table in Section 9.1 are marked critical even though the design is frozen: the lessons captured there seed the next generation's concept-stage DFMEA. Carlson's Quality Objective #5 describes the same loop from the other direction: field failure data should be brought into generic FMEAs on a regular basis, so that new program-specific FMEAs benefit from field lessons learned, and where generic FMEAs are not used, new FMEAs should be seeded with potential field problems and a plan for how they will not be repeated. Part VI of this book is that loop in full.</p>
+<p class="seg " >The people who know how a product fails — the field-service lead who has seen the returns, the manufacturing engineer who knows which tolerance stacks bite, the designer who remembers why the last generation's bracket was thickened — leave, retire, and forget. A DFMEA that was kept coupled to the design for the whole program is the one place their knowledge was written down while it was fresh, in a form structured for the next team to use. A photocopied or scrambled DFMEA preserves nothing, because nothing was ever in it.</p>
+<p class="seg " >Porter adds one practical technique for making the early, prototype-free DFMEA tractable, which Chapter 10 develops further: fill the worksheet out <em>from the middle</em>, starting at the mechanism of failure and working outward in both directions — right toward current controls and recommended actions, left toward effects, failure mode, and functional item. His reasoning is that mechanisms of failure are limited and highly repetitive across a design (if temperature is a mechanism for one item it will be for several others), whereas functional items are theoretically infinite in number depending on how fine the decomposition goes. Starting from the small, repetitive set and working outward is faster and more complete than starting from the potentially endless list of items — and it works at concept stage, when the items are not yet defined but the mechanisms already are.</p>
+</section>
+<section id="s5" class="">
+<h2 class="seg " >9.4 What "Before the Test Plan" Means in Practice</h2>
+<p class="seg " >Putting the DFMEA before the test plan does not mean the test plan waits until the DFMEA is finished — a DFMEA kept properly coupled to the design is never finished until production ends. It means three specific things.</p>
+<p class="seg " >The <em>outline</em> of the validation plan is derived from the concept-stage, function-level DFMEA, at initiation, before detailed design. Which broad categories of test the program will need — functional, durability, environmental, life — is determined by which broad categories of failure the concept can exhibit.</p>
+<p class="seg " >The <em>details</em> of the validation plan are filled in as the DFMEA acquires detail through design iteration. Which specific stress, at what level, verified by what test, is determined by which specific failure causes the detailed DFMEA identifies and rates as high-risk. Chapter 13 develops the mapping from high-RPN causes to specific DVP&amp;R line items.</p>
+<p class="seg " >And at design validation, the test plan is audited <em>against</em> the DFMEA: Porter's rule that the validation plan should reflect checks on all the key assumptions in the DFMEA. This is where Chapter 7's assumption register pays off — every duty-cycle assumption that was tied to a DFMEA line item now has a corresponding check in the test plan, or the audit fails.</p>
+<p class="seg " >A test plan written any other way — from a standard test list, from the previous program's plan, from what the lab happens to be equipped for — is a test plan whose relationship to this product's actual failure modes is accidental. It may be a good test plan. But nobody can say why, and nobody can say what it missed.</p>
+</section>
+<section id="s6" class="ex">
+<h2 class="seg " >Real-World Example: Medical Device — A DFMEA Kickoff Timeline for an Infusion-Pump Program</h2>
+<p class="seg " ><em>This example continues the infusion pump introduced in Chapter 3. The program timeline and failure-mode content are constructed to illustrate the staging Porter describes; the pump's architecture and interface finding are carried forward from Chapter 3.</em></p>
+<h3 class="seg " >The scenario</h3>
+<p class="seg " >The infusion-pump program from Chapter 3 has a system-level reliability target (B10 ≥ 5,000 operating hours), an apportionment across four subsystems plus the drive-to-fluidics interface, and a reliability block diagram. It has a concept — a peristaltic drive, a tubing set, a control board, a display and keypad — but no detailed design. The program manager has budgeted the DFMEA and, having read the 1,664-hour figure, wants to know what the team can possibly analyze before there is anything to look at.</p>
+<p class="seg " >The answer is: the things that matter most.</p>
+<h3 class="seg " >Stage 1 — Initiation (concept, months 0–2): function-level failure modes</h3>
+<p class="seg " >The concept-stage DFMEA is built from the functional decomposition, not from parts. The pump has a small number of top-level functions, and each has a small number of ways to fail. The team works at that level and refuses to go deeper than the concept supports:</p>
+<div class="seg tw" ><table><tr><th>Function</th><th>Function-level failure mode</th><th>Worst-case effect</th><th>Concept-stage severity judgment</th></tr><tr><td>Deliver prescribed volume over prescribed time</td><td>Delivers less than prescribed (under-infusion)</td><td>Under-treatment; therapy ineffective</td><td>High — silent</td></tr><tr><td></td><td>Delivers more than prescribed (over-infusion)</td><td>Overdose</td><td>Highest — potentially fatal</td></tr><tr><td></td><td>Delivers when not commanded (free flow)</td><td>Uncontrolled bolus</td><td>Highest</td></tr><tr><td></td><td>Fails to deliver at all</td><td>Therapy interrupted</td><td>High, but detectable</td></tr><tr><td>Detect and alarm on abnormal conditions</td><td>Fails to alarm on a true fault</td><td>Fault reaches patient undetected</td><td>Highest</td></tr><tr><td></td><td>Alarms on no fault (nuisance alarm)</td><td>Alarm fatigue; clinician disables alarms</td><td>High — indirect</td></tr><tr><td>Accept and display settings</td><td>Accepts an out-of-range setting</td><td>Wrong dose programmed</td><td>Highest</td></tr><tr><td></td><td>Displays a value different from what is delivering</td><td>Clinician acts on wrong information</td><td>High</td></tr><tr><td>Maintain sterile fluid path</td><td>Fluid path contaminated</td><td>Infection</td><td>Highest</td></tr></table></div>
+<p class="seg " >Nothing in this table names a motor, a tubing material, a sensor, or a connector. It cannot — none of those has been chosen. But it already does the work Porter says the concept-stage DFMEA is for: it produces the general outline of the validation plan. From this table alone the team knows the program will need a delivery-accuracy test under the full duty cycle (Part II), a free-flow protection test, an alarm-response verification covering both false negatives and false positives, a settings-entry robustness test, and a fluid-path integrity test. Those five test categories are the skeleton of the DVP&amp;R, and they were derived in month one from a document with no part numbers in it.</p>
+<p class="seg " >The concept-stage DFMEA also does something the Chapter 3 apportionment could not: it ranks the four subsystems' allocations by <em>consequence</em>, not just by complexity. Over-infusion, free flow, and failure-to-alarm are all "highest" severity and all involve the fluidics and the drive-to-fluidics interface. The interface that Chapter 3's review caught late is, in this DFMEA, flagged as the concept's highest-consequence region from the start — because a function-level analysis asks "what is the worst thing that can happen to delivered volume" before anyone has drawn the parts that deliver it.</p>
+<p class="seg " >Mechanisms are captured here too, in Porter's middle-out sense. The team lists the repeating mechanisms the concept will be exposed to — mechanical wear, thermal excursion, fluid ingress, electrical transient, software fault, user error — as a fixed short list that every later item-level analysis will be checked against.</p>
+<h3 class="seg " >Stage 2 — Design iteration (months 3–10): the DFMEA follows the design down</h3>
+<p class="seg " >As the peristaltic drive is specified, the tubing set selected, and the control architecture chosen, the function-level modes acquire causes. "Delivers less than prescribed" now has candidate causes: tubing set creep reducing stroke volume; motor step loss under high back-pressure; a stepper driver fault; occlusion downstream. Each is a line item with the design feature that governs it, the current control that addresses it, and — critically — a link back to the concept-stage function it threatens, so that the "highest" severity judgment propagates down rather than being re-argued for each part.</p>
+<p class="seg " >The drive-to-fluidics interface that Chapter 3 surfaced acquires its cause at this stage: the tubing set's interaction with the peristaltic fingers produces a slow stroke-volume drift that the downstream occlusion sensor does not see, because it is not an occlusion. The DFMEA line item reads: <em>Function: deliver prescribed volume. Mode: under-infusion. Cause: tubing-set creep at peristaltic interface reduces displaced volume per stroke over service life. Current control: none — occlusion sensor does not detect. Recommended action: add delivered-volume verification independent of occlusion sensing; add tubing-set creep durability test to DVP&amp;R.</em> The validation plan gains a specific test — tubing creep under the Part II duty cycle, at the interface — that the concept-stage outline had only gestured toward as "delivery accuracy under full duty cycle."</p>
+<p class="seg " >Every duty-cycle assumption from Part II that touches the pump is registered here as a line item in the Chapter 7 sense: the assumed distribution of back-pressures, the assumed tubing-set change interval, the assumed ambient range. Each has an occurrence rating reflecting its uncertainty and a recommended action naming the data that would retire it.</p>
+<h3 class="seg " >Stage 3 — Design validation (months 11–14): the test plan is audited against the DFMEA</h3>
+<p class="seg " >The design is nearly complete. The DFMEA's changes are now mostly closures — recommended actions marked complete, with the test or analysis that closed them referenced. The team runs Porter's audit: does the validation plan check every key assumption in the DFMEA? Two gaps appear. One duty-cycle assumption — the back-pressure distribution — had a DFMEA line item but no corresponding test; a back-pressure sweep is added. And the "nuisance alarm" mode from the concept stage had acquired detailed causes but its test coverage had been folded into the general alarm test without a false-positive rate criterion; a criterion is added. Neither gap would have been visible without a DFMEA to audit against.</p>
+<h3 class="seg " >Stages 4–5 — Production validation and production run (month 15 onward)</h3>
+<p class="seg " >The design is frozen. The DFMEA continues to receive minor updates as production problems are corrected — a tubing-set supplier change, a firmware revision — each with its validation check. The team treats this stage as Porter and Carlson say to: not as housekeeping, but as the deliberate act of writing the next generation's concept-stage DFMEA. The interface finding, the creep test, the false-positive criterion, and every field return that arrives after launch (Part VI) go into the generic infusion-pump FMEA that the next program will start from, so that the next team's month-one table already contains what this team learned in month eight.</p>
+<div class="seg widget" data-w="pumptl"></div>
+<h3 class="seg " >What the timeline shows</h3>
+<p class="seg " >The staging refutes the program manager's premise. The most consequential analysis — the ranking of failure modes by severity and the derivation of the test-plan outline — happened at the stage with the least design information, because severity is a property of function, not of parts. Detailed design added causes and controls, not consequences. And the 1,664-hour budget was spent keeping the DFMEA coupled to the design through the iteration stage, which is the only period in which either the end-game scramble or the strong-start-and-revival pattern could have taken hold.</p>
+</section>
+<section id="s7" class="pit">
+<h2 class="seg " >Common Pitfalls</h2>
+<p class="seg " ><strong>Waiting for a design to analyze.</strong> The most common reason a DFMEA starts late is the belief that there is nothing to analyze until parts are chosen. The infusion-pump example shows the opposite: the highest-severity failure modes are function-level, they exist the moment the concept exists, and they determine the test-plan outline. A team that waits for detailed design has skipped the stage at which the DFMEA has the most leverage and the design is cheapest to change.</p>
+<p class="seg " ><strong>Confusing a DFMEA that exists with a DFMEA that influenced anything.</strong> All three of Porter's failure patterns produce a document that passes audit. None of them produces a document that shaped the design or the test plan. The test of a DFMEA is not whether it is complete at submission but whether, at each stage of Section 9.1's table, the validation plan can be traced to it. If the test plan was written from a standard list and the DFMEA was written from the test plan — a surprisingly common inversion — the DFMEA has been reduced to documentation of decisions made elsewhere.</p>
+<p class="seg " ><strong>Treating the production-stage DFMEA as housekeeping.</strong> Once the design is frozen, updating the DFMEA feels like paperwork. Porter marks this stage critical for one reason: it is the document the next program will copy. A production-stage DFMEA that is allowed to drift from the product is a photocopy-and-forget DFMEA in waiting — the next team will inherit a document that describes a product that no longer exists, and the corporate-knowledge loop that is the DFMEA's strongest justification will have been broken at the point where it was supposed to close.</p>
+</section>
+<section id="s8" class="">
+<h2 class="seg " >Where We're Headed</h2>
+<p class="seg " >This chapter argued that the DFMEA must exist before the test plan and showed, at the level of a program timeline, what that looks like. Chapter 10 opens the worksheet itself: the FMEA "tree" from system element through function, failure mode, effect, and cause to current controls; the choice between hardware-based and functional FMEA and when to combine them; and the techniques — damage statistics, checklists and failure-mode libraries, structured creativity methods, function and fault-tree analysis — for finding failure modes exhaustively rather than relying on whoever happens to be in the room. Its worked example is a complete DFMEA worksheet for an automotive drivetrain sub-assembly, entered line by line.</p>
+</section>
+<section id="s9" class="src">
+<h2>Sources</h2>
+<ol><li id="src-1">Porter, A., <em>Accelerated Testing and Validation</em>, "Design Failure Mode Effects Analysis," pp. 78–81 — DFMEA must start at conception and be kept current; the tier-one automotive DFMEA case (4 hours every other week, 8 permanent members, 5–10 additional, over two years, over 1,664 hours); the three failure patterns (photocopy and forget; strong start and revival; end game scramble); DFMEA requires no prototypes and preserves corporate knowledge; the five-stage DFMEA/validation-plan progression (initiation, design iteration, design validation, production validation, production run); filling the worksheet from the middle out, starting at mechanism of failure, and the three reasons for doing so.</li><li id="src-2">Carlson, C., HBM Prenscia, <em>Good and Bad DFMEA</em>, Tutorial 1 — FMEA Quality Objective #7, Timing ("window of opportunity," Design FMEA before design freeze); Quality Objective #5, field lessons learned brought into generic FMEAs and new FMEAs seeded with field problems; FMEA's primary objective (improve product design) and secondary objective (improve design verification / control plans).</li><li id="src-3">Bertsche, B., <em>Reliability in Automotive and Mechanical Engineering</em>, §4.4 (FMEA according to VDA 4.2) — System FMEA as a preventive method to be implemented as early as possible, ideally in the technical specification phase and at the latest in the first design; the FMEA accompanies the design cycle and may not be treated as a static document.</li><li id="src-4"><em>RMS Handbook of Reliability Predictions</em>, §24.3.2 (FMECA Process) — FMECA most effective when initiated as an integral part of early design and updated to reflect design changes; usefulness in defining special test considerations and other risk-minimizing activities.</li><li id="src-5">Chapter 1 of this book — the Rule of Ten as the economic basis for early failure-mode identification.</li><li id="src-6">Chapter 3 of this book — the infusion-pump functional decomposition, apportionment, and drive-to-fluidics interface finding carried forward into this chapter's example.</li><li id="src-7">Chapter 7 of this book — the assumption register and DFMEA linkage for duty-cycle assumptions, applied here at the design-iteration and design-validation stages.</li></ol>
+</section>
+<div class="navf"><a class="btn" href="chapter-08.html">← Chapter 8</a><a class="btn" href="chapter-10.html">Chapter 10 →</a></div>
+</main></div>
+<div id="tips" class="ui" role="dialog" aria-label="Getting a more natural voice"><button class="btn" id="tipsx" style="float:right">Close</button>
+<b>Getting a more natural voice</b><p>The player uses the voices installed in your browser, best first. Voices marked ★ sound much closer to a human reader than Basic ones.</p>
+<p><b>Mac.</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Under English, download a voice marked Premium or Enhanced (Ava, Zoe, Evan, Nathan, Allison, Samantha, Daniel, Serena). Quit and reopen the browser, then choose it in the voice list.</p>
+<p><b>iPhone / iPad.</b> Settings → Accessibility → Spoken Content → Voices → English, download a Premium or Enhanced voice, then reload this page.</p>
+<p><b>Microsoft Edge</b> (Mac or Windows) includes free Natural voices such as Aria, Jenny, Guy and Andrew, with nothing to install. They need an internet connection.</p>
+<p><b>Chrome.</b> The Google voices are a step above Basic; downloaded Mac voices also appear here.</p>
+<p>If a ★ voice still sounds rushed, set the speed to 0.9×.</p></div>
+<button class="btn amber" id="hov" title="Read aloud from here" aria-label="Read aloud from here">▶</button>
+<div class="player ui" role="region" aria-label="Audio narration">
+<button class="btn" id="pprev" aria-label="Previous passage">⏮</button><button class="btn amber pp" id="pp" aria-label="Play">▶</button><button class="btn" id="pnext" aria-label="Next passage">⏭</button>
+<span class="lbl" id="plbl">Listen to this chapter — formulas and figures are described in words</span>
+<span class="badge" id="pbadge">Browser voice</span>
+<select id="prate" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+<select id="pvoice" aria-label="Voice"></select><button class="btn" id="ptips" title="How to get a more natural voice">Better voice</button>
+<button class="btn" id="phere" title="Start reading at the passage on screen">Read from here</button><button class="btn" id="pscript" title="Download the narration script for studio text-to-speech">Script</button></div>
+<script>const CH={"id": "ch09", "title": "Chapter 9 \u2014 Why DFMEA Comes Before the Test Plan"};const NARR=[{"s": 1, "t": "The Question the Duty Cycle Cannot Answer."}, {"s": 1, "t": "Part II ended with a duty cycle compressed into something a lab can run. It did not end with a test plan, and the gap between the two is the subject of Part III. A duty cycle says what the product will experience. It does not say which of those experiences matter, which stresses drive the failures that would actually hurt a customer, which failures are severe enough to deserve the lab's finite hours, and which a design change could eliminate before anyone tests anything."}, {"s": 1, "t": "Answering those questions is the job of the Design Failure Mode and Effects Analysis. This chapter is not about how to fill out a D F M E A worksheet, Chapter 10 does that, but about when the D F M E A has to exist, and why a test plan written before the D F M E A is a test plan written against the wrong list. The argument is simple once stated: the test plan's outline is derived from the failure modes, so the failure modes have to come first. What makes the chapter necessary is that almost every organization knows this and most of them still do it backwards."}, {"s": 2, "t": "Section 9.1. The D F M E A Starts at Conception, Not at Design Freeze."}, {"s": 2, "t": "Porter states the timing rule without qualification: the D F M E A process should start at the conception of the design process, be kept current throughout, lead into the Process F M E A, and provide the foundation for any follow-on development. Carlson's F M E A Quality Objectives make the same point as Objective number 7, Timing, the F M E A is completed during the window of opportunity when it can most effectively influence the design, which for a Design F M E A means while the product design is being developed and before design freeze. Bertsche, writing from the VDA 4.2 tradition, says the decision to implement the method should be made as early as possible in the product design cycle, ideally in the technical specification phase and at the latest during development of the first design, and that the F M E A accompanies the design cycle and may not be treated as a static document. The RMS handbook's FMECA guidance concurs: the analysis is most effective when initiated as an integral part of the early design process and updated to reflect design changes."}, {"s": 2, "t": "Four independent sources, one rule. The reason they agree is the one this book has been building toward since Chapter 1: the Rule of Ten. A failure mode identified at concept stage costs a paper change. The same failure mode identified after design freeze costs a redesign; after tooling, a tooling change; after launch, a recall. The D F M E A is the instrument that finds failure modes, so the earlier it runs, the cheaper every finding is."}, {"s": 2, "t": "But there is a second reason, specific to this book's purpose, and Porter states it directly: at initiation, the details of specific design features may not be available and the potential failure modes will be naturally broad, and going through the disciplined process of capturing all potential failure modes at this stage, even in that broad form, can be used to develop the general outline of the validation plan. The concept-stage D F M E A is not a rough draft of the real D F M E A. It is the document from which the test plan's skeleton is derived. A team that waits for detailed design before starting the D F M E A is also, whether it realizes it or not, waiting for detailed design before it can know what to test."}, {"s": 2, "t": "Porter lays out how the two documents grow together across five stages:"}, {"s": 2, "t": "The table follows the two documents through five program stages. At initiation, the design is a concept with specific features not yet defined; the D F M E A captures all potential failure modes at the function level, naturally broad; and the general outline of the validation plan is derived from those broad failure modes. During design iteration, features are being developed and changed; the D F M E A is kept current, with details added as features appear; and detailed validation planning begins, following the D F M E A's evolving detail. At design validation, the design is nearly complete; the D F M E A reflects all design details, and its changes are mostly closures of recommended actions; the validation plan reflects checks on all the key assumptions in the D F M E A. At production validation, the design is frozen and the production process is being proven; the D F M E A reflects minor changes made to correct production problems; and validation checks those changes. During the production run, the D F M E A is still updated for production-driven changes, which is critical because this D F M E A seeds the next project; and validation again checks those changes."}, {"s": 2, "t": "Interactive figure. The five program stages as a strip you can step through. For each stage, three panels show the state of the design, what the D F M E A is doing, and what the validation plan is doing, with an arrow from the D F M E A panel to the validation panel: at every stage, the plan follows the D F M E A."}, {"s": 2, "t": "Read down the right-hand column and the dependency is unmistakable. At every stage the validation plan is a function of the D F M E A's current state. There is no stage at which the test plan leads."}, {"s": 3, "t": "Section 9.2. What a Real D F M E A Costs, and the Three Ways Organizations Avoid Paying."}, {"s": 3, "t": "The reason so many D F M E As start late is not ignorance of the rule. It is the cost. Porter gives a concrete figure from a tier-one automotive supplier program he sat on: the team met for four hours every other week, with eight permanent members and five to ten additional people called in as needed, for over two years, which comes to over 1,664 hours in a room discussing potential failures and what to do about them. The arithmetic is worth making explicit, because it is the arithmetic every program manager runs in their head: twenty-six meetings a year, four hours each, eight permanent members, two years, 26 times 4 times 8 times 2 equals 1,664 person-hours from the core team alone, before counting the specialists called in."}, {"s": 3, "t": "Interactive figure. A calculator for the cost of a coupled D F M E A: meetings per year, times hours per meeting, times permanent members, times years. With the chapter's figures, 26 meetings of 4 hours with 8 members over 2 years, the core team spends 1,664 person-hours. Sliders let you try a smaller core team or a tighter scope, and adding the specialists called in shows the realistic total."}, {"s": 3, "t": "That is a real number, and the pressure to avoid it produces three recognizable failure patterns. Porter names them, and every experienced reliability engineer will recognize all three."}, {"s": 3, "t": "Photocopy and forget. Copy the D F M E A from a previous project, make a few changes, and file it. Porter's verdict is exact: this will satisfy the quality auditors but provides no real engineering value. What it costs the organization is not the 1,664 hours saved, it is every failure mode unique to the new design, which by construction the copied document does not contain. The new design's interfaces, its new materials, its new duty cycle (Part II) are all invisible to a document written about a different product. And because the document exists and passes audit, nobody looks for what it is missing until the field does."}, {"s": 3, "t": "Strong start and revival. Start the D F M E A at project initiation, correctly, and then get sidetracked by the details of getting the work done. At the end, revive the document and try to update it to reflect all the design changes and actions taken. This pattern is more insidious than the first because it begins well. The concept-stage D F M E A is real; the validation plan outline derived from it is real. But the design then moves on for months while the D F M E A stands still, so the test plan that was correctly derived from the concept-stage D F M E A is now being executed against a design that has changed under it. Every design change made during the silent period was made without a failure-mode analysis, and every one of them is a candidate for the kind of interface or noise-factor gap Chapters 3 and 4 described. The end-of-program revival then has to reconstruct months of reasoning after the fact, and reconstructed reasoning is never as good as reasoning done at the time."}, {"s": 3, "t": "End game scramble. Put off the D F M E A until the final quality submission is due, then scramble to generate an 800-page spreadsheet reflecting eighteen months of designs, revisions, and lessons learned, Porter's analogy is cramming for finals. The cost here is total: the D F M E A never influenced the design at all, because it did not exist while the design was being made. The validation plan was written from something else, precedent, habit, the standard test list, and whatever the 800 pages contain, none of it shaped what was tested. The document is a record, not an instrument. It may even be a good record. But the window of opportunity Carlson's Objective number 7 describes closed long before it was opened."}, {"s": 3, "t": "Interactive figure. A schematic chart of a two-year program. One line shows the design maturing steadily from concept to freeze. A second line shows how far the D F M E A has kept up with it, and the shaded gap between the two is design that was decided without failure-mode analysis. In the coupled case the two lines rise together and there is no gap. In photocopy and forget, the D F M E A line starts high, because the copied document looks complete, but stays flat and describes a different product. In strong start and revival, the D F M E A tracks the design for the first few months, goes flat through the middle of the program, and jumps up at the end. In the end game scramble, the D F M E A line sits at zero until the final weeks and then shoots up after the design is already frozen. The curves are schematic."}, {"s": 3, "t": "The three patterns share one property: in each, the D F M E A and the design are decoupled during the period when the design is actually being decided. That is what makes them failures. The 1,664 hours are not the cost of a D F M E A; they are the cost of keeping the D F M E A and the design coupled for two years. An organization that wants a cheaper D F M E A should look for a cheaper way to stay coupled, a tighter scope, a smaller core team, a better failure-mode library, not for a way to decouple and catch up later."}, {"s": 4, "t": "Section 9.3. The D F M E A Preserves Corporate Knowledge, and Needs No Prototypes to Do It."}, {"s": 4, "t": "Porter's observation about the D F M E A's economics deserves its own section, because it is the strongest argument for starting early that has nothing to do with the Rule of Ten: a D F M E A does not require any prototypes or testing time, and it can provide a key method of preserving corporate knowledge."}, {"s": 4, "t": "Consider what that means in the sequence this book has laid out. Requirements (Part I) need only a customer and a whiteboard. A duty cycle (Part II) can be built from analogues, standards, physics, and expert judgment before a single part exists (Chapter 7). And a D F M E A, likewise, needs only the concept, the functional decomposition from Chapter 3, the P-diagram's noise factors from Chapter 4, and a team of people who understand how products like this one fail. None of the three requires hardware. All three can be complete, in provisional, version-0 form, before the first prototype is cut. That is not a coincidence. It is the reason Parts I through III of this book precede the stress-definition and test-design parts: everything that determines what to test can and should be known before there is anything to test."}, {"s": 4, "t": "The corporate-knowledge point is the mechanism by which this compounds across programs. Porter describes the D F M E A as becoming the central focus for the knowledge of a product, and notes that many D F M E As are used as the basis for the next project, which is precisely why the production-validation and production-run stages of the table in Section 9.1 are marked critical even though the design is frozen: the lessons captured there seed the next generation's concept-stage D F M E A. Carlson's Quality Objective number 5 describes the same loop from the other direction: field failure data should be brought into generic F M E As on a regular basis, so that new program-specific F M E As benefit from field lessons learned, and where generic F M E As are not used, new F M E As should be seeded with potential field problems and a plan for how they will not be repeated. Part VI of this book is that loop in full."}, {"s": 4, "t": "The people who know how a product fails, the field-service lead who has seen the returns, the manufacturing engineer who knows which tolerance stacks bite, the designer who remembers why the last generation's bracket was thickened, leave, retire, and forget. A D F M E A that was kept coupled to the design for the whole program is the one place their knowledge was written down while it was fresh, in a form structured for the next team to use. A photocopied or scrambled D F M E A preserves nothing, because nothing was ever in it."}, {"s": 4, "t": "Porter adds one practical technique for making the early, prototype-free D F M E A tractable, which Chapter 10 develops further: fill the worksheet out from the middle, starting at the mechanism of failure and working outward in both directions, right toward current controls and recommended actions, left toward effects, failure mode, and functional item. His reasoning is that mechanisms of failure are limited and highly repetitive across a design (if temperature is a mechanism for one item it will be for several others), whereas functional items are theoretically infinite in number depending on how fine the decomposition goes. Starting from the small, repetitive set and working outward is faster and more complete than starting from the potentially endless list of items, and it works at concept stage, when the items are not yet defined but the mechanisms already are."}, {"s": 5, "t": "Section 9.4. What Before the Test Plan Means in Practice."}, {"s": 5, "t": "Putting the D F M E A before the test plan does not mean the test plan waits until the D F M E A is finished, a D F M E A kept properly coupled to the design is never finished until production ends. It means three specific things."}, {"s": 5, "t": "The outline of the validation plan is derived from the concept-stage, function-level D F M E A, at initiation, before detailed design. Which broad categories of test the program will need, functional, durability, environmental, life, is determined by which broad categories of failure the concept can exhibit."}, {"s": 5, "t": "The details of the validation plan are filled in as the D F M E A acquires detail through design iteration. Which specific stress, at what level, verified by what test, is determined by which specific failure causes the detailed D F M E A identifies and rates as high-risk. Chapter 13 develops the mapping from high-RPN causes to specific D V P and R line items."}, {"s": 5, "t": "And at design validation, the test plan is audited against the D F M E A: Porter's rule that the validation plan should reflect checks on all the key assumptions in the D F M E A. This is where Chapter 7's assumption register pays off, every duty-cycle assumption that was tied to a D F M E A line item now has a corresponding check in the test plan, or the audit fails."}, {"s": 5, "t": "A test plan written any other way, from a standard test list, from the previous program's plan, from what the lab happens to be equipped for, is a test plan whose relationship to this product's actual failure modes is accidental. It may be a good test plan. But nobody can say why, and nobody can say what it missed."}, {"s": 6, "t": "Real-World Example: Medical Device, A D F M E A Kickoff Timeline for an Infusion-Pump Program."}, {"s": 6, "t": "This example continues the infusion pump introduced in Chapter 3. The program timeline and failure-mode content are constructed to illustrate the staging Porter describes; the pump's architecture and interface finding are carried forward from Chapter 3."}, {"s": 6, "t": "The scenario."}, {"s": 6, "t": "The infusion-pump program from Chapter 3 has a system-level reliability target (B ten is at least 5,000 operating hours), an apportionment across four subsystems plus the drive-to-fluidics interface, and a reliability block diagram. It has a concept, a peristaltic drive, a tubing set, a control board, a display and keypad, but no detailed design. The program manager has budgeted the D F M E A and, having read the 1,664-hour figure, wants to know what the team can possibly analyze before there is anything to look at."}, {"s": 6, "t": "The answer is: the things that matter most."}, {"s": 6, "t": "Stage 1, Initiation (concept, months 0 to 2): function-level failure modes."}, {"s": 6, "t": "The concept-stage D F M E A is built from the functional decomposition, not from parts. The pump has a small number of top-level functions, and each has a small number of ways to fail. The team works at that level and refuses to go deeper than the concept supports:"}, {"s": 6, "t": "The concept-stage table lists four functions and nine function-level failure modes. For the function, deliver the prescribed volume over the prescribed time, there are four. Under-infusion: under-treatment, rated high because it is silent. Over-infusion: overdose, rated highest, potentially fatal. Delivery when not commanded, or free flow: an uncontrolled bolus, rated highest. And failure to deliver at all: therapy interrupted, rated high but detectable. For the function, detect and alarm on abnormal conditions, there are two. Failing to alarm on a true fault, so the fault reaches the patient undetected: rated highest. And alarming on no fault, a nuisance alarm, leading to alarm fatigue and clinicians disabling alarms: rated high, an indirect harm. For the function, accept and display settings, there are two. Accepting an out-of-range setting, so the wrong dose is programmed: rated highest. And displaying a value different from what is being delivered: rated high. For the function, maintain a sterile fluid path, contamination leading to infection is rated highest."}, {"s": 6, "t": "Nothing in this table names a motor, a tubing material, a sensor, or a connector. It cannot, none of those has been chosen. But it already does the work Porter says the concept-stage D F M E A is for: it produces the general outline of the validation plan. From this table alone the team knows the program will need a delivery-accuracy test under the full duty cycle (Part II), a free-flow protection test, an alarm-response verification covering both false negatives and false positives, a settings-entry robustness test, and a fluid-path integrity test. Those five test categories are the skeleton of the D V P and R, and they were derived in month one from a document with no part numbers in it."}, {"s": 6, "t": "The concept-stage D F M E A also does something the Chapter 3 apportionment could not: it ranks the four subsystems' allocations by consequence, not just by complexity. Over-infusion, free flow, and failure-to-alarm are all highest severity and all involve the fluidics and the drive-to-fluidics interface. The interface that Chapter 3's review caught late is, in this D F M E A, flagged as the concept's highest-consequence region from the start, because a function-level analysis asks what is the worst thing that can happen to delivered volume before anyone has drawn the parts that deliver it."}, {"s": 6, "t": "Mechanisms are captured here too, in Porter's middle-out sense. The team lists the repeating mechanisms the concept will be exposed to, mechanical wear, thermal excursion, fluid ingress, electrical transient, software fault, user error, as a fixed short list that every later item-level analysis will be checked against."}, {"s": 6, "t": "Stage 2, Design iteration (months 3 to 10): the D F M E A follows the design down."}, {"s": 6, "t": "As the peristaltic drive is specified, the tubing set selected, and the control architecture chosen, the function-level modes acquire causes. Delivers less than prescribed now has candidate causes: tubing set creep reducing stroke volume; motor step loss under high back-pressure; a stepper driver fault; occlusion downstream. Each is a line item with the design feature that governs it, the current control that addresses it, and, critically, a link back to the concept-stage function it threatens, so that the highest severity judgment propagates down rather than being re-argued for each part."}, {"s": 6, "t": "The drive-to-fluidics interface that Chapter 3 surfaced acquires its cause at this stage: the tubing set's interaction with the peristaltic fingers produces a slow stroke-volume drift that the downstream occlusion sensor does not see, because it is not an occlusion. The D F M E A line item reads: Function: deliver prescribed volume. Mode: under-infusion. Cause: tubing-set creep at peristaltic interface reduces displaced volume per stroke over service life. Current control: none, occlusion sensor does not detect. Recommended action: add delivered-volume verification independent of occlusion sensing; add tubing-set creep durability test to D V P and R. The validation plan gains a specific test, tubing creep under the Part II duty cycle, at the interface, that the concept-stage outline had only gestured toward as delivery accuracy under full duty cycle."}, {"s": 6, "t": "Every duty-cycle assumption from Part II that touches the pump is registered here as a line item in the Chapter 7 sense: the assumed distribution of back-pressures, the assumed tubing-set change interval, the assumed ambient range. Each has an occurrence rating reflecting its uncertainty and a recommended action naming the data that would retire it."}, {"s": 6, "t": "Stage 3, Design validation (months 11 to 14): the test plan is audited against the D F M E A."}, {"s": 6, "t": "The design is nearly complete. The D F M E A's changes are now mostly closures, recommended actions marked complete, with the test or analysis that closed them referenced. The team runs Porter's audit: does the validation plan check every key assumption in the D F M E A? Two gaps appear. One duty-cycle assumption, the back-pressure distribution, had a D F M E A line item but no corresponding test; a back-pressure sweep is added. And the nuisance alarm mode from the concept stage had acquired detailed causes but its test coverage had been folded into the general alarm test without a false-positive rate criterion; a criterion is added. Neither gap would have been visible without a D F M E A to audit against."}, {"s": 6, "t": "Stages 4 to 5, Production validation and production run (month 15 onward)."}, {"s": 6, "t": "The design is frozen. The D F M E A continues to receive minor updates as production problems are corrected, a tubing-set supplier change, a firmware revision, each with its validation check. The team treats this stage as Porter and Carlson say to: not as housekeeping, but as the deliberate act of writing the next generation's concept-stage D F M E A. The interface finding, the creep test, the false-positive criterion, and every field return that arrives after launch (Part VI) go into the generic infusion-pump F M E A that the next program will start from, so that the next team's month-one table already contains what this team learned in month eight."}, {"s": 6, "t": "Interactive figure. The infusion-pump program as a timeline from month zero to beyond month fifteen, in four blocks you can tap. Each block shows what the D F M E A contained at that stage and, beside it, the tests it added to the validation plan. At initiation there are nine function-level failure modes and no part numbers, and five test categories already follow from them. During design iteration the tubing-creep line item appears and adds a specific durability test. At design validation the audit finds two gaps and closes them. In production, the findings are written into the generic pump F M E A for the next program. A running count shows the validation plan growing with the D F M E A at every stage."}, {"s": 6, "t": "What the timeline shows."}, {"s": 6, "t": "The staging refutes the program manager's premise. The most consequential analysis, the ranking of failure modes by severity and the derivation of the test-plan outline, happened at the stage with the least design information, because severity is a property of function, not of parts. Detailed design added causes and controls, not consequences. And the 1,664-hour budget was spent keeping the D F M E A coupled to the design through the iteration stage, which is the only period in which either the end-game scramble or the strong-start-and-revival pattern could have taken hold."}, {"s": 7, "t": "Common Pitfalls."}, {"s": 7, "t": "Waiting for a design to analyze. The most common reason a D F M E A starts late is the belief that there is nothing to analyze until parts are chosen. The infusion-pump example shows the opposite: the highest-severity failure modes are function-level, they exist the moment the concept exists, and they determine the test-plan outline. A team that waits for detailed design has skipped the stage at which the D F M E A has the most leverage and the design is cheapest to change."}, {"s": 7, "t": "Confusing a D F M E A that exists with a D F M E A that influenced anything. All three of Porter's failure patterns produce a document that passes audit. None of them produces a document that shaped the design or the test plan. The test of a D F M E A is not whether it is complete at submission but whether, at each stage of Section 9.1's table, the validation plan can be traced to it. If the test plan was written from a standard list and the D F M E A was written from the test plan, a surprisingly common inversion, the D F M E A has been reduced to documentation of decisions made elsewhere."}, {"s": 7, "t": "Treating the production-stage D F M E A as housekeeping. Once the design is frozen, updating the D F M E A feels like paperwork. Porter marks this stage critical for one reason: it is the document the next program will copy. A production-stage D F M E A that is allowed to drift from the product is a photocopy-and-forget D F M E A in waiting, the next team will inherit a document that describes a product that no longer exists, and the corporate-knowledge loop that is the D F M E A's strongest justification will have been broken at the point where it was supposed to close."}, {"s": 8, "t": "Where We're Headed."}, {"s": 8, "t": "This chapter argued that the D F M E A must exist before the test plan and showed, at the level of a program timeline, what that looks like. Chapter 10 opens the worksheet itself: the F M E A tree from system element through function, failure mode, effect, and cause to current controls; the choice between hardware-based and functional F M E A and when to combine them; and the techniques, damage statistics, checklists and failure-mode libraries, structured creativity methods, function and fault-tree analysis, for finding failure modes exhaustively rather than relying on whoever happens to be in the room. Its worked example is a complete D F M E A worksheet for an automotive drivetrain sub-assembly, entered line by line."}];</script>
+<script>/* Shared helpers: DOM, formatting, charts, controls. No dependencies. */
+const W = {};
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+function S(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sci(v, d) {
+  if (!isFinite(v) || v === 0) return String(v);
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  let m = (v / Math.pow(10, e)).toFixed(d == null ? 2 : d), ex = e;
+  if (+m >= 10) { m = (+m / 10).toFixed(d == null ? 2 : d); ex++; }
+  const s = String(Math.abs(ex)).split('').map(c => SUPS[+c]).join('');
+  return m + ' × 10' + (ex < 0 ? '⁻' : '') + s;
+}
+function num(v, p) {
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  if (a >= 1000) return Math.round(v).toLocaleString('en-US');
+  if (a === 0) return '0';
+  if (a < 0.001) return sci(v);
+  return String(+v.toPrecision(p || 3));
+}
+function head(root, title, hint) { root.append(el('div', { class: 'wt' }, title), el('div', { class: 'wh' }, hint || '')); }
+function slider(label, min, max, step, val, fmt, cb) {
+  const b = el('b', {}, ''), inp = el('input', { type: 'range', min, max, step, value: val, 'aria-label': label });
+  const root = el('label', { class: 'sl' }, el('span', {}, label), inp, b);
+  const show = () => { b.textContent = (fmt || num)(+inp.value); };
+  inp.addEventListener('input', () => { show(); cb && cb(+inp.value); });
+  show();
+  return { el: root, get v() { return +inp.value; }, set(v) { inp.value = v; show(); } };
+}
+function presetBar(list, label) {
+  const row = el('div', { class: 'row' }, el('span', { style: 'color:var(--mute);font-size:.85em' }, label || 'Worked examples:'));
+  const btns = list.map(([name, fn]) => {
+    const b = el('button', { class: 'btn', onclick: () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(); } }, name);
+    row.append(b); return b;
+  });
+  row.pick = i => btns[i].click();
+  row.clear = () => btns.forEach(x => x.classList.remove('on'));
+  return row;
+}
+function stats(items) { return el('div', { class: 'stats' }, items.map(([v, l, c]) => el('div', { class: 'stat ' + (c || '') }, el('b', {}, v), el('span', {}, l)))); }
+function setStats(host, items) { host.replaceChildren(...stats(items).children); }
+function barChart(host, items, o) {
+  o = o || {};
+  const max = o.max || Math.max(...items.map(i => i.value), 1e-300);
+  host.classList.add('bars');
+  host.replaceChildren(...items.map(i => el('div', { class: 'br', title: i.note || '' },
+    el('span', {}, i.label),
+    el('div', { class: 'trk' }, el('div', { class: 'fill', style: `width:${Math.max(1, 100 * i.value / max)}%;background:${i.color || 'var(--teal)'}` })),
+    el('span', { class: 'v' }, i.text != null ? i.text : (o.fmt || num)(i.value)))));
+}
+function dotGrid(n, cols, cls) {
+  const g = el('div', { class: 'dots', style: `grid-template-columns:repeat(${cols},1fr)` });
+  for (let i = 0; i < n; i++) g.append(el('i', { class: cls(i) || '' }));
+  return g;
+}
+/* Interactive SVG line chart with hover read-out. draw({series,x:[a,b],y:[a,b],bands,marks,vlines,xticks}) */
+function lineChart(host, o) {
+  o = o || {};
+  const Wd = o.w || 680, H = o.h || 320, m = { l: 62, r: 18, t: 18, b: 46 };
+  host.classList.add('chartbox');
+  const svg = S('svg', { viewBox: `0 0 ${Wd} ${H}`, role: 'img', 'aria-label': o.aria || 'chart' });
+  const tip = el('div', { class: 'tip' });
+  host.append(svg, tip);
+  let d = null, cursor = null;
+  const fx = v => o.xlog ? Math.log10(v) : v, fy = v => o.ylog ? Math.log10(v) : v;
+  const X = v => m.l + (fx(v) - fx(d.x[0])) / (fx(d.x[1]) - fx(d.x[0])) * (Wd - m.l - m.r);
+  const Y = v => { v = Math.min(Math.max(v, d.y[0]), d.y[1]); return H - m.b - (fy(v) - fy(d.y[0])) / (fy(d.y[1]) - fy(d.y[0])) * (H - m.t - m.b); };
+  const invX = px => { const f = (px - m.l) / (Wd - m.l - m.r), v = fx(d.x[0]) + f * (fx(d.x[1]) - fx(d.x[0])); return o.xlog ? Math.pow(10, v) : v; };
+  function ticks(a, b, log) {
+    const r = [];
+    if (log) { for (let e = Math.ceil(Math.log10(a) - 1e-9); e <= Math.log10(b) + 1e-9; e++) r.push(Math.pow(10, e)); return r; }
+    const span = b - a, st = Math.pow(10, Math.floor(Math.log10(span / 5))), k = [1, 2, 5, 10].find(q => span / (st * q) <= 6) || 10, s = st * k;
+    for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + 1e-9; v += s) r.push(+v.toPrecision(10));
+    return r;
+  }
+  function yAt(s, xv) {
+    const p = s.pts; if (xv < p[0][0] || xv > p[p.length - 1][0]) return null;
+    for (let i = 1; i < p.length; i++) if (xv <= p[i][0]) { const f = (xv - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1); return p[i - 1][1] + f * (p[i][1] - p[i - 1][1]); }
+    return null;
+  }
+  function draw(nd) {
+    d = nd; svg.replaceChildren();
+    (d.bands || []).forEach(b => {
+      svg.append(S('rect', { x: X(b.x0), y: m.t, width: Math.max(0, X(b.x1) - X(b.x0)), height: H - m.t - m.b, fill: b.color, opacity: .12 }));
+      if (b.label) svg.append(S('text', { x: (X(b.x0) + X(b.x1)) / 2, y: m.t + 14, 'text-anchor': 'middle', class: 'bandl', fill: b.color }, b.label));
+    });
+    const xt = d.xticks || ticks(d.x[0], d.x[1], o.xlog).map(v => [v, (o.xfmt || num)(v)]);
+    xt.forEach(([v, l]) => svg.append(S('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: 'grid' }), S('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tick' }, l)));
+    ticks(d.y[0], d.y[1], o.ylog).forEach(v => svg.append(S('line', { x1: m.l, x2: Wd - m.r, y1: Y(v), y2: Y(v), class: 'grid' }), S('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, (o.yfmt || num)(v))));
+    if (o.xlab) svg.append(S('text', { x: (m.l + Wd - m.r) / 2, y: H - 8, 'text-anchor': 'middle', class: 'axl' }, o.xlab));
+    if (o.ylab) svg.append(S('text', { x: 14, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', class: 'axl', transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, o.ylab));
+    d.series.forEach(s => {
+      const path = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+      if (s.fill) svg.append(S('path', { d: path + `L${X(s.pts[s.pts.length - 1][0])} ${H - m.b}L${X(s.pts[0][0])} ${H - m.b}Z`, fill: s.color, opacity: .15 }));
+      svg.append(S('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2.5, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }));
+      if (s.dots) s.pts.forEach(p => svg.append(S('circle', { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: s.color })));
+    });
+    (d.vlines || []).forEach(v => { svg.append(S('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b, stroke: v.color || 'var(--amber)', 'stroke-width': 2, 'stroke-dasharray': '5 4' })); if (v.label) svg.append(S('text', { x: X(v.x) + 5, y: m.t + 28, class: 'bandl', fill: v.color || 'var(--amber)' }, v.label)); });
+    (d.marks || []).forEach(k => { svg.append(S('circle', { cx: X(k.x), cy: Y(k.y), r: 6, fill: k.color || 'var(--amber)', stroke: 'var(--bg)', 'stroke-width': 2 })); if (k.label) svg.append(S('text', { x: X(k.x) + 9, y: Y(k.y) - 8, class: 'bandl', fill: k.color || 'var(--amber)' }, k.label)); });
+    cursor = S('line', { y1: m.t, y2: H - m.b, stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0 }); svg.append(cursor);
+  }
+  function move(e) {
+    if (!d) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * Wd;
+    if (px < m.l || px > Wd - m.r) return leave();
+    let xv = invX(px); if (o.snap) xv = Math.round(xv);
+    cursor.setAttribute('x1', X(xv)); cursor.setAttribute('x2', X(xv)); cursor.setAttribute('opacity', .5);
+    let h = '<b>' + (o.tipHead ? o.tipHead(xv) : (o.xlab || 'x') + ': ' + (o.xfmt || num)(xv)) + '</b>';
+    d.series.forEach(s => { if (s.noTip) return; const y = yAt(s, xv); if (y != null) h += `<br><span style="color:${s.color}">●</span> ${s.name}: ${(o.yfmt || num)(y)}`; });
+    if (o.tipExtra) h += o.tipExtra(xv);
+    tip.innerHTML = h; tip.style.display = 'block';
+    const lx = e.clientX - r.left;
+    tip.style.left = (lx > r.width * .6 ? lx - tip.offsetWidth - 12 : lx + 12) + 'px'; tip.style.top = '10px';
+  }
+  function leave() { tip.style.display = 'none'; if (cursor) cursor.setAttribute('opacity', 0); }
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', leave);
+  return { draw };
+}
+/* Reliability-budget apportionment (series system, exponential): used in chapters 2 and 3 */
+function apportion(root, cfg) {
+  const LN = -Math.log(0.9);
+  const out = el('div', {}), bars = el('div', {}), sls = el('div', {});
+  let items = [];
+  function render() {
+    const tot = items.reduce((a, i) => a + i.s.v, 0);
+    barChart(bars, items.map(i => { const lam = cfg.total * i.s.v / 100; return { label: i.name, value: i.s.v, color: i.hot ? 'var(--amber)' : 'var(--teal)', text: i.s.v > 0 ? `λ ${sci(lam)} · B10 ≈ ${num(Math.round(LN / lam / 10) * 10)} h` : 'no budget' }; }), { max: 40 });
+    const ok = Math.abs(tot - 100) < 0.05;
+    out.innerHTML = `Shares total <b class="${ok ? 'good' : 'warn'}">${tot.toFixed(1)}%</b> of the system budget λ = <b>${sci(cfg.total)}</b> failures per operating hour (system B10 ≈ ${num(Math.round(LN / cfg.total / 10) * 10)} h). ` +
+      (ok ? 'In a series system the block failure rates add up to the system rate, so every share given to one block is taken from the others.' : `<span class="warn">${tot > 100 ? 'The blocks together are allowed more failures than the system target permits — the system would miss its B10.' : 'Part of the budget is unallocated — some block could be given an easier target.'}</span>`);
+  }
+  function load(list) {
+    items = list.map(([name, share, hot]) => ({ name, hot, s: slider(name, 0, 50, 0.1, share, v => v.toFixed(1) + '%', render) }));
+    sls.replaceChildren(...items.map(i => i.s.el)); render();
+  }
+  const pb = presetBar(cfg.presets.map(p => [p.name, () => { load(p.items); p.on && p.on(); }]));
+  root.append(pb, sls, bars, el('div', { class: 'out' }, out));
+  pb.pick(cfg.start || 0);
+}
+/* inverse standard normal (Acklam) */
+function invNorm(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239],
+    b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    dd = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  let q, r;
+  if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((dd[0] * q + dd[1]) * q + dd[2]) * q + dd[3]) * q + 1); }
+  if (p > 1 - 0.02425) return -invNorm(1 - p);
+  q = p - 0.5; r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/* Chapter 9 interactive elements */
+W.stages = r => {
+  head(r, 'DFMEA and validation plan, stage by stage', 'Step through the program. At every stage the plan follows the DFMEA.');
+  const St = [['Initiation', 'Concept; specific features not yet defined', 'Captures all potential failure modes at the function level, naturally broad', 'Its general outline is derived from the broad failure modes'],
+  ['Design iteration', 'Features being developed and changed', 'Kept current — details added as features appear, changed as the design changes', 'Detailed planning begins, following the DFMEA\'s evolving detail'],
+  ['Design validation', 'Nearly complete', 'Reflects all design details and their failure modes; changes are mostly closures of recommended actions', 'Reflects checks on all the key assumptions in the DFMEA'],
+  ['Production validation', 'Frozen; production process being proven', 'Reflects minor changes made to improve or correct production problems', 'Validation reflects checks on those changes'],
+  ['Production run', 'In production', 'Still updated for production-driven changes — critical because this DFMEA seeds the next project', 'Validation reflects checks on those changes']];
+  const grid = el('div', { class: 'pd', style: 'grid-template-columns:1fr 1.2fr 1.2fr' });
+  const chips = St.map((s, i) => el('button', { class: 'chip', onclick: () => { chips.forEach(c => c.classList.remove('on')); chips[i].classList.add('on'); grid.replaceChildren(...[['State of the design', s[1], 'var(--mute)'], ['What the DFMEA does', s[2], 'var(--amber)'], ['→ What the validation plan does', s[3], 'var(--teal)']].map(([h, t, col]) => el('div', { class: 'bx', style: 'border-top:3px solid ' + col }, el('h5', {}, h), t))); } }, (i + 1) + ' · ' + s[0]));
+  r.append(el('div', { class: 'chips' }, chips), grid); chips[0].click();
+};
+W.cost = r => {
+  head(r, 'What keeping a DFMEA coupled to the design costs', 'Meetings per year × hours × people × years.');
+  const st = el('div', { class: 'stats' }); let m, h, p, y, x;
+  const up = () => { const core = m.v * h.v * p.v * y.v, extra = m.v * h.v * x.v * y.v; setStats(st, [[num(Math.round(core)), 'person-hours, core team'], [num(Math.round(core + extra)), 'person-hours including specialists called in', 'r'], [num(Math.round(m.v * y.v)), 'meetings over the program', 't'], [(core / (y.v * 1800 * p.v) * 100).toFixed(1) + '%', 'of each core member\'s working time (at 1,800 h a year)', 't']]); };
+  m = slider('Meetings per year', 6, 52, 1, 26, v => String(v), up); h = slider('Hours per meeting', 1, 8, 0.5, 4, v => v + ' h', up); p = slider('Permanent members', 3, 15, 1, 8, v => String(v), up); y = slider('Program length', 0.5, 3, 0.5, 2, v => v + ' years', up); x = slider('Specialists called in, average per meeting', 0, 10, 1, 0, v => String(v), up);
+  const set = (...v) => () => { [m, h, p, y, x].forEach((s, i) => s.set(v[i])); up(); };
+  const pb = presetBar([['Porter\'s program: 26 × 4 × 8 × 2', set(26, 4, 8, 2, 0)], ['With 7 specialists at each meeting', set(26, 4, 8, 2, 7)], ['Tighter scope, smaller core team', set(26, 3, 5, 2, 2)]]);
+  r.append(pb, m.el, h.el, p.el, y.el, x.el, st); pb.pick(0);
+};
+W.patterns = r => {
+  head(r, 'Coupled or decoupled — four ways a DFMEA can track a design', 'Schematic. The gap between the two curves is design that was decided without failure-mode analysis.');
+  const c = el('div', {}), st = el('div', { class: 'stats' }), out = el('div', { class: 'out' });
+  const ch = lineChart(c, { xlab: 'Program month', ylab: 'Share complete', h: 270, yfmt: v => (100 * v).toFixed(0) + '%' });
+  const d = t => Math.min(1, t / 20), lin = (t, a, b, ya, yb) => ya + (yb - ya) * Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const K = [['Kept coupled', t => d(t) * 0.97, 'The DFMEA moves with the design for the whole program. This is what the 1,664 hours buy.'],
+  ['Photocopy and forget', t => 0.12, 'Copied from a previous project, so the document looks complete on day one and passes audit — but almost none of it is about this design. Its new interfaces, materials and duty cycle are invisible to it.'],
+  ['Strong start and revival', t => t <= 3 ? d(t) * 0.97 : t < 21 ? d(3) * 0.97 : lin(t, 21, 23.5, d(3) * 0.97, 0.92), 'A real concept-stage DFMEA, then months of design change with no failure-mode analysis, then a reconstruction at the end. The test plan derived in month one is executed against a design that changed under it.'],
+  ['End game scramble', t => lin(t, 21, 24, 0, 0.92), 'Nothing until the quality submission is due, then eighteen months of design history written up in weeks. A record, not an instrument: it never influenced the design or the test plan.']];
+  const show = i => () => {
+    const T = []; for (let t = 0; t <= 24.001; t += 0.25) T.push(t);
+    let blind = 0; for (let j = 1; j < T.length; j++) if (K[i][1](T[j]) < d(T[j]) - 0.04) blind += d(T[j]) - d(T[j - 1]);
+    ch.draw({ x: [0, 24], y: [0, 1.05], series: [{ name: 'Design decided', color: 'var(--rose)', pts: T.map(t => [t, d(t)]), fill: true }, { name: 'DFMEA analysis of this design', color: 'var(--teal)', pts: T.map(t => [t, K[i][1](t)]), fill: true, width: 3 }], vlines: [{ x: 20, label: 'design freeze', color: 'var(--mute)' }] });
+    setStats(st, [[(100 * blind).toFixed(0) + '%', 'of design decisions made without failure-mode analysis', blind > 0.05 ? 'r' : 't'], [i === 0 ? 'Yes' : i === 2 ? 'Outline only' : 'No', 'DFMEA could shape the validation plan while it was being written', i === 0 ? 't' : 'r'], ['Yes', 'a document exists and passes audit at submission']]);
+    out.innerHTML = `<b>${K[i][0]}.</b> ${K[i][2]}`;
+  };
+  const pb = presetBar(K.map((k, i) => [k[0], show(i)]), 'Pattern:');
+  r.append(pb, c, st, out); pb.pick(0);
+};
+W.pumptl = r => {
+  head(r, 'Infusion-pump program — what the DFMEA held, and what it added to the test plan', 'Tap a stage.');
+  const T = [['Initiation', 'months 0–2', 'Nine function-level failure modes across four functions; no part numbers. Six repeating mechanisms listed: mechanical wear, thermal excursion, fluid ingress, electrical transient, software fault, user error.', ['Delivery-accuracy test under the full duty cycle', 'Free-flow protection test', 'Alarm-response verification: false negatives and false positives', 'Settings-entry robustness test', 'Fluid-path integrity test'], 5],
+  ['Design iteration', 'months 3–10', 'Function-level modes acquire causes: tubing-set creep, motor step loss under back-pressure, stepper driver fault, downstream occlusion. Every duty-cycle assumption is registered as a line item.', ['Tubing-set creep durability test at the peristaltic interface', 'Delivered-volume verification independent of occlusion sensing (design action)'], 6],
+  ['Design validation', 'months 11–14', 'Mostly closures. The audit asks: does the plan check every key assumption in the DFMEA? Two gaps appear.', ['Back-pressure sweep (assumption had a line item but no test)', 'False-positive rate criterion for nuisance alarms'], 8],
+  ['Production', 'month 15 onward', 'Minor updates as production problems are corrected: a tubing-set supplier change, a firmware revision. Findings and field returns go into the generic infusion-pump FMEA.', ['A validation check for each production-driven change', 'Next program\'s month-one table starts with this program\'s month-eight lessons'], 8]];
+  const out = el('div', { class: 'out' }), list = el('div', { class: 'chips' }), st = el('div', { class: 'stats' });
+  const cards = T.map((t, i) => el('div', { class: 'card', onclick: () => { cards.forEach(c => c.classList.remove('on')); cards[i].classList.add('on'); out.innerHTML = `<b>${t[0]} (${t[1]}) — the DFMEA:</b> ${t[2]}`; list.replaceChildren(...t[3].map(x => el('span', { class: 'chip ok', style: 'cursor:default' }, '+ ' + x))); setStats(st, [[String(t[4]), 'named tests and criteria in the validation plan so far', 't'], [i === 0 ? '0' : 'many', 'part numbers in the DFMEA at this stage'], ['Highest', 'severity of over-infusion, free flow and failure to alarm — fixed since month one', 'r']]); } }, el('div', { class: 'n' }, t[1]), el('h4', {}, t[0])));
+  r.append(el('div', { class: 'cards' }, cards), out, el('div', { class: 'wh' }, 'Added to the validation plan at this stage:'), list, st); cards[0].click();
+};
+
+/* Reader shell: table of contents, progress, theme, and hybrid narration (MP3 if present, browser voice otherwise). */
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const LS = { get(k, d) { try { const v = localStorage.getItem('alt.' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('alt.' + k, v); } catch (e) { } } };
+
+  // widgets
+  $$('.widget[data-w]').forEach(r => { try { W[r.dataset.w](r); } catch (e) { r.append('Interactive element failed to load: ' + e.message); console.error(e); } });
+
+  // theme + font size
+  const setTheme = t => { document.documentElement.classList.toggle('light', t === 'light'); LS.set('theme', t); };
+  setTheme(LS.get('theme', 'dark'));
+  $('#theme').onclick = () => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  let fs = +LS.get('fs', 18);
+  const setFs = v => { fs = Math.min(24, Math.max(14, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); LS.set('fs', fs); };
+  setFs(fs); $('#fminus').onclick = () => setFs(fs - 1); $('#fplus').onclick = () => setFs(fs + 1);
+  $('#menu').onclick = () => $('.toc').classList.toggle('open');
+
+  // table of contents + scroll progress
+  const secs = $$('main section'), toc = $('.toc');
+  secs.forEach((s, i) => { const h = s.querySelector('h2'); const a = el('a', { href: '#' + s.id, onclick: () => toc.classList.remove('open') }, h ? h.textContent : 'Opening'); toc.append(a); s._a = a; });
+  function onScroll() {
+    const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    $('#bar').style.width = (100 * p) + '%'; LS.set('pct.' + CH.id, Math.round(100 * p));
+    let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top < 140) c = s; });
+    secs.forEach(s => s._a.classList.toggle('cur', s === c));
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------- narration ----------
+  const segs = $$('.seg'), N = NARR.length, synth = window.speechSynthesis;
+  const bPlay = $('#pp'), lbl = $('#plbl'), badge = $('#pbadge'), selV = $('#pvoice'), selR = $('#prate');
+  let cur = -1, playing = false, token = 0, mode = 'tts', audio = null, chunks = [], ci = 0, rate = +LS.get('rate', 1);
+  selR.value = String(rate); selR.onchange = () => { rate = +selR.value; LS.set('rate', rate); if (audio) audio.playbackRate = rate; if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  const secSegs = {}; NARR.forEach((n, i) => (secSegs[n.s] = secSegs[n.s] || []).push(i));
+  const mp3 = {};
+  function probe(sec) {
+    if (mp3[sec] !== undefined) return Promise.resolve(mp3[sec]);
+    return new Promise(res => {
+      const a = new Audio(); let done = false;
+      const fin = ok => { if (done) return; done = true; mp3[sec] = ok ? a : false; res(mp3[sec]); };
+      a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => fin(true)); a.addEventListener('error', () => fin(false)); setTimeout(() => fin(false), 2500);
+      a.src = 'audio/' + CH.id + '/s' + String(sec).padStart(2, '0') + '.mp3';
+    });
+  }
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|princess)\b/i;
+  const tier = v => /natural|neural|online/i.test(v.name) ? 4 : /premium/i.test(v.name) ? 3 : /enhanced|google/i.test(v.name) ? 2 : 1;
+  const TIER = { 4: 'Natural', 3: 'Premium', 2: 'Enhanced', 1: 'Basic' };
+  let best = 0;
+  function voices() {
+    if (!synth) return;
+    const vs = synth.getVoices().filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+    const score = v => tier(v) * 10 + (/samantha|ava|zoe|evan|nathan|allison|daniel|serena|aria|jenny|guy|andrew|emma|brian/i.test(v.name) ? 4 : 0) + (/en[-_](US|GB)/i.test(v.lang) ? 2 : 0) + (v.default ? 1 : 0);
+    vs.sort((a, b) => score(b) - score(a));
+    best = vs.length ? tier(vs[0]) : 0;
+    const saved = LS.get('voice', '');
+    selV.replaceChildren(...vs.map(v => el('option', { value: v.name }, (tier(v) > 1 ? '★ ' : '') + v.name.replace(/Microsoft |Online |\(Natural\) ?|- English.*$|\((Premium|Enhanced)\)/g, '').trim() + ' · ' + TIER[tier(v)] + ' · ' + v.lang.replace('_', '-'))));
+    if (vs.some(v => v.name === saved)) selV.value = saved;
+    const tb = $('#ptips'); if (tb) tb.classList.toggle('amber', best < 2);
+  }
+  if (synth) { voices(); synth.onvoiceschanged = voices; }
+  selV.onchange = () => { LS.set('voice', selV.value); if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  function split(t) {
+    const out = [];
+    t.replace(/([.!?]["')\]]*)\s+(?=[A-Z0-9(])/g, '$1\u0001').split('\u0001').forEach(sn => {
+      if (sn.length <= 240) return out.push(sn);
+      let b = ''; sn.replace(/([,;:])\s/g, '$1\u0001').split('\u0001').forEach(p => { if ((b + ' ' + p).length > 200 && b) { out.push(b); b = p; } else b = b ? b + ' ' + p : p; }); if (b) out.push(b);
+    });
+    const m = []; out.forEach(x => { if (m.length && (m[m.length - 1] + ' ' + x).length < 60) m[m.length - 1] += ' ' + x; else m.push(x); });
+    return m.filter(x => x.trim());
+  }
+  function mark(scroll) {
+    segs.forEach((s, i) => s.classList.toggle('now', i === cur));
+    if (cur < 0) return;
+    const sec = secs[NARR[cur].s], h = sec && sec.querySelector('h2');
+    lbl.textContent = (h ? h.textContent : 'Opening') + ' · ' + (cur + 1) + ' / ' + N;
+    if (scroll !== false) segs[cur].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    LS.set('seg.' + CH.id, cur);
+  }
+  function ui() { bPlay.textContent = playing ? '❚❚' : '▶'; bPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play'); badge.textContent = mode === 'mp3' ? 'Studio audio' : 'Browser voice'; badge.classList.toggle('s', mode === 'mp3'); selV.style.display = mode === 'mp3' ? 'none' : ''; }
+  function halt() { token++; if (audio) { audio.pause(); audio.ontimeupdate = audio.onended = null; } if (synth) synth.cancel(); }
+  function stop() { halt(); playing = false; ui(); }
+  function playFrom(i) {
+    if (i < 0 || i >= N) return stop();
+    halt(); cur = i; playing = true; mark(); const my = token, sec = NARR[i].s;
+    probe(sec).then(a => {
+      if (my !== token) return;
+      if (a) {
+        mode = 'mp3'; audio = a; ui();
+        const idx = secSegs[sec], len = idx.map(k => NARR[k].t.length), tot = len.reduce((x, y) => x + y, 0);
+        let before = 0; for (const k of idx) { if (k === i) break; before += NARR[k].t.length; }
+        a.playbackRate = rate; a.currentTime = a.duration * before / tot;
+        a.ontimeupdate = () => { let f = a.currentTime / a.duration * tot, k = 0; while (k < idx.length - 1 && f > len[k]) { f -= len[k]; k++; } if (idx[k] !== cur) { cur = idx[k]; mark(); } };
+        a.onended = () => { const nx = idx[idx.length - 1] + 1; nx < N ? playFrom(nx) : stop(); };
+        a.play().catch(() => { mp3[sec] = false; playFrom(i); });
+      } else {
+        mode = 'tts'; ui();
+        if (!synth) { lbl.textContent = 'This browser has no built-in voice. Add MP3 files to the audio folder to enable narration.'; playing = false; ui(); return; }
+        chunks = split(NARR[i].t); ci = 0; speakChunk();
+      }
+    });
+  }
+  function speakChunk() {
+    if (ci >= chunks.length) { const my2 = token, hd = /^H\d$/.test(segs[cur].tagName); return setTimeout(() => { if (my2 === token && playing) playFrom(cur + 1); }, hd ? 650 : 380); }
+    const u = new SpeechSynthesisUtterance(chunks[ci]), my = token;
+    const v = synth.getVoices().find(x => x.name === selV.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = rate; u.pitch = 1;
+    const t0 = Date.now(), fail = () => { stop(); lbl.textContent = 'The browser voice is not available here. Try another voice, or add MP3 files to the audio folder.'; };
+    u.onend = () => { if (my !== token || !playing) return; if (Date.now() - t0 < 80 && chunks[ci].length > 40) return fail(); ci++; speakChunk(); };
+    u.onerror = e => { if (my !== token) return; if (e.error === 'interrupted' || e.error === 'canceled') return; fail(); };
+    window._u = u; synth.speak(u);
+  }
+  function firstVisible() { const i = segs.findIndex(s => s.getBoundingClientRect().top > 60); return i < 0 ? 0 : i; }
+  bPlay.onclick = () => {
+    if (playing) { halt(); playing = false; ui(); return; }
+    if (cur < 0) return playFrom(firstVisible());
+    if (mode === 'mp3' || !chunks.length) return playFrom(cur);
+    playing = true; ui(); speakChunk();
+  };
+  $('#pprev').onclick = () => playFrom(Math.max(0, (cur < 0 ? firstVisible() : cur) - 1));
+  $('#pnext').onclick = () => playFrom(Math.min(N - 1, (cur < 0 ? firstVisible() : cur) + 1));
+  const tips = $('#tips'); $('#ptips').onclick = () => { tips.style.display = tips.style.display === 'block' ? 'none' : 'block'; }; $('#tipsx').onclick = () => { tips.style.display = 'none'; };
+  $('#phere').onclick = () => playFrom(firstVisible());
+  $('#pscript').onclick = () => {
+    let t = CH.title + ' — narration script\nOne block per audio file. Save each as MP3 with the file name shown and upload to the audio folder.\n';
+    Object.keys(secSegs).forEach(s => { const h = secs[s] && secs[s].querySelector('h2'); t += '\n\n===== audio/' + CH.id + '/s' + String(s).padStart(2, '0') + '.mp3 — ' + (h ? h.textContent : 'Opening') + ' =====\n\n' + secSegs[s].map(k => NARR[k].t).join('\n\n'); });
+    const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/plain' })), download: CH.id + '-narration.txt' }); document.body.append(a); a.click(); a.remove();
+  };
+  // start reading from any paragraph: hover button or double-click
+  const hov = $('#hov'); let hi = -1;
+  segs.forEach((s, i) => {
+    s.addEventListener('mouseenter', () => { hi = i; const r = s.getBoundingClientRect(); hov.style.display = 'block'; hov.style.top = (r.top + scrollY + 2) + 'px'; hov.style.left = Math.max(2, r.left + scrollX - 36) + 'px'; });
+    s.addEventListener('dblclick', e => { if (e.target.closest('.widget')) return; playFrom(i); });
+  });
+  hov.onclick = () => { if (hi >= 0) playFrom(hi); };
+  addEventListener('keydown', e => { if (e.target.matches('input,select,textarea,button')) return; if (e.code === 'Space') { e.preventDefault(); bPlay.click(); } });
+  addEventListener('beforeunload', () => { if (synth) synth.cancel(); });
+  ui();
+})();
+</script></body></html>

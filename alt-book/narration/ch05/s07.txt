@@ -1,0 +1,3 @@
+Where We're Headed.
+
+The washing machine example depended on two pieces of data the manufacturer had to go get: a customer usage survey and a set of load-life fatigue tests. Chapter 6 addresses the general problem those two data-gathering efforts represent, how a design team actually collects the data a real duty cycle requires, covering field instrumentation and data-logging campaigns, road-load-style acquisition of vibration spectra, and the rainflow-counting techniques used to turn raw time-history data into a usable load spectrum. Chapter 7 then addresses the harder case this chapter's example was fortunate to avoid: what to do when, as is common for a genuinely new design, no field or survey data exists yet at all.

@@ -1,0 +1,5 @@
+The Question the Duty Cycle Cannot Answer.
+
+Part II ended with a duty cycle compressed into something a lab can run. It did not end with a test plan, and the gap between the two is the subject of Part III. A duty cycle says what the product will experience. It does not say which of those experiences matter, which stresses drive the failures that would actually hurt a customer, which failures are severe enough to deserve the lab's finite hours, and which a design change could eliminate before anyone tests anything.
+
+Answering those questions is the job of the Design Failure Mode and Effects Analysis. This chapter is not about how to fill out a D F M E A worksheet, Chapter 10 does that, but about when the D F M E A has to exist, and why a test plan written before the D F M E A is a test plan written against the wrong list. The argument is simple once stated: the test plan's outline is derived from the failure modes, so the failure modes have to come first. What makes the chapter necessary is that almost every organization knows this and most of them still do it backwards.

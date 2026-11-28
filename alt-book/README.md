@@ -1,9 +1,9 @@
-# ALT Book — interactive edition (chapters 1–4)
+# ALT Book — interactive edition (chapters 1–10)
 
 Open `index.html`, or publish the folder with GitHub Pages. Every chapter is one self-contained HTML file: no libraries, no build step, works from a double-click.
 
     index.html              library page
-    chapter-01.html … 04    full text + interactive figures + narration player
+    chapter-01.html … 10    full text + interactive figures + narration player
     narration/chNN-narration.txt   spoken script, split per audio file
     audio/chNN/sNN.mp3      optional studio narration (folders are empty for now)
 

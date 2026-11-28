@@ -1,0 +1,3 @@
+Where We're Headed.
+
+This chapter assumed something Chapter 5's washing-machine example was fortunate to have and this chapter's own examples both depended on: usage or field data that already exists to be measured, surveyed, or logged. Chapter 7 addresses the harder and, for a genuinely new design, far more common case: how to build a defensible duty cycle when no historical field data exists at all, using an escalating ladder of analogous-product data, published standards, physics-based estimation, and structured expert judgment, and how to make sure a no-data duty cycle is treated as provisional, revised the moment real data starts to arrive, rather than quietly ossifying into a permanent assumption.

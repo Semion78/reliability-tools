@@ -1,0 +1,25 @@
+Section 10.1. The Tree Underneath the Worksheet.
+
+Chapter 3 introduced the F M E A's underlying shape when it built the system structure: a system decomposes into elements, each element has functions, each function has failure modes, each failure mode has effects and causes. Bertsche's Figure 4.10 shows this as the tree structure that a completed form sheet represents, a certain component has one or more functions and normally several failure modes, and each failure mode has again various failure effects and different failure causes. The worksheet's columns are the tree laid flat.
+
+The VDA 4.2 System F M E A, which this chapter follows because it makes the tree explicit rather than implicit, builds it in five steps.
+
+Step 1, System elements and system structure. Define the system to be analyzed, including its boundary and interfaces, the P-diagram work of Chapter 4 is exactly this. Divide the system into elements (assemblies, function groups, or components) and arrange them hierarchically in a structure tree. Bertsche gives three rules: the number of hierarchical levels is arbitrary; each system element may appear only once (uniqueness); and purely organizational dummy elements may be used for structure without being analyzed. The resources are drawings, parts lists, and the design engineer.
+
+Step 2, Functions and function structure. For each system element, determine its functions. Two routes are available: top-down, starting from the complete system's top functions and asking which subordinate-element functions contribute to each; or element-by-element, which requires good knowledge of the application conditions, load, heat, cold, dust, spray water, salt, ice, vibration, electrical disturbance. The functions can be joined into a function network showing which lower-level functions serve which higher-level ones.
+
+Step 3, Failure analysis. For each system element, determine all potential failure functions, the ways its functions can go unfulfilled or be only partly fulfilled. This is where the tree's three failure-related columns acquire their precise meaning, and the precision matters:
+
+The potential failure mode of a system element is a failure function of that element, derived from its own functions, fails to fulfil the function or fulfils it only partly.
+
+The potential failure effects are the failure functions of the superordinate elements that the failure mode propagates up to, what goes wrong at the next level and ultimately at the top of the system.
+
+The potential failure causes are the failure functions of the subordinate elements in the structure and of the elements assigned by the interfaces, what has to go wrong below or alongside to produce the failure mode.
+
+Read that last clause again against Chapter 3's interface statistic. Bertsche's definition of a cause includes interface-assigned elements by construction. A D F M E A built on a proper system structure cannot omit interface causes without violating its own definition of the cause column. That is the structural reason Chapter 3 insisted the boxes be drawn carefully before any failure mode was written.
+
+Because effects live one level up and causes one level down, the same failure function appears in different columns depending on which element the worksheet is currently analyzing: a subsystem's failure mode is a cause on its parent's sheet and an effect on its children's sheets. Bertsche's failure networks (his Figure 4.37 and 4.38) draw this explicitly, the fracture of a sleeve, for instance, has causes (wrong material choice, unforeseen stress, reversed installation) below it and an effect (axial displacement of the constructional elements) above it, and the network is the same whichever sheet you open.
+
+Interactive figure. Three stacked levels of the spacer example. At the top, the drive adaptation assembly, whose failure is gear scuffing so the automobile does not drive. In the middle, the pre-assembly of the spacer, whose failure is a friction torque above 10 newton metres. At the bottom, the assembly operation, whose failure is that the wrong disk is chosen. A switch chooses which element's worksheet is open. Open the middle element's sheet and the three failures are labelled, from top to bottom, effect, mode and cause. Open the top element's sheet instead, and the very same friction-torque failure is now labelled a cause. Open the bottom element's sheet and it becomes an effect. The failures do not change; only the column they are written in does.
+
+Step 4, Risk assessment and Step 5, Optimization follow, and are the subject of the next two chapters. The point for this chapter is that Steps 1 through 3 are the tree, and the quality of the D F M E A is decided there. Bertsche is categorical: the search for all conceivable failure modes is the fundamental step and should be executed most carefully, because each failure mode not found can lead to dangerous failure effects and, later, drastic reliability problems.

@@ -1,0 +1,5 @@
+The Last Step Before the Lab.
+
+Part II has built a duty cycle three ways: from existing customer data (Chapter 5), from instrumented field campaigns and counting methods (Chapter 6), and from a structured ladder of substitutes when no data exists yet (Chapter 7). Every one of those produces the same kind of object, a description of what the product experiences over its service life, in the product's own units, across the real range of customers and operating modes.
+
+What none of them produces is a test. A duty cycle that says 150,000 miles across four road classes, three climate zones, and two driver populations cannot be bolted to a shaker table. Somewhere between the duty cycle and the lab, a compression has to happen: years of varied service have to become hours or days of controlled loading, without losing the thing the test is supposed to verify. That compression is the subject of this chapter, and it rests on one idea, damage equivalence, and a handful of simplifications the industry routinely makes to get there. Each simplification buys something real and costs something real. The purpose of this chapter is to make both sides of that ledger visible.

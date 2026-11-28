@@ -1,0 +1,5 @@
+From Noise Factors to Numbers.
+
+Chapter 4 ended with a P-diagram for an industrial gearbox and a list of noise factors it could not fully control: torque spikes from the driven load, ambient temperature swings, contamination ingress, lubricant degradation, manufacturing variation, installation misalignment. That list was qualitative, it said these things vary, not by how much, how often, or for how long.
+
+Part II exists to close that gap. A duty cycle is the answer to the question a P-diagram can only ask: given everything the design has to survive, what does survive actually mean in numbers a test lab, a life-stress model, and a D F M E A occurrence rating can all use? This chapter defines what a duty cycle is, establishes the non-negotiable rule that a specified life must be expressed in the duty cycle's own units rather than generic hours, and shows, through a fully worked example, what happens when a design team defines a duty cycle from a single average assumption instead of the real distribution of how customers actually use the product.

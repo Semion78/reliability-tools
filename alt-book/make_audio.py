@@ -76,6 +76,23 @@ def sections(filters):
     return out
 
 
+def chunks(text, limit):
+    """Split a long section at paragraph breaks so each request stays under the model's character limit."""
+    out, cur = [], ''
+    for para in text.split('\n\n'):
+        if cur and len(cur) + len(para) + 2 > limit: out.append(cur); cur = para
+        else: cur = cur + '\n\n' + para if cur else para
+    return out + [cur] if cur else out
+
+
+def strip_id3(mp3):
+    """Drop the ID3v2 tag from a follow-on piece so the joined file is one continuous MP3 stream."""
+    if mp3[:3] == b'ID3' and len(mp3) > 10:
+        size = (mp3[6] & 127) << 21 | (mp3[7] & 127) << 14 | (mp3[8] & 127) << 7 | (mp3[9] & 127)
+        return mp3[10 + size:]
+    return mp3
+
+
 def main():
     ap = argparse.ArgumentParser(description='Generate ebook narration MP3s with ElevenLabs.')
     ap.add_argument('only', nargs='*', help='chapters or sections to do, e.g. ch01 or ch02/s03 (default: all)')
@@ -95,9 +112,7 @@ def main():
     todo = [s for s in todo if s not in skipped]
     need = sum(len(t) for _, t, _ in todo)
     print(f'{len(todo)} section(s) to generate, {need:,} characters. {len(skipped)} already done and skipped.')
-    limit = MODEL_LIMIT.get(a.model)
-    too_long = [n for n, t, _ in todo if limit and len(t) > limit]
-    if too_long: sys.exit(f'These sections are longer than the {limit:,}-character limit of {a.model}: {", ".join(too_long)}')
+    limit = MODEL_LIMIT.get(a.model, 10000) - 1000
     if not todo: return
     if a.dry_run:
         for n, t, _ in todo: print(f'   {n}  {len(t):>6,} characters')
@@ -136,9 +151,12 @@ def main():
     if input(f'\nGenerate {len(todo)} section(s) for about {need:,} credits? [y/N] ').strip().lower() != 'y': return
     for i, (name, text, dest) in enumerate(todo, 1):
         print(f'[{i}/{len(todo)}] {name}  ({len(text):,} characters) ...', end=' ', flush=True)
-        audio = call(f'/text-to-speech/{voice}?output_format=mp3_44100_128', key, binary=True, body={
-            'text': text, 'model_id': a.model,
-            'voice_settings': {'stability': a.stability, 'similarity_boost': a.similarity, 'speed': a.speed}})
+        audio = b''
+        for j, part in enumerate(chunks(text, limit)):
+            piece = call(f'/text-to-speech/{voice}?output_format=mp3_44100_128', key, binary=True, body={
+                'text': part, 'model_id': a.model,
+                'voice_settings': {'stability': a.stability, 'similarity_boost': a.similarity, 'speed': a.speed}})
+            audio += piece if j == 0 else strip_id3(piece)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         with open(dest + '.part', 'wb') as f: f.write(audio)
         os.replace(dest + '.part', dest)

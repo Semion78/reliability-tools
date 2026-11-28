@@ -1,0 +1,11 @@
+Section 9.4. What Before the Test Plan Means in Practice.
+
+Putting the D F M E A before the test plan does not mean the test plan waits until the D F M E A is finished, a D F M E A kept properly coupled to the design is never finished until production ends. It means three specific things.
+
+The outline of the validation plan is derived from the concept-stage, function-level D F M E A, at initiation, before detailed design. Which broad categories of test the program will need, functional, durability, environmental, life, is determined by which broad categories of failure the concept can exhibit.
+
+The details of the validation plan are filled in as the D F M E A acquires detail through design iteration. Which specific stress, at what level, verified by what test, is determined by which specific failure causes the detailed D F M E A identifies and rates as high-risk. Chapter 13 develops the mapping from high-RPN causes to specific D V P and R line items.
+
+And at design validation, the test plan is audited against the D F M E A: Porter's rule that the validation plan should reflect checks on all the key assumptions in the D F M E A. This is where Chapter 7's assumption register pays off, every duty-cycle assumption that was tied to a D F M E A line item now has a corresponding check in the test plan, or the audit fails.
+
+A test plan written any other way, from a standard test list, from the previous program's plan, from what the lab happens to be equipped for, is a test plan whose relationship to this product's actual failure modes is accidental. It may be a good test plan. But nobody can say why, and nobody can say what it missed.

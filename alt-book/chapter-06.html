@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 6 — Data Collection Methods for Duty Cycle Definition | Designing Accelerated Reliability Tests for New Hardware</title>
+<style>:root{--bg:#0b1426;--panel:#121f3a;--panel2:#18294a;--ink:#e6ecf7;--mute:#93a3bf;--amber:#f5a524;--teal:#2dd4bf;--rose:#fb7185;--blue:#7aa2ff;--line:#263a63;--fs:18px}
+html.light{--bg:#f7f5ef;--panel:#ffffff;--panel2:#f0ede3;--ink:#1a2336;--mute:#5b6880;--amber:#b86e00;--teal:#0b8577;--rose:#c8334f;--blue:#2f55c8;--line:#dcd7c8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.7 Georgia,"Iowan Old Style","Times New Roman",serif}
+a{color:var(--teal)}button,select,input{font:inherit}
+.ui,.top,.toc,.player,.widget,table,.tick,.chips,.cards,h1,h2,h3,.kicker{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.top .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.top .ttl b{color:var(--ink)}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--teal)}.btn.on{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:600}
+.btn.amber{background:var(--amber);color:#201400;border-color:var(--amber);font-weight:700}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--amber);z-index:40;width:0}
+.wrap{display:flex;max-width:1240px;margin:0 auto}
+.toc{width:270px;flex:none;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;padding:18px 12px 120px;font-size:14px;border-right:1px solid var(--line)}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--mute);text-decoration:none;line-height:1.35;margin:2px 0}
+.toc a:hover{color:var(--ink);background:var(--panel)}.toc a.cur{color:var(--ink);background:var(--panel2);border-left:3px solid var(--amber)}
+main{flex:1;min-width:0;padding:26px 34px 170px;max-width:860px}
+.kicker{color:var(--teal);text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:700}
+h1{font-size:2.1em;line-height:1.15;margin:.2em 0 .7em}
+h2{font-size:1.45em;line-height:1.25;margin:2.2em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.12em;margin:1.6em 0 .4em;color:var(--teal)}
+p,li{margin:.7em 0}ul,ol{padding-left:1.3em}
+.seg{border-radius:6px;transition:background .2s,box-shadow .2s;scroll-margin-top:90px}
+.seg.now{background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--amber) 14%,transparent),-9px 0 0 var(--amber)}
+section.ex{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.pit{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.ex h2,section.pit h2{border:0;margin-top:.8em}section.src{font-size:.85em;color:var(--mute)}
+sup.fn a{text-decoration:none;font-family:sans-serif;font-size:.72em;background:var(--panel2);border-radius:9px;padding:1px 5px;margin-left:1px}
+.tw{overflow-x:auto;margin:1.2em 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.84em;line-height:1.45}
+th{background:var(--panel2);color:var(--teal);text-align:left;padding:10px 12px;font-size:.9em;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tr:hover td{background:color-mix(in srgb,var(--teal) 6%,transparent)}
+td:first-child{font-weight:600}
+.formula{font-family:"Cambria Math",Cambria,Georgia,serif;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 18px;margin:1em 0;overflow-x:auto;font-size:1.02em}
+.note{font-family:sans-serif;font-size:.8em;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:.8em 0}
+.widget{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:1.6em 0;font-size:15px;line-height:1.5}
+.widget .wt{font-weight:700;font-size:1.02em;margin-bottom:2px}.widget .wh{color:var(--mute);font-size:.88em;margin-bottom:10px}
+.wt:before{content:"◆ ";color:var(--amber)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sl{display:grid;grid-template-columns:minmax(120px,210px) 1fr 96px;gap:10px;align-items:center;margin:6px 0;font-size:.9em}
+.sl b{color:var(--amber);text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=number],select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.chartbox{position:relative}.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.grid{stroke:var(--line);stroke-width:1}.tick{fill:var(--mute);font-size:11px}.axl{fill:var(--mute);font-size:12px}.bandl{font-size:11px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:260px;display:none;z-index:5;box-shadow:0 6px 20px #0006}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.5em;color:var(--amber);font-variant-numeric:tabular-nums;line-height:1.2}.stat span{color:var(--mute);font-size:.82em}
+.stat.t b{color:var(--teal)}.stat.r b{color:var(--rose)}
+.bars .br{display:grid;grid-template-columns:minmax(110px,200px) 1fr minmax(90px,auto);gap:10px;align-items:center;margin:5px 0;font-size:.88em}
+.bars .trk{height:16px;background:var(--bg);border-radius:8px;overflow:hidden}.bars .fill{height:100%;border-radius:8px;transition:width .3s}
+.bars .v{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-size:.9em;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--teal)}.card.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.card .n{font-size:.75em;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.card h4{margin:.2em 0;font-size:1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 11px;font-size:.84em;cursor:pointer}
+.chip.on{border-color:var(--amber);color:var(--amber)}.chip.ok{border-color:var(--teal);color:var(--teal)}.chip.bad{border-color:var(--rose);color:var(--rose)}.chip.off{opacity:.35}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92em;min-height:44px}
+.out b{color:var(--amber)}.warn{color:var(--rose)}.good{color:var(--teal)}
+.defs span.ph{border-bottom:2px dashed var(--teal);cursor:pointer;padding:0 2px;border-radius:4px}.defs span.ph.on{background:var(--amber);color:#201400;border-color:var(--amber)}
+.dots{display:grid;gap:5px;max-width:330px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}.dots i.a{background:var(--amber)}.dots i.t{background:var(--teal)}
+.hoq td,.hoq th{text-align:center;padding:6px 4px;font-size:.8em}.hoq td:first-child,.hoq th:first-child{text-align:left}
+.hoq td.c{cursor:pointer;font-weight:700;user-select:none}.hoq td.c9{background:color-mix(in srgb,var(--amber) 45%,transparent)}.hoq td.c3{background:color-mix(in srgb,var(--amber) 22%,transparent)}.hoq td.c1{background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.hoq tr.tot td{font-weight:700;color:var(--teal);border-top:2px solid var(--teal)}
+details.tree{margin:4px 0 4px 16px;border-left:2px solid var(--line);padding-left:10px}details.tree summary{cursor:pointer}details.tree .lv{font-size:.72em;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.pd{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;align-items:stretch}.pd .bx{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.pd .bx h5{margin:0 0 6px;font-size:.78em;text-transform:uppercase;letter-spacing:.08em;color:var(--teal)}
+.pd .mid{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border:2px solid var(--amber);min-height:80px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.player .pp{width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}.player .lbl{flex:1;min-width:140px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player select{max-width:190px;font-size:13px}.badge{border:1px solid var(--teal);color:var(--teal);border-radius:12px;padding:2px 9px;font-size:12px}.badge.s{border-color:var(--amber);color:var(--amber)}
+#hov{position:absolute;display:none;z-index:20;width:28px;height:28px;border-radius:50%;padding:0;font-size:12px}
+.navf{display:flex;justify-content:space-between;gap:10px;margin-top:3em;font-family:sans-serif}
+@media(max-width:900px){.toc{position:fixed;left:0;top:48px;background:var(--bg);z-index:25;transform:translateX(-100%);transition:transform .2s}.toc.open{transform:none}main{padding:18px 16px 190px}.pd{grid-template-columns:1fr}.sl{grid-template-columns:1fr 1fr 80px}}
+@media print{.top,.toc,.player,#bar,#hov{display:none}body{background:#fff;color:#000}}
+
+#tips{display:none;position:fixed;right:14px;bottom:76px;z-index:36;width:min(460px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 40px #0008}#tips p{margin:.5em 0}
+</style></head><body>
+<div id="bar"></div>
+<header class="top"><button class="btn" id="menu" aria-label="Contents">☰</button><a class="btn" href="index.html">Library</a>
+<span class="ttl"><b>Chapter 6</b> · Data Collection Methods for Duty Cycle Definition</span>
+<button class="btn" id="fminus" aria-label="Smaller text">A−</button><button class="btn" id="fplus" aria-label="Larger text">A+</button><button class="btn" id="theme" aria-label="Light or dark">◐</button></header>
+<div class="wrap"><nav class="toc" aria-label="Sections"></nav><main>
+<div class="kicker">Part II · Duty Cycle Development</div><h1>Chapter 6 — Data Collection Methods for Duty Cycle Definition</h1>
+<section id="s0" class="">
+</section>
+<section id="s1" class="">
+<h2 class="seg " >From "What Data Would Answer This" to "How Do We Actually Get It"</h2>
+<p class="seg " >Chapter 5 established what a duty cycle is and why an unrepresentative one — the washing-machine motor's "average load" assumption — silently invalidates everything computed downstream of it. What it did not cover is <em>how</em> a design team actually gets the real usage data a defensible duty cycle requires. The washing machine example depended on two data-gathering efforts: a customer usage survey and a set of load-life fatigue tests. This chapter generalizes both into the standard toolkit of duty-cycle data collection: instrumented field campaigns, road-load-style data acquisition, surveys and telematics, and the counting methods that turn raw measured time-history data into a usable load spectrum.</p>
+<p class="seg " >None of these methods is exotic. What matters — and what separates a duty cycle that holds up under scrutiny from one that quietly fails in the field — is knowing which method fits which kind of data, and knowing exactly what simplifying assumption each method smuggles in along the way.</p>
+</section>
+<section id="s2" class="">
+<h2 class="seg " >6.1 Field Instrumentation and Data-Logging Campaigns</h2>
+<p class="seg " >The most direct way to build a duty cycle is to instrument a real or representative unit and measure what it actually experiences. A typical campaign logs several channels simultaneously — three-axis vibration (lateral, longitudinal, vertical), thermal (minimum, maximum, and ramp rate), and electrical or mechanical load channels — because a duty cycle built from vibration data alone, with no thermal or electrical context, misses the interactions between stress types that often matter most.</p>
+<p class="seg " >Porter's worked example of an automotive HVAC actuator shows this full workflow end to end, and it is worth walking through in detail because every step involves a judgment call a design team has to make explicitly rather than let happen by default.</p>
+<p class="seg " ><strong>Step 1 — collect the full measured dataset, not just a summary.</strong> Three-axis vibration data is collected from a sample vehicle across its expected life — in this case a 15-year, 150,000-mile design life. Because road and driving conditions vary continuously, the raw data does not reduce to one number; it reduces to a distribution of vibration power spectral densities (PSDs), each associated with the mileage the vehicle is expected to accumulate under that condition. Porter's example gives a concrete distribution: 100,000 miles at PSD A, 30,000 miles at PSD B, 19,500 miles at PSD C, and 500 miles at PSD D — with PSD D, encountered at 40–45 mph, identified as the harshest condition.</p>
+<p class="seg " ><strong>Step 2 — decide how to compress the full dataset into a test-ready specification, and be explicit about what that compression assumes.</strong> The full mileage-weighted PSD distribution above is real duty-cycle data, but running a multi-condition, multi-mileage test campaign against every condition is expensive. The common industry simplification is to assume the single worst-case PSD represents the majority of the fatigue damage across the whole life, and test against that one condition for a duration assumed equivalent to one full life (12 hours at PSD D, in this example). Because PSD D is itself a three-axis profile and most vibration tables are single-axis, the practical execution runs each axis sequentially — three 12-hour segments, one per mutually perpendicular axis, for 36 hours total — repeated three times for a total of 108 hours per test article.</p>
+<p class="seg " ><strong>Step 3 — layer in the thermal and electrical channels the same instrumentation campaign captured.</strong> The thermal profile is characterized by the same three criteria used throughout this book's treatment of environmental stress: maximum temperature, minimum temperature, and ramp rate — in the HVAC actuator case, a profile cycling between −40 °C and 80 °C within each 12-hour vibration segment. The electromechanical duty cycle is built the same way the washing machine's cycle count was built in Chapter 5: from an assumed usage frequency. Here, the assumption is that the average user adjusts the HVAC controls roughly 430 times per year, or about 6,450 adjustments over the vehicle's life — which, compressed into the 12-hour accelerated test window, works out to roughly 179 adjustments per hour, or one every 20 seconds.</p>
+<p class="seg " ><strong>Step 4 — decide the sample-to-life ratio, and recognize the statistical assumption hidden inside it.</strong> The final element of the test plan is how many parts to test, and for how many equivalent lives. Testing three parts to three lives each (rather than, say, twelve parts to one life each) takes three times longer per part but requires fewer prototypes — a genuine engineering trade-off between calendar time and hardware cost. But this substitution is not free: the confidence that zero failures in twelve parts at one life gives you is only equivalent to zero failures in three parts at three lives under a specific assumption about the shape of the underlying population's failure distribution. Change the assumed distribution shape, and the equivalence breaks down. (The statistics behind this trade-off are developed fully in Appendix A; the point to take from this chapter is that the trade-off exists and has to be made consciously, not that a specific ratio is always correct.)</p>
+<p class="seg " >Each of these four steps is a data-collection decision with a documented rationale — which is exactly what separates this kind of duty cycle from an assumption made at a desk.</p>
+<div class="seg widget" data-w="hvac"></div>
+</section>
+<section id="s3" class="">
+<h2 class="seg " >6.2 Road-Load Data Acquisition: Assembling a Spectrum From Multiple Measured Conditions</h2>
+<p class="seg " >The HVAC actuator example compressed a full measured PSD distribution down to a single worst-case condition. Road-load data acquisition (RLDA) campaigns take a related but distinct approach: rather than picking the single worst measured condition, they assemble <em>several</em> measured conditions into a composite customer-usage spectrum, each condition carrying its own repeat count reflecting how often a real customer actually encounters it.</p>
+<p class="seg " >Munson's tutorial gives a representative structure for this kind of campaign: measured vibration data segmented by road or operating condition, each with an associated exposure count — for example, a Belgian-block (rough cobblestone test surface) condition logged at 1,800 repeats, a cross-country condition at 806 repeats, and an engine-vibration condition logged over 2,000 hours, with additional conditions added as the campaign requires. The customer-usage spectrum that results from combining these weighted conditions is then used to synthesize a single accelerated vibration test — expressed as a PSD or a swept-sine profile — with two properties that have to be independently verified rather than assumed: the test must produce the <em>same total fatigue damage</em> as the full mission profile, and it must do so in a <em>shorter duration</em>, without pushing any individual stress level so high that it induces failure modes that would never occur in the field. That second condition matters as much as the first — an accelerated test that reproduces the right total damage but at an unrealistically high peak stress can create failure modes that have nothing to do with how the product actually fails in service.</p>
+<p class="seg " >O'Connor and Kleyner's own treatment of vibration testing reinforces why this composite, repeat-count-weighted approach matters more than any single measured condition: real-world road vibration spectra differ meaningfully by environment — their comparison of "road" versus "cross-country" spectral density curves shows different frequency content and severity across the same frequency range — and a duty cycle built from a single logged drive, rather than a properly weighted composite across the environments a fleet actually experiences, will not represent the population the product actually serves.</p>
+</section>
+<section id="s4" class="">
+<h2 class="seg " >6.3 Surveys, Telematics, and Warranty/Field-Return Data</h2>
+<p class="seg " >Instrumented data-logging campaigns and RLDA-style acquisition both answer "what stress does the product actually see." A complementary and often cheaper family of methods answers a different but equally necessary question: "how often, and by which customers, does the product actually get used this way." Chapter 5's washing-machine example already relied on exactly this kind of input — a customer survey recording actual load sizes, which was what revealed the heavy-load usage tail a single lab test point would have missed entirely.</p>
+<p class="seg " >Three data sources fill this role in most programs. Customer surveys capture self-reported usage patterns and are useful early, before instrumented data exists, though they carry the usual self-report biases. Telematics and IoT logging — increasingly available as products ship with their own connectivity — capture continuous, first-party usage data at fleet scale, without the cost of a dedicated instrumented campaign, and are the modern successor to the periodic field-instrumentation campaign described in Section 6.1. Warranty and field-return data capture what actually failed, when, and under what recorded conditions, and is unique among the three in that it is inherently biased toward the <em>failure</em> tail of the population rather than the full usage distribution — a fact this book returns to in full in Part VI, where field data is used not just to describe usage but to close the loop back into the DFMEA and correct exactly the kind of duty-cycle assumption error this chapter and Chapter 5 are both concerned with.</p>
+<div class="seg widget" data-w="sources"></div>
+</section>
+<section id="s5" class="">
+<h2 class="seg " >6.4 Rainflow Counting: Turning a Raw Time-History Into a Usable Load Spectrum</h2>
+<p class="seg " >Every method in Sections 6.1 and 6.2 eventually produces the same kind of raw output: a long, irregular time-history of a measured quantity — stress, strain, acceleration — that does not, by itself, tell you anything about fatigue life. Fatigue damage accumulates from <em>cycles</em> of loading, not from the raw signal, so the raw time-history first has to be reduced into a countable set of cycles at defined amplitudes. This reduction step is called cycle counting, and rainflow counting is the standard method used for fatigue-relevant duty cycles because, unlike its alternatives, it correctly identifies the closed hysteresis loops in a load-time signal that actually correspond to fatigue damage in the material.</p>
+<p class="seg " >Rainflow counting, developed by Matsuishi and Endo, works by treating the load-time signal geometrically — imagining rain flowing down the peaks and valleys of the signal plotted vertically — and extracting each closed stress-strain hysteresis loop as one counted cycle, while an incomplete (open) loop is retained as a residual to be matched later. The method rests on a small number of material-behavior assumptions that are worth naming explicitly, because they define when rainflow counting is and is not appropriate: the material's cyclic stress-strain behavior must remain stable (no progressive hardening or softening), the Masing hypothesis must hold (the shape of a hysteresis loop's branches mirrors the initial loading curve, scaled by two), and the material must exhibit the "memory" behavior that lets an interrupted hysteresis loop resume its original path once the interrupting loop closes.</p>
+<p class="seg " >Once the raw signal is reduced to a set of counted cycles at specific amplitudes, the tutorial-standard fatigue analysis route is direct: the rainflow-counted cycles produce a damage histogram, that histogram is compared against the material's S-N (stress-life) curve, and Miner's rule sums the resulting fractional damage contributions from each amplitude bin into a total accumulated damage, whose reciprocal gives the equivalent fatigue life. This is the same load-spectrum logic Chapter 5's washing-machine example used implicitly — a distribution of loads, each associated with its own damage contribution — made rigorous for a continuously varying signal rather than a handful of discrete load-size categories.</p>
+<p class="seg " >Rainflow counting is not the only cycle-counting method, and the alternatives matter because they are not interchangeable. Simple range counting, for example, records the difference between successive extreme values as a half-cycle, but is highly sensitive to small in-between oscillations that carry little fatigue significance on their own — filtering out those small oscillations, or failing to, changes the counted range distribution enough that the total calculated damage from range counting is described in the literature as "strongly decreased" relative to methods that preserve the closed-loop structure, to the point that range counting on its own is considered unsuitable for lifetime estimation. Range-pair counting and level-crossing counting each have their own use cases (and their own blind spots, such as range-pair counting's loss of mean-load information), but the practical takeaway for a duty-cycle exercise is the one in this chapter's Common Pitfalls box below: the counting method is not a neutral bookkeeping choice.</p>
+<div class="seg widget" data-w="rainflow"></div>
+</section>
+<section id="s6" class="ex">
+<h2 class="seg " >Real-World Example: Aerospace/Rugged Electronics — From a Field Data-Logging Campaign to a Damage-Equivalent Block-Cycle Test Specification</h2>
+<h3 class="seg " >Background</h3>
+<p class="seg " >Consider a ruggedized electronics enclosure fielded on a piece of mobile ground equipment — the kind of unit this book's rotation has not yet used as a lead example: an avionics or control module mounted in a location subject to sustained mechanical vibration, thermal cycling from ambient extremes and internal self-heating, and periodic mechanical shock events from the platform's operating cycle. No prior generation of this specific enclosure exists, so the validation team instruments a small number of units on representative field platforms with a multi-channel data logger: three-axis accelerometers for vibration, thermocouples for internal and skin temperature, and a shock/event channel that flags discrete high-amplitude loading events (a subset of the total signal that behaves less like continuous vibration and more like the kind of quasi-static cyclic loading Munson's tutorial associates with cyclic test specifications).</p>
+<h3 class="seg " >Step 1 — reduce the vibration channel using the frequency-domain / PSD route</h3>
+<p class="seg " >The continuous vibration channel is processed the way Section 6.1's HVAC actuator example handled its vibration data: converted into per-axis power spectral densities, with the worst-case axis and condition identified from the full field-logged dataset rather than assumed a priori. Following the same damage-equivalence logic Munson's tutorial states directly for this class of test — a PSD applied in the lab for a stated duration is claimed equivalent to a much larger number of service hours in the field — the team states its vibration test specification as: <strong>a defined PSD applied for 20 hours of lab shaker time is claimed equivalent to 4,000 service hours of field vibration exposure</strong>, a 200:1 compression ratio, verified (per Section 6.2's caution) by confirming that the peak stress level in the 20-hour lab PSD does not exceed field-observed peak levels enough to invoke failure modes the field data never showed.</p>
+<h3 class="seg " >Step 2 — reduce the discrete shock/event channel using rainflow counting and a cyclic block-test specification</h3>
+<p class="seg " >The discrete shock-event channel is a different kind of data and needs a different reduction method. Rather than a continuous frequency-domain vibration signal, it is a time-history of discrete loading events with varying peak amplitude — exactly the kind of signal Section 6.4 described as needing rainflow counting rather than PSD treatment. The team rainflow-counts the field-logged shock time-history into a damage histogram (small, medium, and large event-amplitude bins), applies Miner's rule against the enclosure structure's S-N behavior to find each bin's fractional damage contribution, and compresses the result into a block-cycle lab test specification with multiple load levels rather than a single amplitude — the same "small, medium, and/or large" block structure Munson's tutorial describes for this class of test. The team states its damage-equivalence claim for this channel following the same logic used in the tutorial's own example ratio: <strong>3,000 lab block cycles are claimed equivalent to 1 service hour</strong> of field shock-event exposure for the dominant amplitude bin identified from the rainflow analysis.</p>
+<h3 class="seg " >Step 3 — combine both claims into a single test-ready specification</h3>
+<p class="seg " >The final validation specification for the enclosure runs the PSD-based vibration test and the rainflow-derived block-cycle shock test as two coordinated segments within the same overall test plan, layered with the thermal cycling profile taken directly from the logged thermocouple data (the same three-criteria approach — maximum, minimum, ramp rate — used in the HVAC actuator example). The result is a single, defensible, multi-channel accelerated test specification traceable in both directions: forward to the two explicit damage-equivalence claims (20 hours of PSD = 4,000 service hours; 3,000 block cycles = 1 service hour), and backward to the raw multi-channel field data the claims were derived from — exactly the kind of auditable chain a field-data-logging campaign is supposed to produce, and exactly what a desk-based assumption cannot.</p>
+<div class="seg widget" data-w="equiv"></div>
+<h3 class="seg " >Outcome</h3>
+<p class="seg " >Because both damage-equivalence claims are stated explicitly, with the counting method and compression ratio named rather than buried in a spreadsheet, a later reviewer — or a future engineer revising this test plan for the next-generation enclosure — can independently check whether the claims still hold if the field usage pattern changes, rather than inheriting an opaque "run for 20 hours" instruction with no traceable basis. That traceability is the entire point of building the duty cycle from measured data in the first place.</p>
+</section>
+<section id="s7" class="pit">
+<h2 class="seg " >Common Pitfalls</h2>
+<p class="seg " ><strong>The "worst-case axis" simplification can hide the case where a lower-energy condition is actually worse.</strong> Section 6.1's HVAC actuator example simplified a full multi-condition, multi-mileage dataset down to the single highest-energy PSD, on the reasoning that the harshest measured condition dominates total fatigue damage. That reasoning is often right, but not always — a lower-energy condition experienced far more often, or one that happens to excite a specific resonance the "worst-case" condition does not, can do more cumulative damage to a specific failure mode than the intuitively "harsher" condition. A duty cycle exercise that picks the worst-case condition and stops, without checking whether a lower-energy but higher-frequency or resonance-matched condition might dominate a specific component's damage, has made an assumption that needs to be stated and tested, not treated as automatically conservative.</p>
+<p class="seg " ><strong>Choosing the wrong cycle-counting method silently changes the calculated damage.</strong> Section 6.4 showed that simple range counting is explicitly unsuitable for lifetime estimation because it filters out small in-between oscillations and strongly understates total calculated damage relative to rainflow counting. This is not a subtle statistical nuance — using the wrong counting method on the same raw data can produce a materially different, and non-conservative, fatigue life estimate from identical field measurements. A duty cycle built from time-history data has to name which counting method was used and why, the same way this chapter's earlier data-collection methods had to name their compression assumptions explicitly.</p>
+<p class="seg " ><strong>Treating a single field campaign, or field-return data alone, as automatically representative of the full customer population.</strong> A data-logging campaign on a small number of instrumented units captures real data, but only from the specific platforms, routes, climates, or usage patterns those units happened to experience — the same tail-blindness risk Chapter 5's washing-machine example demonstrated with survey data. Warranty and field-return data carry a related but distinct bias: because they are drawn only from units that failed, they systematically describe the tail of the usage-and-capability distribution rather than the population as a whole (a point developed fully when this data source returns in Part VI). Cross-checking an instrumented campaign's findings against an independent source — a customer survey, telematics fleet data, or a second campaign on a different set of units — is what turns "data we happened to collect" into a duty cycle that generalizes.</p>
+</section>
+<section id="s8" class="">
+<h2 class="seg " >Where We're Headed</h2>
+<p class="seg " >This chapter assumed something Chapter 5's washing-machine example was fortunate to have and this chapter's own examples both depended on: usage or field data that already exists to be measured, surveyed, or logged. Chapter 7 addresses the harder and, for a genuinely new design, far more common case: how to build a defensible duty cycle when no historical field data exists at all, using an escalating ladder of analogous-product data, published standards, physics-based estimation, and structured expert judgment — and how to make sure a "no-data" duty cycle is treated as provisional, revised the moment real data starts to arrive, rather than quietly ossifying into a permanent assumption.</p>
+</section>
+<section id="s9" class="src">
+<h2>Sources</h2>
+<ol><li id="src-1">Porter, A., <em>Accelerated Testing and Validation</em>, Ch. 2 ("Precise But Useless Data") — HVAC actuator worked example: mileage-weighted PSD distribution (PSD A–D), worst-case PSD selection logic, single-axis sequential vibration test construction (Table 2-1), thermal profile (Table 2-2), electrical/mechanical cycle profile (Table 2-3), and the sample-to-life ratio trade-off (3 parts to 3 lives vs. 12 parts to 1 life).</li><li id="src-2">Munson, K., HBM Prenscia, <em>Methods for Accelerating Physical Validation</em>, Tutorial 2 — road-load data acquisition structure (Belgian block × 1,800 repeats, cross-country × 806 repeats, engine vibration × 2,000 hours); frequency-domain vibration test damage-equivalence claim ("PSD for 20 hours = 4,000 service hours"); cyclic/block-cycle test damage-equivalence claim ("3,000 cycles = 1 service hour"); rainflow-counting fatigue-analysis route (time signal → rainflow → damage histogram → S-N → Miner's summation).</li><li id="src-3">O'Connor, P.D.T. &amp; Kleyner, A., <em>Practical Reliability Engineering</em>, Ch. 12 — vibration testing methods, random vs. swept-sine input, PSD units, and Fig. 12.3 (road vs. cross-country vibration spectral density comparison).</li><li id="src-4">Bertsche, B., <em>Reliability in Automotive and Mechanical Engineering</em>, §9.2.2 — load spectrum construction and counting methods: rainflow counting (Matsuishi &amp; Endo method, hysteresis loops, Masing hypothesis, memory behavior), range counting and range-pair counting, and the comparison showing range counting's understatement of total damage.</li><li id="src-5">Chapter 5 of this book — the washing-machine customer usage survey, whose load-size distribution is the same category of data this chapter's Section 6.3 generalizes into surveys, telematics, and field-return data as duty-cycle inputs.</li><li id="src-6">Chapter 1 of this book — the bathtub curve and Part VI preview, providing the context for why warranty/field-return data (Section 6.3) is inherently biased toward the failure tail rather than the full usage population.</li></ol>
+</section>
+<div class="navf"><a class="btn" href="chapter-05.html">← Chapter 5</a><a class="btn" href="chapter-07.html">Chapter 7 →</a></div>
+</main></div>
+<div id="tips" class="ui" role="dialog" aria-label="Getting a more natural voice"><button class="btn" id="tipsx" style="float:right">Close</button>
+<b>Getting a more natural voice</b><p>The player uses the voices installed in your browser, best first. Voices marked ★ sound much closer to a human reader than Basic ones.</p>
+<p><b>Mac.</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Under English, download a voice marked Premium or Enhanced (Ava, Zoe, Evan, Nathan, Allison, Samantha, Daniel, Serena). Quit and reopen the browser, then choose it in the voice list.</p>
+<p><b>iPhone / iPad.</b> Settings → Accessibility → Spoken Content → Voices → English, download a Premium or Enhanced voice, then reload this page.</p>
+<p><b>Microsoft Edge</b> (Mac or Windows) includes free Natural voices such as Aria, Jenny, Guy and Andrew, with nothing to install. They need an internet connection.</p>
+<p><b>Chrome.</b> The Google voices are a step above Basic; downloaded Mac voices also appear here.</p>
+<p>If a ★ voice still sounds rushed, set the speed to 0.9×.</p></div>
+<button class="btn amber" id="hov" title="Read aloud from here" aria-label="Read aloud from here">▶</button>
+<div class="player ui" role="region" aria-label="Audio narration">
+<button class="btn" id="pprev" aria-label="Previous passage">⏮</button><button class="btn amber pp" id="pp" aria-label="Play">▶</button><button class="btn" id="pnext" aria-label="Next passage">⏭</button>
+<span class="lbl" id="plbl">Listen to this chapter — formulas and figures are described in words</span>
+<span class="badge" id="pbadge">Browser voice</span>
+<select id="prate" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+<select id="pvoice" aria-label="Voice"></select><button class="btn" id="ptips" title="How to get a more natural voice">Better voice</button>
+<button class="btn" id="phere" title="Start reading at the passage on screen">Read from here</button><button class="btn" id="pscript" title="Download the narration script for studio text-to-speech">Script</button></div>
+<script>const CH={"id": "ch06", "title": "Chapter 6 \u2014 Data Collection Methods for Duty Cycle Definition"};const NARR=[{"s": 1, "t": "From What Data Would Answer This to How Do We Actually Get It."}, {"s": 1, "t": "Chapter 5 established what a duty cycle is and why an unrepresentative one, the washing-machine motor's average load assumption, silently invalidates everything computed downstream of it. What it did not cover is how a design team actually gets the real usage data a defensible duty cycle requires. The washing machine example depended on two data-gathering efforts: a customer usage survey and a set of load-life fatigue tests. This chapter generalizes both into the standard toolkit of duty-cycle data collection: instrumented field campaigns, road-load-style data acquisition, surveys and telematics, and the counting methods that turn raw measured time-history data into a usable load spectrum."}, {"s": 1, "t": "None of these methods is exotic. What matters, and what separates a duty cycle that holds up under scrutiny from one that quietly fails in the field, is knowing which method fits which kind of data, and knowing exactly what simplifying assumption each method smuggles in along the way."}, {"s": 2, "t": "Section 6.1. Field Instrumentation and Data-Logging Campaigns."}, {"s": 2, "t": "The most direct way to build a duty cycle is to instrument a real or representative unit and measure what it actually experiences. A typical campaign logs several channels simultaneously, three-axis vibration (lateral, longitudinal, vertical), thermal (minimum, maximum, and ramp rate), and electrical or mechanical load channels, because a duty cycle built from vibration data alone, with no thermal or electrical context, misses the interactions between stress types that often matter most."}, {"s": 2, "t": "Porter's worked example of an automotive HVAC actuator shows this full workflow end to end, and it is worth walking through in detail because every step involves a judgment call a design team has to make explicitly rather than let happen by default."}, {"s": 2, "t": "Step 1, collect the full measured dataset, not just a summary. Three-axis vibration data is collected from a sample vehicle across its expected life, in this case a 15-year, 150,000-mile design life. Because road and driving conditions vary continuously, the raw data does not reduce to one number; it reduces to a distribution of vibration power spectral densities (PSDs), each associated with the mileage the vehicle is expected to accumulate under that condition. Porter's example gives a concrete distribution: 100,000 miles at PSD A, 30,000 miles at PSD B, 19,500 miles at PSD C, and 500 miles at PSD D, with PSD D, encountered at 40 to 45 miles per hour, identified as the harshest condition."}, {"s": 2, "t": "Step 2, decide how to compress the full dataset into a test-ready specification, and be explicit about what that compression assumes. The full mileage-weighted PSD distribution above is real duty-cycle data, but running a multi-condition, multi-mileage test campaign against every condition is expensive. The common industry simplification is to assume the single worst-case PSD represents the majority of the fatigue damage across the whole life, and test against that one condition for a duration assumed equivalent to one full life (12 hours at PSD D, in this example). Because PSD D is itself a three-axis profile and most vibration tables are single-axis, the practical execution runs each axis sequentially, three 12-hour segments, one per mutually perpendicular axis, for 36 hours total, repeated three times for a total of 108 hours per test article."}, {"s": 2, "t": "Step 3, layer in the thermal and electrical channels the same instrumentation campaign captured. The thermal profile is characterized by the same three criteria used throughout this book's treatment of environmental stress: maximum temperature, minimum temperature, and ramp rate, in the HVAC actuator case, a profile cycling between minus 40 degrees Celsius and 80 degrees Celsius within each 12-hour vibration segment. The electromechanical duty cycle is built the same way the washing machine's cycle count was built in Chapter 5: from an assumed usage frequency. Here, the assumption is that the average user adjusts the HVAC controls roughly 430 times per year, or about 6,450 adjustments over the vehicle's life, which, compressed into the 12-hour accelerated test window, works out to roughly 179 adjustments per hour, or one every 20 seconds."}, {"s": 2, "t": "Step 4, decide the sample-to-life ratio, and recognize the statistical assumption hidden inside it. The final element of the test plan is how many parts to test, and for how many equivalent lives. Testing three parts to three lives each (rather than, say, twelve parts to one life each) takes three times longer per part but requires fewer prototypes, a genuine engineering trade-off between calendar time and hardware cost. But this substitution is not free: the confidence that zero failures in twelve parts at one life gives you is only equivalent to zero failures in three parts at three lives under a specific assumption about the shape of the underlying population's failure distribution. Change the assumed distribution shape, and the equivalence breaks down. (The statistics behind this trade-off are developed fully in Appendix A; the point to take from this chapter is that the trade-off exists and has to be made consciously, not that a specific ratio is always correct.)"}, {"s": 2, "t": "Each of these four steps is a data-collection decision with a documented rationale, which is exactly what separates this kind of duty cycle from an assumption made at a desk."}, {"s": 2, "t": "Interactive figure. Two parts. First, four bars show how the vehicle's 150,000-mile life is split across the four measured vibration conditions: 100,000 miles at condition A, 30,000 at B, 19,500 at C, and only 500 miles, a third of one percent, at condition D, the harshest one, which the test plan is built on. Second, a calculator rebuilds the test plan arithmetic: 430 control adjustments a year over 15 years gives 6,450 lifetime adjustments; spread over the 36 shaker hours of one test life, three axes of 12 hours each, that is about 179 adjustments an hour, one every 20 seconds; and three lives per part makes 108 hours per test article."}, {"s": 3, "t": "Section 6.2. Road-Load Data Acquisition: Assembling a Spectrum From Multiple Measured Conditions."}, {"s": 3, "t": "The HVAC actuator example compressed a full measured PSD distribution down to a single worst-case condition. Road-load data acquisition (RLDA) campaigns take a related but distinct approach: rather than picking the single worst measured condition, they assemble several measured conditions into a composite customer-usage spectrum, each condition carrying its own repeat count reflecting how often a real customer actually encounters it."}, {"s": 3, "t": "Munson's tutorial gives a representative structure for this kind of campaign: measured vibration data segmented by road or operating condition, each with an associated exposure count, for example, a Belgian-block (rough cobblestone test surface) condition logged at 1,800 repeats, a cross-country condition at 806 repeats, and an engine-vibration condition logged over 2,000 hours, with additional conditions added as the campaign requires. The customer-usage spectrum that results from combining these weighted conditions is then used to synthesize a single accelerated vibration test, expressed as a PSD or a swept-sine profile, with two properties that have to be independently verified rather than assumed: the test must produce the same total fatigue damage as the full mission profile, and it must do so in a shorter duration, without pushing any individual stress level so high that it induces failure modes that would never occur in the field. That second condition matters as much as the first, an accelerated test that reproduces the right total damage but at an unrealistically high peak stress can create failure modes that have nothing to do with how the product actually fails in service."}, {"s": 3, "t": "O'Connor and Kleyner's own treatment of vibration testing reinforces why this composite, repeat-count-weighted approach matters more than any single measured condition: real-world road vibration spectra differ meaningfully by environment, their comparison of road versus cross-country spectral density curves shows different frequency content and severity across the same frequency range, and a duty cycle built from a single logged drive, rather than a properly weighted composite across the environments a fleet actually experiences, will not represent the population the product actually serves."}, {"s": 4, "t": "Section 6.3. Surveys, Telematics, and Warranty or Field-Return Data."}, {"s": 4, "t": "Instrumented data-logging campaigns and RLDA-style acquisition both answer what stress does the product actually see. A complementary and often cheaper family of methods answers a different but equally necessary question: how often, and by which customers, does the product actually get used this way. Chapter 5's washing-machine example already relied on exactly this kind of input, a customer survey recording actual load sizes, which was what revealed the heavy-load usage tail a single lab test point would have missed entirely."}, {"s": 4, "t": "Three data sources fill this role in most programs. Customer surveys capture self-reported usage patterns and are useful early, before instrumented data exists, though they carry the usual self-report biases. Telematics and IoT logging, increasingly available as products ship with their own connectivity, capture continuous, first-party usage data at fleet scale, without the cost of a dedicated instrumented campaign, and are the modern successor to the periodic field-instrumentation campaign described in Section 6.1. Warranty and field-return data capture what actually failed, when, and under what recorded conditions, and is unique among the three in that it is inherently biased toward the failure tail of the population rather than the full usage distribution, a fact this book returns to in full in Part VI, where field data is used not just to describe usage but to close the loop back into the D F M E A and correct exactly the kind of duty-cycle assumption error this chapter and Chapter 5 are both concerned with."}, {"s": 4, "t": "Interactive figure. Five cards, one per data source: instrumented field campaign, road-load data acquisition, customer survey, telematics, and warranty returns. Tapping a card shows the question that source answers and the bias or assumption it carries."}, {"s": 5, "t": "Section 6.4. Rainflow Counting: Turning a Raw Time-History Into a Usable Load Spectrum."}, {"s": 5, "t": "Every method in Sections 6.1 and 6.2 eventually produces the same kind of raw output: a long, irregular time-history of a measured quantity, stress, strain, acceleration, that does not, by itself, tell you anything about fatigue life. Fatigue damage accumulates from cycles of loading, not from the raw signal, so the raw time-history first has to be reduced into a countable set of cycles at defined amplitudes. This reduction step is called cycle counting, and rainflow counting is the standard method used for fatigue-relevant duty cycles because, unlike its alternatives, it correctly identifies the closed hysteresis loops in a load-time signal that actually correspond to fatigue damage in the material."}, {"s": 5, "t": "Rainflow counting, developed by Matsuishi and Endo, works by treating the load-time signal geometrically, imagining rain flowing down the peaks and valleys of the signal plotted vertically, and extracting each closed stress-strain hysteresis loop as one counted cycle, while an incomplete (open) loop is retained as a residual to be matched later. The method rests on a small number of material-behavior assumptions that are worth naming explicitly, because they define when rainflow counting is and is not appropriate: the material's cyclic stress-strain behavior must remain stable (no progressive hardening or softening), the Masing hypothesis must hold (the shape of a hysteresis loop's branches mirrors the initial loading curve, scaled by two), and the material must exhibit the memory behavior that lets an interrupted hysteresis loop resume its original path once the interrupting loop closes."}, {"s": 5, "t": "Once the raw signal is reduced to a set of counted cycles at specific amplitudes, the tutorial-standard fatigue analysis route is direct: the rainflow-counted cycles produce a damage histogram, that histogram is compared against the material's S-N (stress-life) curve, and Miner's rule sums the resulting fractional damage contributions from each amplitude bin into a total accumulated damage, whose reciprocal gives the equivalent fatigue life. This is the same load-spectrum logic Chapter 5's washing-machine example used implicitly, a distribution of loads, each associated with its own damage contribution, made rigorous for a continuously varying signal rather than a handful of discrete load-size categories."}, {"s": 5, "t": "Rainflow counting is not the only cycle-counting method, and the alternatives matter because they are not interchangeable. Simple range counting, for example, records the difference between successive extreme values as a half-cycle, but is highly sensitive to small in-between oscillations that carry little fatigue significance on their own, filtering out those small oscillations, or failing to, changes the counted range distribution enough that the total calculated damage from range counting is described in the literature as strongly decreased relative to methods that preserve the closed-loop structure, to the point that range counting on its own is considered unsuitable for lifetime estimation. Range-pair counting and level-crossing counting each have their own use cases (and their own blind spots, such as range-pair counting's loss of mean-load information), but the practical takeaway for a duty-cycle exercise is the one in this chapter's Common Pitfalls box below: the counting method is not a neutral bookkeeping choice."}, {"s": 5, "t": "Interactive figure. A live cycle-counting demonstration. The upper chart shows a load-time signal: in the first example, three large slow swings with a small fast ripple riding on top. Below it, the same signal is counted two ways. Rainflow counting recognises the three large swings as three large closed cycles, plus many small ripple cycles. Simple range counting only measures the step from each peak to the next valley, so the ripple chops every large swing into dozens of small steps, and the large cycles disappear from the count. Because fatigue damage rises steeply with cycle size, the damage calculated from range counting comes out at a small fraction of the rainflow damage: the same measured data, a far more optimistic life. A slider sets how steeply damage rises with amplitude, the slope of the S-N curve. Two more examples are preloaded: a random road signal, and a pure constant-amplitude signal on which the two methods agree exactly."}, {"s": 6, "t": "Real-World Example: Aerospace or Rugged Electronics, From a Field Data-Logging Campaign to a Damage-Equivalent Block-Cycle Test Specification."}, {"s": 6, "t": "Background."}, {"s": 6, "t": "Consider a ruggedized electronics enclosure fielded on a piece of mobile ground equipment, the kind of unit this book's rotation has not yet used as a lead example: an avionics or control module mounted in a location subject to sustained mechanical vibration, thermal cycling from ambient extremes and internal self-heating, and periodic mechanical shock events from the platform's operating cycle. No prior generation of this specific enclosure exists, so the validation team instruments a small number of units on representative field platforms with a multi-channel data logger: three-axis accelerometers for vibration, thermocouples for internal and skin temperature, and a shock or event channel that flags discrete high-amplitude loading events (a subset of the total signal that behaves less like continuous vibration and more like the kind of quasi-static cyclic loading Munson's tutorial associates with cyclic test specifications)."}, {"s": 6, "t": "Step 1, reduce the vibration channel using the frequency-domain or PSD route."}, {"s": 6, "t": "The continuous vibration channel is processed the way Section 6.1's HVAC actuator example handled its vibration data: converted into per-axis power spectral densities, with the worst-case axis and condition identified from the full field-logged dataset rather than assumed a priori. Following the same damage-equivalence logic Munson's tutorial states directly for this class of test, a PSD applied in the lab for a stated duration is claimed equivalent to a much larger number of service hours in the field, the team states its vibration test specification as: a defined PSD applied for 20 hours of lab shaker time is claimed equivalent to 4,000 service hours of field vibration exposure, a 200 to 1 compression ratio, verified (per Section 6.2's caution) by confirming that the peak stress level in the 20-hour lab PSD does not exceed field-observed peak levels enough to invoke failure modes the field data never showed."}, {"s": 6, "t": "Step 2, reduce the discrete shock or event channel using rainflow counting and a cyclic block-test specification."}, {"s": 6, "t": "The discrete shock-event channel is a different kind of data and needs a different reduction method. Rather than a continuous frequency-domain vibration signal, it is a time-history of discrete loading events with varying peak amplitude, exactly the kind of signal Section 6.4 described as needing rainflow counting rather than PSD treatment. The team rainflow-counts the field-logged shock time-history into a damage histogram (small, medium, and large event-amplitude bins), applies Miner's rule against the enclosure structure's S-N behavior to find each bin's fractional damage contribution, and compresses the result into a block-cycle lab test specification with multiple load levels rather than a single amplitude, the same small, medium, and or large block structure Munson's tutorial describes for this class of test. The team states its damage-equivalence claim for this channel following the same logic used in the tutorial's own example ratio: 3,000 lab block cycles are claimed equivalent to 1 service hour of field shock-event exposure for the dominant amplitude bin identified from the rainflow analysis."}, {"s": 6, "t": "Step 3, combine both claims into a single test-ready specification."}, {"s": 6, "t": "The final validation specification for the enclosure runs the PSD-based vibration test and the rainflow-derived block-cycle shock test as two coordinated segments within the same overall test plan, layered with the thermal cycling profile taken directly from the logged thermocouple data (the same three-criteria approach, maximum, minimum, ramp rate, used in the HVAC actuator example). The result is a single, defensible, multi-channel accelerated test specification traceable in both directions: forward to the two explicit damage-equivalence claims (20 hours of PSD equals 4,000 service hours; 3,000 block cycles equals 1 service hour), and backward to the raw multi-channel field data the claims were derived from, exactly the kind of auditable chain a field-data-logging campaign is supposed to produce, and exactly what a desk-based assumption cannot."}, {"s": 6, "t": "Interactive figure. A calculator for the two damage-equivalence claims. You enter a number of service hours. Using the vibration claim, 20 lab hours for 4,000 service hours, a ratio of 200 to 1, it returns the shaker hours needed. Using the shock claim, 3,000 block cycles per service hour, it returns the number of lab cycles. For 4,000 service hours that is 20 shaker hours and 12 million block cycles. Both ratios can be changed."}, {"s": 6, "t": "Outcome."}, {"s": 6, "t": "Because both damage-equivalence claims are stated explicitly, with the counting method and compression ratio named rather than buried in a spreadsheet, a later reviewer, or a future engineer revising this test plan for the next-generation enclosure, can independently check whether the claims still hold if the field usage pattern changes, rather than inheriting an opaque run for 20 hours instruction with no traceable basis. That traceability is the entire point of building the duty cycle from measured data in the first place."}, {"s": 7, "t": "Common Pitfalls."}, {"s": 7, "t": "The worst-case axis simplification can hide the case where a lower-energy condition is actually worse. Section 6.1's HVAC actuator example simplified a full multi-condition, multi-mileage dataset down to the single highest-energy PSD, on the reasoning that the harshest measured condition dominates total fatigue damage. That reasoning is often right, but not always, a lower-energy condition experienced far more often, or one that happens to excite a specific resonance the worst-case condition does not, can do more cumulative damage to a specific failure mode than the intuitively harsher condition. A duty cycle exercise that picks the worst-case condition and stops, without checking whether a lower-energy but higher-frequency or resonance-matched condition might dominate a specific component's damage, has made an assumption that needs to be stated and tested, not treated as automatically conservative."}, {"s": 7, "t": "Choosing the wrong cycle-counting method silently changes the calculated damage. Section 6.4 showed that simple range counting is explicitly unsuitable for lifetime estimation because it filters out small in-between oscillations and strongly understates total calculated damage relative to rainflow counting. This is not a subtle statistical nuance, using the wrong counting method on the same raw data can produce a materially different, and non-conservative, fatigue life estimate from identical field measurements. A duty cycle built from time-history data has to name which counting method was used and why, the same way this chapter's earlier data-collection methods had to name their compression assumptions explicitly."}, {"s": 7, "t": "Treating a single field campaign, or field-return data alone, as automatically representative of the full customer population. A data-logging campaign on a small number of instrumented units captures real data, but only from the specific platforms, routes, climates, or usage patterns those units happened to experience, the same tail-blindness risk Chapter 5's washing-machine example demonstrated with survey data. Warranty and field-return data carry a related but distinct bias: because they are drawn only from units that failed, they systematically describe the tail of the usage-and-capability distribution rather than the population as a whole (a point developed fully when this data source returns in Part VI). Cross-checking an instrumented campaign's findings against an independent source, a customer survey, telematics fleet data, or a second campaign on a different set of units, is what turns data we happened to collect into a duty cycle that generalizes."}, {"s": 8, "t": "Where We're Headed."}, {"s": 8, "t": "This chapter assumed something Chapter 5's washing-machine example was fortunate to have and this chapter's own examples both depended on: usage or field data that already exists to be measured, surveyed, or logged. Chapter 7 addresses the harder and, for a genuinely new design, far more common case: how to build a defensible duty cycle when no historical field data exists at all, using an escalating ladder of analogous-product data, published standards, physics-based estimation, and structured expert judgment, and how to make sure a no-data duty cycle is treated as provisional, revised the moment real data starts to arrive, rather than quietly ossifying into a permanent assumption."}];</script>
+<script>/* Shared helpers: DOM, formatting, charts, controls. No dependencies. */
+const W = {};
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+function S(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sci(v, d) {
+  if (!isFinite(v) || v === 0) return String(v);
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  let m = (v / Math.pow(10, e)).toFixed(d == null ? 2 : d), ex = e;
+  if (+m >= 10) { m = (+m / 10).toFixed(d == null ? 2 : d); ex++; }
+  const s = String(Math.abs(ex)).split('').map(c => SUPS[+c]).join('');
+  return m + ' × 10' + (ex < 0 ? '⁻' : '') + s;
+}
+function num(v, p) {
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  if (a >= 1000) return Math.round(v).toLocaleString('en-US');
+  if (a === 0) return '0';
+  if (a < 0.001) return sci(v);
+  return String(+v.toPrecision(p || 3));
+}
+function head(root, title, hint) { root.append(el('div', { class: 'wt' }, title), el('div', { class: 'wh' }, hint || '')); }
+function slider(label, min, max, step, val, fmt, cb) {
+  const b = el('b', {}, ''), inp = el('input', { type: 'range', min, max, step, value: val, 'aria-label': label });
+  const root = el('label', { class: 'sl' }, el('span', {}, label), inp, b);
+  const show = () => { b.textContent = (fmt || num)(+inp.value); };
+  inp.addEventListener('input', () => { show(); cb && cb(+inp.value); });
+  show();
+  return { el: root, get v() { return +inp.value; }, set(v) { inp.value = v; show(); } };
+}
+function presetBar(list, label) {
+  const row = el('div', { class: 'row' }, el('span', { style: 'color:var(--mute);font-size:.85em' }, label || 'Worked examples:'));
+  const btns = list.map(([name, fn]) => {
+    const b = el('button', { class: 'btn', onclick: () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(); } }, name);
+    row.append(b); return b;
+  });
+  row.pick = i => btns[i].click();
+  row.clear = () => btns.forEach(x => x.classList.remove('on'));
+  return row;
+}
+function stats(items) { return el('div', { class: 'stats' }, items.map(([v, l, c]) => el('div', { class: 'stat ' + (c || '') }, el('b', {}, v), el('span', {}, l)))); }
+function setStats(host, items) { host.replaceChildren(...stats(items).children); }
+function barChart(host, items, o) {
+  o = o || {};
+  const max = o.max || Math.max(...items.map(i => i.value), 1e-300);
+  host.classList.add('bars');
+  host.replaceChildren(...items.map(i => el('div', { class: 'br', title: i.note || '' },
+    el('span', {}, i.label),
+    el('div', { class: 'trk' }, el('div', { class: 'fill', style: `width:${Math.max(1, 100 * i.value / max)}%;background:${i.color || 'var(--teal)'}` })),
+    el('span', { class: 'v' }, i.text != null ? i.text : (o.fmt || num)(i.value)))));
+}
+function dotGrid(n, cols, cls) {
+  const g = el('div', { class: 'dots', style: `grid-template-columns:repeat(${cols},1fr)` });
+  for (let i = 0; i < n; i++) g.append(el('i', { class: cls(i) || '' }));
+  return g;
+}
+/* Interactive SVG line chart with hover read-out. draw({series,x:[a,b],y:[a,b],bands,marks,vlines,xticks}) */
+function lineChart(host, o) {
+  o = o || {};
+  const Wd = o.w || 680, H = o.h || 320, m = { l: 62, r: 18, t: 18, b: 46 };
+  host.classList.add('chartbox');
+  const svg = S('svg', { viewBox: `0 0 ${Wd} ${H}`, role: 'img', 'aria-label': o.aria || 'chart' });
+  const tip = el('div', { class: 'tip' });
+  host.append(svg, tip);
+  let d = null, cursor = null;
+  const fx = v => o.xlog ? Math.log10(v) : v, fy = v => o.ylog ? Math.log10(v) : v;
+  const X = v => m.l + (fx(v) - fx(d.x[0])) / (fx(d.x[1]) - fx(d.x[0])) * (Wd - m.l - m.r);
+  const Y = v => { v = Math.min(Math.max(v, d.y[0]), d.y[1]); return H - m.b - (fy(v) - fy(d.y[0])) / (fy(d.y[1]) - fy(d.y[0])) * (H - m.t - m.b); };
+  const invX = px => { const f = (px - m.l) / (Wd - m.l - m.r), v = fx(d.x[0]) + f * (fx(d.x[1]) - fx(d.x[0])); return o.xlog ? Math.pow(10, v) : v; };
+  function ticks(a, b, log) {
+    const r = [];
+    if (log) { for (let e = Math.ceil(Math.log10(a) - 1e-9); e <= Math.log10(b) + 1e-9; e++) r.push(Math.pow(10, e)); return r; }
+    const span = b - a, st = Math.pow(10, Math.floor(Math.log10(span / 5))), k = [1, 2, 5, 10].find(q => span / (st * q) <= 6) || 10, s = st * k;
+    for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + 1e-9; v += s) r.push(+v.toPrecision(10));
+    return r;
+  }
+  function yAt(s, xv) {
+    const p = s.pts; if (xv < p[0][0] || xv > p[p.length - 1][0]) return null;
+    for (let i = 1; i < p.length; i++) if (xv <= p[i][0]) { const f = (xv - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1); return p[i - 1][1] + f * (p[i][1] - p[i - 1][1]); }
+    return null;
+  }
+  function draw(nd) {
+    d = nd; svg.replaceChildren();
+    (d.bands || []).forEach(b => {
+      svg.append(S('rect', { x: X(b.x0), y: m.t, width: Math.max(0, X(b.x1) - X(b.x0)), height: H - m.t - m.b, fill: b.color, opacity: .12 }));
+      if (b.label) svg.append(S('text', { x: (X(b.x0) + X(b.x1)) / 2, y: m.t + 14, 'text-anchor': 'middle', class: 'bandl', fill: b.color }, b.label));
+    });
+    const xt = d.xticks || ticks(d.x[0], d.x[1], o.xlog).map(v => [v, (o.xfmt || num)(v)]);
+    xt.forEach(([v, l]) => svg.append(S('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: 'grid' }), S('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tick' }, l)));
+    ticks(d.y[0], d.y[1], o.ylog).forEach(v => svg.append(S('line', { x1: m.l, x2: Wd - m.r, y1: Y(v), y2: Y(v), class: 'grid' }), S('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, (o.yfmt || num)(v))));
+    if (o.xlab) svg.append(S('text', { x: (m.l + Wd - m.r) / 2, y: H - 8, 'text-anchor': 'middle', class: 'axl' }, o.xlab));
+    if (o.ylab) svg.append(S('text', { x: 14, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', class: 'axl', transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, o.ylab));
+    d.series.forEach(s => {
+      const path = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+      if (s.fill) svg.append(S('path', { d: path + `L${X(s.pts[s.pts.length - 1][0])} ${H - m.b}L${X(s.pts[0][0])} ${H - m.b}Z`, fill: s.color, opacity: .15 }));
+      svg.append(S('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2.5, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }));
+      if (s.dots) s.pts.forEach(p => svg.append(S('circle', { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: s.color })));
+    });
+    (d.vlines || []).forEach(v => { svg.append(S('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b, stroke: v.color || 'var(--amber)', 'stroke-width': 2, 'stroke-dasharray': '5 4' })); if (v.label) svg.append(S('text', { x: X(v.x) + 5, y: m.t + 28, class: 'bandl', fill: v.color || 'var(--amber)' }, v.label)); });
+    (d.marks || []).forEach(k => { svg.append(S('circle', { cx: X(k.x), cy: Y(k.y), r: 6, fill: k.color || 'var(--amber)', stroke: 'var(--bg)', 'stroke-width': 2 })); if (k.label) svg.append(S('text', { x: X(k.x) + 9, y: Y(k.y) - 8, class: 'bandl', fill: k.color || 'var(--amber)' }, k.label)); });
+    cursor = S('line', { y1: m.t, y2: H - m.b, stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0 }); svg.append(cursor);
+  }
+  function move(e) {
+    if (!d) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * Wd;
+    if (px < m.l || px > Wd - m.r) return leave();
+    let xv = invX(px); if (o.snap) xv = Math.round(xv);
+    cursor.setAttribute('x1', X(xv)); cursor.setAttribute('x2', X(xv)); cursor.setAttribute('opacity', .5);
+    let h = '<b>' + (o.tipHead ? o.tipHead(xv) : (o.xlab || 'x') + ': ' + (o.xfmt || num)(xv)) + '</b>';
+    d.series.forEach(s => { if (s.noTip) return; const y = yAt(s, xv); if (y != null) h += `<br><span style="color:${s.color}">●</span> ${s.name}: ${(o.yfmt || num)(y)}`; });
+    if (o.tipExtra) h += o.tipExtra(xv);
+    tip.innerHTML = h; tip.style.display = 'block';
+    const lx = e.clientX - r.left;
+    tip.style.left = (lx > r.width * .6 ? lx - tip.offsetWidth - 12 : lx + 12) + 'px'; tip.style.top = '10px';
+  }
+  function leave() { tip.style.display = 'none'; if (cursor) cursor.setAttribute('opacity', 0); }
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', leave);
+  return { draw };
+}
+/* Reliability-budget apportionment (series system, exponential): used in chapters 2 and 3 */
+function apportion(root, cfg) {
+  const LN = -Math.log(0.9);
+  const out = el('div', {}), bars = el('div', {}), sls = el('div', {});
+  let items = [];
+  function render() {
+    const tot = items.reduce((a, i) => a + i.s.v, 0);
+    barChart(bars, items.map(i => { const lam = cfg.total * i.s.v / 100; return { label: i.name, value: i.s.v, color: i.hot ? 'var(--amber)' : 'var(--teal)', text: i.s.v > 0 ? `λ ${sci(lam)} · B10 ≈ ${num(Math.round(LN / lam / 10) * 10)} h` : 'no budget' }; }), { max: 40 });
+    const ok = Math.abs(tot - 100) < 0.05;
+    out.innerHTML = `Shares total <b class="${ok ? 'good' : 'warn'}">${tot.toFixed(1)}%</b> of the system budget λ = <b>${sci(cfg.total)}</b> failures per operating hour (system B10 ≈ ${num(Math.round(LN / cfg.total / 10) * 10)} h). ` +
+      (ok ? 'In a series system the block failure rates add up to the system rate, so every share given to one block is taken from the others.' : `<span class="warn">${tot > 100 ? 'The blocks together are allowed more failures than the system target permits — the system would miss its B10.' : 'Part of the budget is unallocated — some block could be given an easier target.'}</span>`);
+  }
+  function load(list) {
+    items = list.map(([name, share, hot]) => ({ name, hot, s: slider(name, 0, 50, 0.1, share, v => v.toFixed(1) + '%', render) }));
+    sls.replaceChildren(...items.map(i => i.s.el)); render();
+  }
+  const pb = presetBar(cfg.presets.map(p => [p.name, () => { load(p.items); p.on && p.on(); }]));
+  root.append(pb, sls, bars, el('div', { class: 'out' }, out));
+  pb.pick(cfg.start || 0);
+}
+/* inverse standard normal (Acklam) */
+function invNorm(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239],
+    b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    dd = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  let q, r;
+  if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((dd[0] * q + dd[1]) * q + dd[2]) * q + dd[3]) * q + 1); }
+  if (p > 1 - 0.02425) return -invNorm(1 - p);
+  q = p - 0.5; r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/* Chapter 6 interactive elements */
+W.hvac = r => {
+  head(r, 'HVAC actuator — from measured life to test plan', 'Mileage by measured vibration condition, then the arithmetic of the test plan. Change any input.');
+  const b = el('div', {}), st = el('div', { class: 'stats' });
+  barChart(b, [['PSD A', 100000], ['PSD B', 30000], ['PSD C', 19500], ['PSD D — harshest, 40–45 mph', 500]].map(([l, v], i) => ({ label: l, value: v, color: i === 3 ? 'var(--rose)' : 'var(--teal)', text: num(v) + ' miles · ' + (v / 1500).toFixed(1) + '%' })));
+  let a, y, h, ax, lv;
+  const up = () => {
+    const tot = a.v * y.v, life = h.v * ax.v, rate = tot / life;
+    setStats(st, [[num(tot), 'control adjustments over the vehicle life'], [life + ' h', `shaker time for one life (${ax.v} axis × ${h.v} h)`, 't'], [rate.toFixed(0) + ' / h', 'adjustments per test hour'], [(3600 / rate).toFixed(0) + ' s', 'between adjustments', 't'], [life * lv.v + ' h', `per test article at ${lv.v} lives`, 'r']]);
+  };
+  a = slider('Adjustments per year', 100, 2000, 10, 430, v => String(v), up); y = slider('Design life', 5, 20, 1, 15, v => v + ' years', up);
+  h = slider('Hours per axis for one life', 4, 24, 1, 12, v => v + ' h', up); ax = slider('Axes run in sequence', 1, 3, 1, 3, v => String(v), up); lv = slider('Lives per part', 1, 4, 1, 3, v => String(v), up);
+  const set = (...v) => () => { [a, y, h, ax, lv].forEach((s, i) => s.set(v[i])); up(); };
+  const pb = presetBar([['Chapter plan: 3 parts × 3 lives', set(430, 15, 12, 3, 3)], ['12 parts × 1 life', set(430, 15, 12, 3, 1)], ['Heavy user, 1,200 adjustments a year', set(1200, 15, 12, 3, 3)]]);
+  r.append(b, el('div', { class: 'wh', style: 'margin-top:10px' }, 'The plan tests against PSD D alone — 0.3% of the mileage — on the assumption that it carries most of the fatigue damage.'), pb, a.el, y.el, h.el, ax.el, lv.el, st); pb.pick(0);
+};
+W.sources = r => {
+  head(r, 'Five data sources, five built-in assumptions', 'Tap a source.');
+  const D = [['Instrumented field campaign', 'What stress does the product actually see? Multi-channel: three-axis vibration, thermal, electrical or mechanical load.', 'Only the platforms, routes and climates the instrumented units happened to experience.'],
+  ['Road-load data acquisition', 'What is the composite spectrum across conditions? Each measured condition carries a repeat count (Belgian block × 1,800, cross-country × 806, engine vibration 2,000 h).', 'The repeat counts are the duty cycle; drop them and every condition is weighted equally.'],
+  ['Customer survey', 'How often, and by which customers, is the product used this way? Useful early, before instrumented data exists.', 'Self-report bias.'],
+  ['Telematics / IoT logging', 'Continuous first-party usage data at fleet scale, without a dedicated campaign.', 'Only what the product was built to log.'],
+  ['Warranty and field returns', 'What actually failed, when, and under what recorded conditions.', 'Drawn only from units that failed: describes the failure tail, not the whole usage population.']];
+  const out = el('div', { class: 'out' });
+  const cards = D.map((d, i) => el('div', { class: 'card', onclick: () => { cards.forEach(c => c.classList.remove('on')); cards[i].classList.add('on'); out.innerHTML = `<b>${d[0]}.</b> ${d[1]}<br><span class="warn">Built-in limit:</span> ${d[2]}`; } }, el('div', { class: 'n' }, i < 2 ? 'What stress' : 'How often, by whom'), el('h4', {}, d[0])));
+  r.append(el('div', { class: 'cards' }, cards), out); cards[0].click();
+};
+function reversals(sig) { const r = [sig[0]]; for (let i = 1; i < sig.length; i++) { const n = r.length; if (n >= 2 && (r[n - 1] - r[n - 2]) * (sig[i] - r[n - 1]) >= 0) r[n - 1] = sig[i]; else if (sig[i] !== r[n - 1]) r.push(sig[i]); } return r; }
+function rainflow(rv) { const s = [], out = []; for (const p of rv) { s.push(p); while (s.length >= 3) { const X = Math.abs(s[s.length - 1] - s[s.length - 2]), Y = Math.abs(s[s.length - 2] - s[s.length - 3]); if (X < Y) break; if (s.length === 3) { out.push([Y, 0.5]); s.shift(); } else { out.push([Y, 1]); const t = s.pop(); s.pop(); s.pop(); s.push(t); } } } for (let i = 0; i + 1 < s.length; i++) out.push([Math.abs(s[i + 1] - s[i]), 0.5]); return out; }
+W.rainflow = r => {
+  head(r, 'Rainflow counting versus simple range counting — same signal, different damage', 'Damage is summed as cycles × range raised to the S-N exponent (Miner\'s rule on a power-law S-N curve). Illustrative signals.');
+  const c = el('div', {}), bars = el('div', {}), st = el('div', { class: 'stats' }), out = el('div', { class: 'out' });
+  const ch = lineChart(c, { xlab: 'Time', ylab: 'Load', h: 240, yfmt: v => v.toFixed(0) });
+  let kind = 0, m;
+  const gen = k => { const s = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const ph = [rnd() * 6, rnd() * 6, rnd() * 6, rnd() * 6]; for (let i = 0; i <= 600; i++) { const t = i / 600; s.push(k === 0 ? 100 * Math.sin(2 * Math.PI * 3 * t) + 12 * Math.sin(2 * Math.PI * 45 * t) : k === 1 ? 60 * Math.sin(2 * Math.PI * 2 * t + ph[0]) + 35 * Math.sin(2 * Math.PI * 7.3 * t + ph[1]) + 22 * Math.sin(2 * Math.PI * 19 * t + ph[2]) + 10 * Math.sin(2 * Math.PI * 41 * t + ph[3]) : 100 * Math.sin(2 * Math.PI * 8 * t)); } return s; };
+  const up = () => {
+    const sig = gen(kind), rv = reversals(sig), rf = rainflow(rv), rc = []; for (let i = 0; i + 1 < rv.length; i++) rc.push([Math.abs(rv[i + 1] - rv[i]), 0.5]);
+    const dmg = a => a.reduce((x, q) => x + q[1] * Math.pow(q[0], m.v), 0), mx = Math.max(...rf.map(q => q[0]));
+    const bin = a => { const b = [0, 0, 0]; a.forEach(q => b[Math.min(2, Math.floor(3 * q[0] / (mx * 1.0001)))] += q[1]); return b; };
+    const b1 = bin(rf), b2 = bin(rc), d1 = dmg(rf), d2 = dmg(rc);
+    ch.draw({ x: [0, 600], y: [-140, 140], xticks: [], series: [{ name: 'Load', color: 'var(--teal)', pts: sig.map((v, i) => [i, v]), width: 1.5 }] });
+    barChart(bars, ['Small', 'Medium', 'Large'].flatMap((n, i) => [{ label: n + ' cycles — rainflow', value: b1[i], color: 'var(--amber)', text: b1[i] + ' cycles' }, { label: n + ' cycles — range count', value: b2[i], color: 'var(--mute)', text: b2[i] + ' cycles' }]));
+    setStats(st, [[String(rv.length), 'load reversals in the signal'], ['100%', 'damage by rainflow counting (reference)', 't'], [(100 * d2 / d1).toFixed(d2 / d1 < 0.1 ? 1 : 0) + '%', 'damage by simple range counting', d2 / d1 < 0.95 ? 'r' : 't'], ['× ' + (d1 / d2).toFixed(d1 / d2 < 10 ? 1 : 0), 'how much longer range counting says the part will last']]);
+    out.innerHTML = d2 / d1 > 0.99 ? 'Constant amplitude: every reversal is a full large cycle, so the two methods agree. The choice of counting method only matters for irregular signals — which is every real field signal.' : `Range counting only measures peak-to-next-valley steps, so the ripple breaks each large swing into small pieces and the large closed cycles vanish from its count (large bin: <b>${b2[2]}</b> versus <b>${b1[2]}</b> by rainflow). With damage rising as range to the power ${m.v}, it reports only <b class="warn">${(100 * d2 / d1).toFixed(d2 / d1 < 0.1 ? 1 : 0)}%</b> of the rainflow damage from the same measurement.`;
+  };
+  m = slider('S-N exponent (how steeply damage rises with range)', 3, 10, 0.5, 5, v => v.toFixed(1), up);
+  const pb = presetBar([['Large swings with ripple', () => { kind = 0; up(); }], ['Random road signal', () => { kind = 1; up(); }], ['Constant amplitude', () => { kind = 2; up(); }]]);
+  r.append(pb, m.el, c, bars, st, out); pb.pick(0);
+};
+W.equiv = r => {
+  head(r, 'Damage-equivalence calculator — the two claims in this example', 'Stated ratios from the chapter; both can be changed. A ratio is a claim to be verified, not a property of the test.');
+  const st = el('div', { class: 'stats' });
+  let s, c, k;
+  const up = () => setStats(st, [[num(s.v / c.v, 3) + ' h', `shaker time at ${c.v}:1 compression`, 't'], [num(s.v * k.v), `block cycles at ${num(k.v)} per service hour`], [num(s.v) + ' h', 'service exposure represented', 'r']]);
+  s = slider('Service hours to represent', 500, 20000, 500, 4000, v => num(v) + ' h', up); c = slider('PSD compression ratio', 20, 500, 10, 200, v => v + ' : 1', up); k = slider('Block cycles per service hour', 500, 6000, 100, 3000, v => num(v), up);
+  const set = (a, b, d) => () => { s.set(a); c.set(b); k.set(d); up(); };
+  const pb = presetBar([['Chapter claims: 4,000 h', set(4000, 200, 3000)], ['A 10,000-hour service life', set(10000, 200, 3000)], ['Gentler acceleration, 50:1', set(4000, 50, 3000)]]);
+  r.append(pb, s.el, c.el, k.el, st); pb.pick(0);
+};
+
+/* Reader shell: table of contents, progress, theme, and hybrid narration (MP3 if present, browser voice otherwise). */
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const LS = { get(k, d) { try { const v = localStorage.getItem('alt.' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('alt.' + k, v); } catch (e) { } } };
+
+  // widgets
+  $$('.widget[data-w]').forEach(r => { try { W[r.dataset.w](r); } catch (e) { r.append('Interactive element failed to load: ' + e.message); console.error(e); } });
+
+  // theme + font size
+  const setTheme = t => { document.documentElement.classList.toggle('light', t === 'light'); LS.set('theme', t); };
+  setTheme(LS.get('theme', 'dark'));
+  $('#theme').onclick = () => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  let fs = +LS.get('fs', 18);
+  const setFs = v => { fs = Math.min(24, Math.max(14, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); LS.set('fs', fs); };
+  setFs(fs); $('#fminus').onclick = () => setFs(fs - 1); $('#fplus').onclick = () => setFs(fs + 1);
+  $('#menu').onclick = () => $('.toc').classList.toggle('open');
+
+  // table of contents + scroll progress
+  const secs = $$('main section'), toc = $('.toc');
+  secs.forEach((s, i) => { const h = s.querySelector('h2'); const a = el('a', { href: '#' + s.id, onclick: () => toc.classList.remove('open') }, h ? h.textContent : 'Opening'); toc.append(a); s._a = a; });
+  function onScroll() {
+    const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    $('#bar').style.width = (100 * p) + '%'; LS.set('pct.' + CH.id, Math.round(100 * p));
+    let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top < 140) c = s; });
+    secs.forEach(s => s._a.classList.toggle('cur', s === c));
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------- narration ----------
+  const segs = $$('.seg'), N = NARR.length, synth = window.speechSynthesis;
+  const bPlay = $('#pp'), lbl = $('#plbl'), badge = $('#pbadge'), selV = $('#pvoice'), selR = $('#prate');
+  let cur = -1, playing = false, token = 0, mode = 'tts', audio = null, chunks = [], ci = 0, rate = +LS.get('rate', 1);
+  selR.value = String(rate); selR.onchange = () => { rate = +selR.value; LS.set('rate', rate); if (audio) audio.playbackRate = rate; if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  const secSegs = {}; NARR.forEach((n, i) => (secSegs[n.s] = secSegs[n.s] || []).push(i));
+  const mp3 = {};
+  function probe(sec) {
+    if (mp3[sec] !== undefined) return Promise.resolve(mp3[sec]);
+    return new Promise(res => {
+      const a = new Audio(); let done = false;
+      const fin = ok => { if (done) return; done = true; mp3[sec] = ok ? a : false; res(mp3[sec]); };
+      a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => fin(true)); a.addEventListener('error', () => fin(false)); setTimeout(() => fin(false), 2500);
+      a.src = 'audio/' + CH.id + '/s' + String(sec).padStart(2, '0') + '.mp3';
+    });
+  }
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|princess)\b/i;
+  const tier = v => /natural|neural|online/i.test(v.name) ? 4 : /premium/i.test(v.name) ? 3 : /enhanced|google/i.test(v.name) ? 2 : 1;
+  const TIER = { 4: 'Natural', 3: 'Premium', 2: 'Enhanced', 1: 'Basic' };
+  let best = 0;
+  function voices() {
+    if (!synth) return;
+    const vs = synth.getVoices().filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+    const score = v => tier(v) * 10 + (/samantha|ava|zoe|evan|nathan|allison|daniel|serena|aria|jenny|guy|andrew|emma|brian/i.test(v.name) ? 4 : 0) + (/en[-_](US|GB)/i.test(v.lang) ? 2 : 0) + (v.default ? 1 : 0);
+    vs.sort((a, b) => score(b) - score(a));
+    best = vs.length ? tier(vs[0]) : 0;
+    const saved = LS.get('voice', '');
+    selV.replaceChildren(...vs.map(v => el('option', { value: v.name }, (tier(v) > 1 ? '★ ' : '') + v.name.replace(/Microsoft |Online |\(Natural\) ?|- English.*$|\((Premium|Enhanced)\)/g, '').trim() + ' · ' + TIER[tier(v)] + ' · ' + v.lang.replace('_', '-'))));
+    if (vs.some(v => v.name === saved)) selV.value = saved;
+    const tb = $('#ptips'); if (tb) tb.classList.toggle('amber', best < 2);
+  }
+  if (synth) { voices(); synth.onvoiceschanged = voices; }
+  selV.onchange = () => { LS.set('voice', selV.value); if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  function split(t) {
+    const out = [];
+    t.replace(/([.!?]["')\]]*)\s+(?=[A-Z0-9(])/g, '$1\u0001').split('\u0001').forEach(sn => {
+      if (sn.length <= 240) return out.push(sn);
+      let b = ''; sn.replace(/([,;:])\s/g, '$1\u0001').split('\u0001').forEach(p => { if ((b + ' ' + p).length > 200 && b) { out.push(b); b = p; } else b = b ? b + ' ' + p : p; }); if (b) out.push(b);
+    });
+    const m = []; out.forEach(x => { if (m.length && (m[m.length - 1] + ' ' + x).length < 60) m[m.length - 1] += ' ' + x; else m.push(x); });
+    return m.filter(x => x.trim());
+  }
+  function mark(scroll) {
+    segs.forEach((s, i) => s.classList.toggle('now', i === cur));
+    if (cur < 0) return;
+    const sec = secs[NARR[cur].s], h = sec && sec.querySelector('h2');
+    lbl.textContent = (h ? h.textContent : 'Opening') + ' · ' + (cur + 1) + ' / ' + N;
+    if (scroll !== false) segs[cur].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    LS.set('seg.' + CH.id, cur);
+  }
+  function ui() { bPlay.textContent = playing ? '❚❚' : '▶'; bPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play'); badge.textContent = mode === 'mp3' ? 'Studio audio' : 'Browser voice'; badge.classList.toggle('s', mode === 'mp3'); selV.style.display = mode === 'mp3' ? 'none' : ''; }
+  function halt() { token++; if (audio) { audio.pause(); audio.ontimeupdate = audio.onended = null; } if (synth) synth.cancel(); }
+  function stop() { halt(); playing = false; ui(); }
+  function playFrom(i) {
+    if (i < 0 || i >= N) return stop();
+    halt(); cur = i; playing = true; mark(); const my = token, sec = NARR[i].s;
+    probe(sec).then(a => {
+      if (my !== token) return;
+      if (a) {
+        mode = 'mp3'; audio = a; ui();
+        const idx = secSegs[sec], len = idx.map(k => NARR[k].t.length), tot = len.reduce((x, y) => x + y, 0);
+        let before = 0; for (const k of idx) { if (k === i) break; before += NARR[k].t.length; }
+        a.playbackRate = rate; a.currentTime = a.duration * before / tot;
+        a.ontimeupdate = () => { let f = a.currentTime / a.duration * tot, k = 0; while (k < idx.length - 1 && f > len[k]) { f -= len[k]; k++; } if (idx[k] !== cur) { cur = idx[k]; mark(); } };
+        a.onended = () => { const nx = idx[idx.length - 1] + 1; nx < N ? playFrom(nx) : stop(); };
+        a.play().catch(() => { mp3[sec] = false; playFrom(i); });
+      } else {
+        mode = 'tts'; ui();
+        if (!synth) { lbl.textContent = 'This browser has no built-in voice. Add MP3 files to the audio folder to enable narration.'; playing = false; ui(); return; }
+        chunks = split(NARR[i].t); ci = 0; speakChunk();
+      }
+    });
+  }
+  function speakChunk() {
+    if (ci >= chunks.length) { const my2 = token, hd = /^H\d$/.test(segs[cur].tagName); return setTimeout(() => { if (my2 === token && playing) playFrom(cur + 1); }, hd ? 650 : 380); }
+    const u = new SpeechSynthesisUtterance(chunks[ci]), my = token;
+    const v = synth.getVoices().find(x => x.name === selV.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = rate; u.pitch = 1;
+    const t0 = Date.now(), fail = () => { stop(); lbl.textContent = 'The browser voice is not available here. Try another voice, or add MP3 files to the audio folder.'; };
+    u.onend = () => { if (my !== token || !playing) return; if (Date.now() - t0 < 80 && chunks[ci].length > 40) return fail(); ci++; speakChunk(); };
+    u.onerror = e => { if (my !== token) return; if (e.error === 'interrupted' || e.error === 'canceled') return; fail(); };
+    window._u = u; synth.speak(u);
+  }
+  function firstVisible() { const i = segs.findIndex(s => s.getBoundingClientRect().top > 60); return i < 0 ? 0 : i; }
+  bPlay.onclick = () => {
+    if (playing) { halt(); playing = false; ui(); return; }
+    if (cur < 0) return playFrom(firstVisible());
+    if (mode === 'mp3' || !chunks.length) return playFrom(cur);
+    playing = true; ui(); speakChunk();
+  };
+  $('#pprev').onclick = () => playFrom(Math.max(0, (cur < 0 ? firstVisible() : cur) - 1));
+  $('#pnext').onclick = () => playFrom(Math.min(N - 1, (cur < 0 ? firstVisible() : cur) + 1));
+  const tips = $('#tips'); $('#ptips').onclick = () => { tips.style.display = tips.style.display === 'block' ? 'none' : 'block'; }; $('#tipsx').onclick = () => { tips.style.display = 'none'; };
+  $('#phere').onclick = () => playFrom(firstVisible());
+  $('#pscript').onclick = () => {
+    let t = CH.title + ' — narration script\nOne block per audio file. Save each as MP3 with the file name shown and upload to the audio folder.\n';
+    Object.keys(secSegs).forEach(s => { const h = secs[s] && secs[s].querySelector('h2'); t += '\n\n===== audio/' + CH.id + '/s' + String(s).padStart(2, '0') + '.mp3 — ' + (h ? h.textContent : 'Opening') + ' =====\n\n' + secSegs[s].map(k => NARR[k].t).join('\n\n'); });
+    const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/plain' })), download: CH.id + '-narration.txt' }); document.body.append(a); a.click(); a.remove();
+  };
+  // start reading from any paragraph: hover button or double-click
+  const hov = $('#hov'); let hi = -1;
+  segs.forEach((s, i) => {
+    s.addEventListener('mouseenter', () => { hi = i; const r = s.getBoundingClientRect(); hov.style.display = 'block'; hov.style.top = (r.top + scrollY + 2) + 'px'; hov.style.left = Math.max(2, r.left + scrollX - 36) + 'px'; });
+    s.addEventListener('dblclick', e => { if (e.target.closest('.widget')) return; playFrom(i); });
+  });
+  hov.onclick = () => { if (hi >= 0) playFrom(hi); };
+  addEventListener('keydown', e => { if (e.target.matches('input,select,textarea,button')) return; if (e.code === 'Space') { e.preventDefault(); bPlay.click(); } });
+  addEventListener('beforeunload', () => { if (synth) synth.cancel(); });
+  ui();
+})();
+</script></body></html>

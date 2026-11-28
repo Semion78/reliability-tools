@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8 — From Duty Cycle to Test-Ready Stress Input | Designing Accelerated Reliability Tests for New Hardware</title>
+<style>:root{--bg:#0b1426;--panel:#121f3a;--panel2:#18294a;--ink:#e6ecf7;--mute:#93a3bf;--amber:#f5a524;--teal:#2dd4bf;--rose:#fb7185;--blue:#7aa2ff;--line:#263a63;--fs:18px}
+html.light{--bg:#f7f5ef;--panel:#ffffff;--panel2:#f0ede3;--ink:#1a2336;--mute:#5b6880;--amber:#b86e00;--teal:#0b8577;--rose:#c8334f;--blue:#2f55c8;--line:#dcd7c8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.7 Georgia,"Iowan Old Style","Times New Roman",serif}
+a{color:var(--teal)}button,select,input{font:inherit}
+.ui,.top,.toc,.player,.widget,table,.tick,.chips,.cards,h1,h2,h3,.kicker{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.top .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.top .ttl b{color:var(--ink)}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--teal)}.btn.on{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:600}
+.btn.amber{background:var(--amber);color:#201400;border-color:var(--amber);font-weight:700}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--amber);z-index:40;width:0}
+.wrap{display:flex;max-width:1240px;margin:0 auto}
+.toc{width:270px;flex:none;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;padding:18px 12px 120px;font-size:14px;border-right:1px solid var(--line)}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--mute);text-decoration:none;line-height:1.35;margin:2px 0}
+.toc a:hover{color:var(--ink);background:var(--panel)}.toc a.cur{color:var(--ink);background:var(--panel2);border-left:3px solid var(--amber)}
+main{flex:1;min-width:0;padding:26px 34px 170px;max-width:860px}
+.kicker{color:var(--teal);text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:700}
+h1{font-size:2.1em;line-height:1.15;margin:.2em 0 .7em}
+h2{font-size:1.45em;line-height:1.25;margin:2.2em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.12em;margin:1.6em 0 .4em;color:var(--teal)}
+p,li{margin:.7em 0}ul,ol{padding-left:1.3em}
+.seg{border-radius:6px;transition:background .2s,box-shadow .2s;scroll-margin-top:90px}
+.seg.now{background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--amber) 14%,transparent),-9px 0 0 var(--amber)}
+section.ex{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.pit{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.ex h2,section.pit h2{border:0;margin-top:.8em}section.src{font-size:.85em;color:var(--mute)}
+sup.fn a{text-decoration:none;font-family:sans-serif;font-size:.72em;background:var(--panel2);border-radius:9px;padding:1px 5px;margin-left:1px}
+.tw{overflow-x:auto;margin:1.2em 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.84em;line-height:1.45}
+th{background:var(--panel2);color:var(--teal);text-align:left;padding:10px 12px;font-size:.9em;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tr:hover td{background:color-mix(in srgb,var(--teal) 6%,transparent)}
+td:first-child{font-weight:600}
+.formula{font-family:"Cambria Math",Cambria,Georgia,serif;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 18px;margin:1em 0;overflow-x:auto;font-size:1.02em}
+.note{font-family:sans-serif;font-size:.8em;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:.8em 0}
+.widget{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:1.6em 0;font-size:15px;line-height:1.5}
+.widget .wt{font-weight:700;font-size:1.02em;margin-bottom:2px}.widget .wh{color:var(--mute);font-size:.88em;margin-bottom:10px}
+.wt:before{content:"◆ ";color:var(--amber)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sl{display:grid;grid-template-columns:minmax(120px,210px) 1fr 96px;gap:10px;align-items:center;margin:6px 0;font-size:.9em}
+.sl b{color:var(--amber);text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=number],select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.chartbox{position:relative}.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.grid{stroke:var(--line);stroke-width:1}.tick{fill:var(--mute);font-size:11px}.axl{fill:var(--mute);font-size:12px}.bandl{font-size:11px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:260px;display:none;z-index:5;box-shadow:0 6px 20px #0006}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.5em;color:var(--amber);font-variant-numeric:tabular-nums;line-height:1.2}.stat span{color:var(--mute);font-size:.82em}
+.stat.t b{color:var(--teal)}.stat.r b{color:var(--rose)}
+.bars .br{display:grid;grid-template-columns:minmax(110px,200px) 1fr minmax(90px,auto);gap:10px;align-items:center;margin:5px 0;font-size:.88em}
+.bars .trk{height:16px;background:var(--bg);border-radius:8px;overflow:hidden}.bars .fill{height:100%;border-radius:8px;transition:width .3s}
+.bars .v{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-size:.9em;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--teal)}.card.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.card .n{font-size:.75em;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.card h4{margin:.2em 0;font-size:1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 11px;font-size:.84em;cursor:pointer}
+.chip.on{border-color:var(--amber);color:var(--amber)}.chip.ok{border-color:var(--teal);color:var(--teal)}.chip.bad{border-color:var(--rose);color:var(--rose)}.chip.off{opacity:.35}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92em;min-height:44px}
+.out b{color:var(--amber)}.warn{color:var(--rose)}.good{color:var(--teal)}
+.defs span.ph{border-bottom:2px dashed var(--teal);cursor:pointer;padding:0 2px;border-radius:4px}.defs span.ph.on{background:var(--amber);color:#201400;border-color:var(--amber)}
+.dots{display:grid;gap:5px;max-width:330px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}.dots i.a{background:var(--amber)}.dots i.t{background:var(--teal)}
+.hoq td,.hoq th{text-align:center;padding:6px 4px;font-size:.8em}.hoq td:first-child,.hoq th:first-child{text-align:left}
+.hoq td.c{cursor:pointer;font-weight:700;user-select:none}.hoq td.c9{background:color-mix(in srgb,var(--amber) 45%,transparent)}.hoq td.c3{background:color-mix(in srgb,var(--amber) 22%,transparent)}.hoq td.c1{background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.hoq tr.tot td{font-weight:700;color:var(--teal);border-top:2px solid var(--teal)}
+details.tree{margin:4px 0 4px 16px;border-left:2px solid var(--line);padding-left:10px}details.tree summary{cursor:pointer}details.tree .lv{font-size:.72em;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.pd{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;align-items:stretch}.pd .bx{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.pd .bx h5{margin:0 0 6px;font-size:.78em;text-transform:uppercase;letter-spacing:.08em;color:var(--teal)}
+.pd .mid{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border:2px solid var(--amber);min-height:80px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.player .pp{width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}.player .lbl{flex:1;min-width:140px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player select{max-width:190px;font-size:13px}.badge{border:1px solid var(--teal);color:var(--teal);border-radius:12px;padding:2px 9px;font-size:12px}.badge.s{border-color:var(--amber);color:var(--amber)}
+#hov{position:absolute;display:none;z-index:20;width:28px;height:28px;border-radius:50%;padding:0;font-size:12px}
+.navf{display:flex;justify-content:space-between;gap:10px;margin-top:3em;font-family:sans-serif}
+@media(max-width:900px){.toc{position:fixed;left:0;top:48px;background:var(--bg);z-index:25;transform:translateX(-100%);transition:transform .2s}.toc.open{transform:none}main{padding:18px 16px 190px}.pd{grid-template-columns:1fr}.sl{grid-template-columns:1fr 1fr 80px}}
+@media print{.top,.toc,.player,#bar,#hov{display:none}body{background:#fff;color:#000}}
+
+#tips{display:none;position:fixed;right:14px;bottom:76px;z-index:36;width:min(460px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 40px #0008}#tips p{margin:.5em 0}
+</style></head><body>
+<div id="bar"></div>
+<header class="top"><button class="btn" id="menu" aria-label="Contents">☰</button><a class="btn" href="index.html">Library</a>
+<span class="ttl"><b>Chapter 8</b> · From Duty Cycle to Test-Ready Stress Input</span>
+<button class="btn" id="fminus" aria-label="Smaller text">A−</button><button class="btn" id="fplus" aria-label="Larger text">A+</button><button class="btn" id="theme" aria-label="Light or dark">◐</button></header>
+<div class="wrap"><nav class="toc" aria-label="Sections"></nav><main>
+<div class="kicker">Part II · Duty Cycle Development</div><h1>Chapter 8 — From Duty Cycle to Test-Ready Stress Input</h1>
+<section id="s0" class="">
+</section>
+<section id="s1" class="">
+<h2 class="seg " >The Last Step Before the Lab</h2>
+<p class="seg " >Part II has built a duty cycle three ways: from existing customer data (Chapter 5), from instrumented field campaigns and counting methods (Chapter 6), and from a structured ladder of substitutes when no data exists yet (Chapter 7). Every one of those produces the same kind of object — a description of what the product experiences over its service life, in the product's own units, across the real range of customers and operating modes.</p>
+<p class="seg " >What none of them produces is a test. A duty cycle that says "150,000 miles across four road classes, three climate zones, and two driver populations" cannot be bolted to a shaker table. Somewhere between the duty cycle and the lab, a compression has to happen: years of varied service have to become hours or days of controlled loading, without losing the thing the test is supposed to verify. That compression is the subject of this chapter, and it rests on one idea — damage equivalence — and a handful of simplifications the industry routinely makes to get there. Each simplification buys something real and costs something real. The purpose of this chapter is to make both sides of that ledger visible.</p>
+</section>
+<section id="s2" class="">
+<h2 class="seg " >8.1 Damage Equivalence: The Principle That Makes Compression Legitimate</h2>
+<p class="seg " >A lab test does not have to reproduce the service environment. It has to reproduce the <em>damage</em> the service environment would do. That is the whole principle, and it is why the conversions Chapter 6 introduced — "3,000 lab cycles = 1 service hour," "20 hours of PSD = 4,000 service hours" — are not arbitrary. Each is a claim that a specific lab loading, applied for a specific duration, accumulates the same fatigue damage in the part as a specific quantity of field exposure. Munson's tutorial states the two conditions such a claim has to satisfy: the test must have the same damage content as the mission profile, and it must be accelerated in duration — with a third condition that governs how far the acceleration may go, developed in Section 8.2.</p>
+<p class="seg " >The damage-equivalence conversion takes a different form for each kind of loading, and a full duty cycle usually needs several of them at once.</p>
+<p class="seg " ><strong>Cyclic block loading.</strong> For structures under quasi-static, uniaxial loading — a bracket, a lever arm, a mounting boss — the lab input is a servo-hydraulic or pneumatic cycle. The size and number of cycles are set by fatigue-damage equivalence: the rainflow-counted field spectrum (Chapter 6, Section 6.4) gives the damage per service hour through Miner's summation, and the lab specification is the number of cycles at a chosen amplitude that accumulates the same damage. Munson's example ratio is 3,000 cycles per service hour. Frequency content and dynamics are deliberately not considered in this method; if the part responds dynamically, this is the wrong tool. The method extends naturally to block-cycle loading — several blocks at small, medium, and large amplitude — when a single amplitude would distort the damage distribution across the spectrum.</p>
+<p class="seg " ><strong>PSD-hours.</strong> For smaller components — electronics, pumps, anything that responds dynamically — the lab input is electrodynamic excitation defined in the frequency domain: a random PSD, a sine sweep, or a combination. Here damage equivalence is stated in hours of a specified PSD against hours of service. Munson's example is 20 hours of PSD equivalent to 4,000 service hours, a 200:1 compression. The equivalence is established through the Fatigue Damage Spectrum, developed in Section 8.2, and it is emphatically cumulative: ten hours of the same PSD accumulate ten times the damage of one hour, which is why the duty cycle's repeat counts from Chapter 6's RLDA method are indispensable inputs, not optional refinements.</p>
+<p class="seg " ><strong>Thermal and electrical duty tables.</strong> For stresses that drive chemical or diffusion-type degradation rather than mechanical fatigue — temperature, voltage, current density — the mission profile is a table of stress levels and the fraction of life spent at each, and the compression is to an <em>effective constant stress</em> that produces the same total degradation. The reliability-physics literature gives the general form: for a power-law time-to-failure model the effective stress is a duty-cycle-weighted power mean of the individual levels, and for an exponential (Arrhenius-type) model it is a duty-cycle-weighted log-sum of exponentials. The worked mission profiles in that literature are ten-year (120-month) tables of six or so stress levels whose duty-cycle fractions sum to 1.0; the effective-stress result is a single number a chamber can hold. The Chapter 6 HVAC actuator example applied the same idea informally when it collapsed 6,450 lifetime control adjustments into one every 20 seconds for a 12-hour test — that is an electrical duty table compressed to a lab rate.</p>
+<div class="seg widget" data-w="effective"></div>
+<p class="seg " >The three forms share a discipline: each starts from the duty cycle in its own units, names the damage model that links stress to life, and states the resulting equivalence as an explicit, checkable ratio. Part IV develops the damage models themselves — Arrhenius, Coffin-Manson, Basquin, and the rest — with the material data needed to parameterize them. This chapter's concern is the structure of the conversion, not the constants.</p>
+</section>
+<section id="s3" class="">
+<h2 class="seg " >8.2 The Vibration Case in Detail: FDS, SRS, and the Limit on Acceleration</h2>
+<p class="seg " >Vibration is the loading type where damage-equivalence reasoning is most developed and most often misapplied, so it deserves a closer look. Munson's tutorial lays out a two-step analysis roadmap that this chapter's real-world example follows exactly.</p>
+<p class="seg " ><strong>Step 1 — quantify usage severity in terms of damage and shock.</strong> Start from the measured field acceleration time-history (the output of a Chapter 6 campaign). Because the failure-prone component's actual resonant frequency is often unknown at test-planning time, the method sidesteps the problem: it assumes a resonance at <em>every</em> frequency of interest in turn, computes the response the structure would have at that frequency, rainflow-counts that response, and sums the damage. Plotting the result against frequency gives the <strong>Fatigue Damage Spectrum (FDS)</strong> — the fatigue-damage content of the measured environment as a function of where the part's resonance might lie. The same sweep, keeping only the peak response amplitude at each frequency instead of the accumulated damage, gives the <strong>Shock Response Spectrum (SRS)</strong> — the maximum-amplitude content of the environment.</p>
+<p class="seg " ><strong>Step 2 — create an equivalent test specification.</strong> A shaker profile and test duration are synthesized so that the <em>test's</em> FDS matches the <em>field's</em> FDS across the frequency range — same damage at every candidate resonance, regardless of where the real one turns out to be. The duration can then be shortened by raising the PSD level, because damage accumulates faster at higher amplitude. The SRS is the guardrail: the accelerated test's SRS is compared against the field SRS, and if the acceleration has pushed peak response amplitudes materially beyond anything the field ever produced, the test has been accelerated <em>beyond reason</em> — it will now excite failure modes (yielding, buckling, fastener slip, contact damage) that the field never would, and its results say nothing about field life. Run the test, measure the SRS on the shaker, validate against the field SRS.</p>
+<p class="seg " >Two reminders from the tutorial deserve to be repeated verbatim in any test plan that uses this method. First, fatigue damage spectra are for <em>comparison</em> between environments, not for absolute life prediction; the damage numbers have no global meaning outside the comparison. Second, the FDS is cumulative, so the duty cycle's repeat counts — how many times each measured condition actually recurs over the service life — are the difference between a valid equivalence and a meaningless one.</p>
+<p class="seg " >The choice of rig follows from the physics of the response. Munson distinguishes a road simulator, where wheel hubs are driven and the response is a dynamic <em>transient</em> governed by stiffness, from a shaker, where a component is fixed at one end and free at the other and the response is a dynamic <em>steady state</em> governed by damping and inertia. An exhaust hanger bracket behaves the second way; a suspension knuckle behaves the first. Choosing the rig that matches the response type is part of what "representative" means.</p>
+</section>
+<section id="s4" class="">
+<h2 class="seg " >8.3 The Worst-Case-Axis Simplification: What It Buys and What It Costs</h2>
+<p class="seg " >Chapter 6 introduced the most common industry shortcut for vibration test synthesis through Porter's HVAC actuator example: the full mileage-weighted PSD distribution (100,000 miles at PSD A through 500 miles at PSD D) is collapsed to the single highest-energy PSD, and because that PSD is three-axis and most shakers are single-axis, the one profile is run sequentially on each of three mutually perpendicular axes.</p>
+<p class="seg " ><strong>What it buys.</strong> Simplicity, above all. A single PSD and a single duration are easy to specify, easy to procure a lab for, and easy to audit. Porter is explicit about the second benefit: the practice is a <em>hedge</em>. Every compromise in the test plan was made toward the harsher environment, so the reasoning goes, and the test is therefore conservative by construction. O'Connor and Kleyner supply a third justification from the physics: dynamic response is usually dominated by the product's own resonances rather than by fine detail in the input spectrum, and since almost any broadband random input will excite those resonances simultaneously, precise reproduction of the field spectrum is seldom cost-effective — large spectral tolerances, on the order of ±6 dB, are acceptable in practice.</p>
+<p class="seg " ><strong>What it costs.</strong> The hedge assumes that "highest energy" and "most damaging" are the same thing. Porter's own Chapter 10 explains why they are not. Damage requires strain, and strain depends on how well the input frequency matches the structure's natural frequency — the swing-on-a-playground analogy: push at the wrong rhythm and the swing barely moves, however hard you push. In his worked strain-damage-versus-frequency example, vibration at or just below the natural frequency (98 Hz in that case) contributes heavily to accumulated strain damage; vibration directly at the natural frequency produces a much larger damage rate still; and vibration above the natural frequency produces very little damage regardless of its energy. The conclusion is that a lower-energy spectrum concentrated at or just below a part's resonance can do more damage than a higher-energy spectrum whose content sits above it.</p>
+<div class="seg widget" data-w="resonance"></div>
+<p class="seg " >That is the exact blind spot of the worst-case-axis method. PSD D was selected because it had the most energy, not because its energy was where the bracket's resonance is. If PSD B — a rougher-road condition driven for 30,000 miles rather than 500 — happens to put its energy just below the part's natural frequency, PSD B may dominate the real field damage, and a test built on PSD D alone will pass a part that fails in service. The FDS method of Section 8.2 exists precisely to close this gap: by evaluating damage at every candidate resonance, it identifies which measured condition actually dominates rather than assuming the highest-energy one does.</p>
+<p class="seg " >The practical guidance is not to abandon the worst-case-axis method — it remains appropriate for many stiff, well-understood components — but to use it knowingly. When the part's resonances are unknown or fall inside the field spectrum's frequency range, or when a lower-energy condition has a large repeat count, run the FDS comparison before adopting the single worst case. When the resonances are known to lie well above the field content, the shortcut is safe and the simplicity is worth having.</p>
+</section>
+<section id="s5" class="">
+<h2 class="seg " >8.4 Samples-to-Lives: The Population Assumption Inside a Test Plan</h2>
+<p class="seg " >The last compression decision is how many parts to test and for how many equivalent lives. Porter's HVAC plan tested three parts to three lives each, on the premise that this gives the same confidence as twelve parts to one life. The premise is true for exactly one population shape, and understanding why is the difference between a test plan that means what it says and one that does not.</p>
+<p class="seg " >The statistics are short. For a success-run test (no failures allowed), the confidence C that the population reliability is at least R after N parts survive one life is</p>
+<div class="seg formula" >C = 1 − R<sup>N</sup></div>
+<p class="seg " >Twelve parts surviving one life demonstrates R = 0.90 at C = 1 − 0.90¹² ≈ 0.72. To trade parts for lives, the Weibull shape parameter β enters:</p>
+<div class="seg formula" >N<sub>1</sub> / N<sub>x</sub> = X<sup>β</sup></div>
+<p class="seg " >where N₁ is the sample size for a one-life test, N_x is the reduced sample size, and X is the number of lives each of the N_x parts must survive to give the same R and C. For N₁ = 12 and N_x = 3, the ratio is 4, so X = 4^(1/β):</p>
+<div class="seg tw" ><table><tr><th>Assumed β</th><th>Lives each of 3 parts must survive</th><th>Interpretation</th></tr><tr><td>1.0</td><td>4.0</td><td>Exponential — random failures; more lives needed</td></tr><tr><td>1.26</td><td>3.0</td><td>The value at which "3 to 3 lives ≡ 12 to 1 life" holds exactly</td></tr><tr><td>2.0</td><td>2.0</td><td>Moderate wear-out</td></tr><tr><td>3.0</td><td>1.6</td><td>Steep wear-out — fewer lives suffice</td></tr></table></div>
+<div class="seg widget" data-w="samples"></div>
+<p class="seg " >Porter gives the crossover value directly: twelve parts for one life corresponds to three parts for three lives at β = 1.26. If the true shape factor is <em>lower</em> than 1.26, the three-to-three test is less demanding than it appears and gives a false sense of security. If it is <em>higher</em> — and typical wear-out β values run between 1 and 3 — the test is more demanding than needed and drives an over-designed part.</p>
+<p class="seg " >The uncomfortable part is the next sentence: how would anyone know the population's β is 1.26? Only by testing a considerable number of parts <em>to failure</em>, which is exactly what a success-run test is designed to avoid. So the assumption is unverified by construction. Porter's practical recommendation is to bracket it — pick β values at either end of the plausible range, compute the required lives at each, and see whether the decision is sensitive to the choice. His closing note applies to every success-run test in this book: statistics does not prove anything. Twelve survivors at one life means the hypothesis of 90% reliability has failed to be rejected; a single failure rejects it.</p>
+<p class="seg " >Appendix A develops these relations with the full Weibull machinery. The point for this chapter is that the samples-to-lives ratio is a duty-cycle-compression decision like the others — it trades one thing (prototypes) for another (calendar time) on the strength of an assumption (β) that must be stated, bracketed, and carried forward as a risk in the sense of Chapter 7, Section 7.2.</p>
+</section>
+<section id="s6" class="ex">
+<h2 class="seg " >Real-World Example: Industrial Machinery — An Exhaust Bracket on a Heavy Ground Vehicle</h2>
+<p class="seg " ><em>This example follows the structure and method of Munson's exhaust-system tutorial case; the specific numbers below are illustrative and constructed to show the method's arithmetic.</em></p>
+<h3 class="seg " >The scenario</h3>
+<p class="seg " >An exhaust system on a heavy ground vehicle is suspended from the chassis by several mounting brackets. Field returns from an earlier vehicle generation show bracket cracking, but the failures are inconsistent — different brackets, different mileages — and the design team for the new generation cannot say in advance which bracket will fail or at what frequency it will respond. What <em>is</em> known is good: a full set of measured chassis acceleration time-histories at the bracket attachment points, collected on the road-load campaign described in Chapter 6, with repeat counts for each road class over the vehicle's design life.</p>
+<p class="seg " >So the problem has the shape Munson's case describes. Known: measured chassis vibration data. Unknown: which bracket is the failure point and what its frequency response is. Objectives: first, find a vibration test spectrum that is <em>representative</em> of the field damage regardless of which bracket turns out to be critical; second, <em>accelerate</em> that test without exceeding what the field can produce.</p>
+<h3 class="seg " >Step 1 — quantify field severity across all candidate resonances</h3>
+<p class="seg " >The team does not know the critical bracket's natural frequency, so it does not guess. Following Section 8.2, the measured chassis acceleration for each road class is passed through an assumed single-degree-of-freedom resonance at each frequency from 5 Hz to 500 Hz in turn. At each frequency the response is rainflow-counted and the damage summed; the road classes are weighted by their duty-cycle repeat counts (the Belgian-block, cross-country, and highway segments, each with its lifetime repeat count from the RLDA campaign), and the results are added. The output is the field FDS — a curve of relative fatigue damage against candidate resonant frequency for one full vehicle life. The same sweep, retaining only peak response amplitude, gives the field SRS.</p>
+<p class="seg " >The FDS tells the team something the raw PSDs did not. The highest-energy road class (the Belgian-block segment) dominates damage above about 60 Hz. But between 15 Hz and 40 Hz — a range where several exhaust-hanger designs on the earlier vehicle had their first bending mode — the cross-country segment dominates, because its energy sits there and its repeat count is large. Had the team taken the worst-case-axis shortcut of Section 8.3 and tested only the Belgian-block PSD, the 15–40 Hz damage would have been under-represented by a wide margin, and the very brackets that failed in the field would have been under-tested. This is Porter's lower-energy-can-be-worse warning arriving as a measured result.</p>
+<h3 class="seg " >Step 2 — synthesize the representative test spectrum</h3>
+<p class="seg " >A shaker PSD is now constructed whose FDS, over the intended test duration, matches the field FDS at every frequency in the 5–500 Hz band. Because the synthesis targets damage at every candidate resonance rather than energy at any one of them, the resulting profile is representative for <em>whichever</em> bracket turns out to be critical — which is exactly the property the unknown-failure-point problem demanded. The rig is a shaker, not a road simulator: the bracket is fixed at the chassis end and the exhaust mass hangs free, so the response is a steady-state dynamic governed by damping and inertia, matching Munson's characterization of exhaust-component testing.</p>
+<p class="seg " >At an unaccelerated level — the shaker PSD scaled so that one hour on the shaker equals one hour of weighted field service — the test would take the full equivalent of the vehicle's design life in hours. That is not a usable test.</p>
+<h3 class="seg " >Step 3 — accelerate, and check the acceleration against the SRS</h3>
+<p class="seg " >The PSD level is raised so that the shaker accumulates the field FDS in 20 hours rather than the design-life equivalent — in this illustration, a compression matching the tutorial's 20 hours of PSD to 4,000 service hours. Because fatigue damage grows steeply with amplitude, a modest increase in PSD level buys a large reduction in duration.</p>
+<p class="seg " >The team then computes the SRS of the accelerated shaker profile and overlays it on the field SRS. Across most of the band the accelerated test's peak response stays within the envelope of what the field produced during its rare worst events, so the acceleration is within reason. In a narrow band near 200 Hz, however, the accelerated profile's peak response exceeds the field SRS by a factor that would risk local yielding at a bracket weld toe — a failure mechanism the field never excited. The profile is notched in that band, trading a small extension of test duration for the assurance that any failure the test produces is a fatigue failure the field could also produce. The final specification: a notched shaker PSD, 20 hours, with the stated equivalence "20 hours of the specified PSD accumulates the field FDS of one design life (4,000 service hours) at every candidate resonance from 5 to 500 Hz; test SRS does not exceed field SRS at any frequency."</p>
+<div class="seg widget" data-w="fds"></div>
+<h3 class="seg " >Step 4 — run, validate, and choose the sample plan</h3>
+<p class="seg " >The test is run with an accelerometer at the bracket attachment; the measured shaker SRS is compared to the target to confirm the rig delivered the specified environment. For the sample plan, the team wants R = 0.90 at C ≈ 0.72 — the twelve-parts-one-life benchmark of Section 8.4 — but has only three prototype exhaust systems. From the earlier generation's field-return Weibull analysis, β for bracket cracking was estimated between 2 and 3. At β = 2 three parts need two lives each; at β = 3 they need about 1.6. The team specifies three parts to two lives — 40 hours each — and records in the DFMEA (Chapter 7, Section 7.2) that the sample plan assumes β ≥ 2, with the earlier-generation field data as provenance and a note that if the new bracket design changes the failure mechanism, the assumption must be revisited.</p>
+<h3 class="seg " >Outcome</h3>
+<p class="seg " >The specification that leaves this process differs from the one a worst-case-axis shortcut would have produced in three ways. It is representative for an <em>unknown</em> failure point, because it matched damage at every candidate resonance rather than energy at one condition. It is accelerated <em>within reason</em>, because the SRS check caught and notched the one band where acceleration would have introduced a non-field failure mode. And its sample plan carries its β assumption openly, with provenance and a trigger for revisiting it. Each of those three properties is a place where the shortcut would have been silent — and where, in the earlier vehicle generation, the field had the last word.</p>
+</section>
+<section id="s7" class="pit">
+<h2 class="seg " >Common Pitfalls</h2>
+<p class="seg " ><strong>Reading a damage-equivalence ratio as an absolute life prediction.</strong> "20 hours = 4,000 service hours" is a statement that the two loadings accumulate equal fatigue damage under the model used to compute the FDS. It is not a statement that the part will last 4,000 hours, and the FDS numbers have no meaning outside the comparison that produced them. Munson's reminder — fatigue damage spectra are for comparison, not absolute life prediction — belongs in the header of every test specification built this way. Absolute life comes from the life-stress models and material data of Part IV, verified by test, not from the compression ratio.</p>
+<p class="seg " ><strong>Accelerating beyond reason.</strong> Raising the PSD level to shorten a test is legitimate only while the test's peak responses stay inside the envelope the field actually produces. Cross the field SRS and the test begins manufacturing failures — yield, buckling, contact damage — that have nothing to do with service life, and a part that fails such a test may be perfectly adequate while a part that passes has been verified against the wrong mechanism. The SRS check is not optional paperwork; it is the boundary of the method's validity. The same logic applies to thermal and electrical compression: an effective constant stress that crosses a material transition (a glass transition, a phase change, a breakdown threshold) has changed the failure mechanism, not merely accelerated it.</p>
+<p class="seg " ><strong>Dropping the repeat counts.</strong> The FDS is cumulative — ten hours of a condition is ten times the damage of one hour — so the duty cycle's repeat counts from the RLDA campaign are load-bearing inputs. A test synthesized from the measured spectra without their repeat counts weights every road class equally, which is a duty cycle nobody drives. This is the same error as Chapter 5's "average cycle," reappearing in the frequency domain.</p>
+<p class="seg " ><strong>Adopting a samples-to-lives ratio without stating the β it assumes.</strong> Three parts to three lives is not a universal equivalent of twelve parts to one life; it is the equivalent at β = 1.26 and nowhere else. A test plan that specifies the ratio without stating the assumed shape parameter, bracketing it, and naming where the estimate came from has hidden a population assumption inside a procurement decision — and if the true β is lower than assumed, the test will pass parts that the field will fail.</p>
+</section>
+<section id="s8" class="">
+<h2 class="seg " >Where We're Headed</h2>
+<p class="seg " >Part II is complete. A duty cycle now exists — measured or provisional, in the product's own units, with its assumptions registered — and it has been compressed into a specification a lab can run, with the equivalence claims and their limits stated. What the duty cycle does <em>not</em> say is which failure modes matter most, how severe each would be, or which of them the compressed test is actually meant to catch. That is the work of risk identification, and it is where Part III begins. Chapter 9 makes the case that the DFMEA has to start at the conception of the design — not after design freeze, and not after the test plan is drafted — because the failure modes it surfaces are what tell the test planner which of the many possible stresses in the duty cycle deserve the lab's finite hours.</p>
+</section>
+<section id="s9" class="src">
+<h2>Sources</h2>
+<ol><li id="src-1">Munson, K., HBM Prenscia, <em>Methods for Accelerating Physical Validation</em>, Tutorial 2 — cyclic test specification (servo-hydraulic/pneumatic block loading, damage equivalence "3,000 cycles = 1 service hour," small/medium/large block extension); frequency-domain specification (electrodynamic PSD/sine, "PSD for 20 hours = 4,000 service hours"); vibration test synthesis conditions (same damage as mission profile, accelerated duration, verified not to induce unrealistically high responses); analysis roadmap (Step 1 SRS/FDS, Step 2 equivalent test, run, validate SRS); FDS/SRS definitions and calculation method (assumed resonance sweep, rainflow of response); FDS reminders (comparison only, cumulative, repeats matter); durability rig distinction (road simulator vs. shaker); exhaust-system-on-a-ground-vehicle example (known chassis data, unknown failure point, two objectives).</li><li id="src-2">Porter, A., <em>Accelerated Testing and Validation</em>, Ch. 2 ("Precise But Useless Data") — worst-case PSD selection and its rationale as a hedge; three-axis sequential single-axis execution; Fig. 2-4 and accompanying text: C = 1 − R^N, N₁/N_x = X^β, twelve-to-one-life ≡ three-to-three-lives at β = 1.26, consequences of lower or higher β, typical wear-out β between 1 and 3, "statistics does not prove anything."</li><li id="src-3">Porter, A., Ch. 9–10 — strain as the mechanism of vibration damage; the swing analogy; Fig. 10-11 strain damage versus frequency (heavy contribution at and just below the 98 Hz natural frequency, little above it); conclusion that spectrum content at or just below the natural frequency dominates accumulated damage.</li><li id="src-4">O'Connor, P.D.T. &amp; Kleyner, A., <em>Practical Reliability Engineering</em>, Ch. 12 — random vibration excites all resonances simultaneously; product resonances dominate response over input-spectrum detail; ±6 dB spectral tolerances acceptable in practice.</li><li id="src-5"><em>Reliability Physics and Engineering — Time-to-Failure Modeling</em>, Ch. 13 ("Conversion of Dynamical Stresses into Effective Static Values") — mission profile as a duty-cycle-fraction table; effective constant stress for power-law and exponential time-to-failure models; ten-year (120-month) worked mission profiles.</li><li id="src-6">Chapter 6 of this book — the HVAC actuator PSD/thermal/electrical walkthrough, RLDA repeat counts, rainflow counting and Miner's summation, and the two damage-equivalence claims this chapter develops.</li><li id="src-7">Chapter 7 of this book — the assumption register and DFMEA linkage used here for the β assumption in the sample plan.</li></ol>
+</section>
+<div class="navf"><a class="btn" href="chapter-07.html">← Chapter 7</a><a class="btn" href="chapter-09.html">Chapter 9 →</a></div>
+</main></div>
+<div id="tips" class="ui" role="dialog" aria-label="Getting a more natural voice"><button class="btn" id="tipsx" style="float:right">Close</button>
+<b>Getting a more natural voice</b><p>The player uses the voices installed in your browser, best first. Voices marked ★ sound much closer to a human reader than Basic ones.</p>
+<p><b>Mac.</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Under English, download a voice marked Premium or Enhanced (Ava, Zoe, Evan, Nathan, Allison, Samantha, Daniel, Serena). Quit and reopen the browser, then choose it in the voice list.</p>
+<p><b>iPhone / iPad.</b> Settings → Accessibility → Spoken Content → Voices → English, download a Premium or Enhanced voice, then reload this page.</p>
+<p><b>Microsoft Edge</b> (Mac or Windows) includes free Natural voices such as Aria, Jenny, Guy and Andrew, with nothing to install. They need an internet connection.</p>
+<p><b>Chrome.</b> The Google voices are a step above Basic; downloaded Mac voices also appear here.</p>
+<p>If a ★ voice still sounds rushed, set the speed to 0.9×.</p></div>
+<button class="btn amber" id="hov" title="Read aloud from here" aria-label="Read aloud from here">▶</button>
+<div class="player ui" role="region" aria-label="Audio narration">
+<button class="btn" id="pprev" aria-label="Previous passage">⏮</button><button class="btn amber pp" id="pp" aria-label="Play">▶</button><button class="btn" id="pnext" aria-label="Next passage">⏭</button>
+<span class="lbl" id="plbl">Listen to this chapter — formulas and figures are described in words</span>
+<span class="badge" id="pbadge">Browser voice</span>
+<select id="prate" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+<select id="pvoice" aria-label="Voice"></select><button class="btn" id="ptips" title="How to get a more natural voice">Better voice</button>
+<button class="btn" id="phere" title="Start reading at the passage on screen">Read from here</button><button class="btn" id="pscript" title="Download the narration script for studio text-to-speech">Script</button></div>
+<script>const CH={"id": "ch08", "title": "Chapter 8 \u2014 From Duty Cycle to Test-Ready Stress Input"};const NARR=[{"s": 1, "t": "The Last Step Before the Lab."}, {"s": 1, "t": "Part II has built a duty cycle three ways: from existing customer data (Chapter 5), from instrumented field campaigns and counting methods (Chapter 6), and from a structured ladder of substitutes when no data exists yet (Chapter 7). Every one of those produces the same kind of object, a description of what the product experiences over its service life, in the product's own units, across the real range of customers and operating modes."}, {"s": 1, "t": "What none of them produces is a test. A duty cycle that says 150,000 miles across four road classes, three climate zones, and two driver populations cannot be bolted to a shaker table. Somewhere between the duty cycle and the lab, a compression has to happen: years of varied service have to become hours or days of controlled loading, without losing the thing the test is supposed to verify. That compression is the subject of this chapter, and it rests on one idea, damage equivalence, and a handful of simplifications the industry routinely makes to get there. Each simplification buys something real and costs something real. The purpose of this chapter is to make both sides of that ledger visible."}, {"s": 2, "t": "Section 8.1. Damage Equivalence: The Principle That Makes Compression Legitimate."}, {"s": 2, "t": "A lab test does not have to reproduce the service environment. It has to reproduce the damage the service environment would do. That is the whole principle, and it is why the conversions Chapter 6 introduced, 3,000 lab cycles equals 1 service hour, 20 hours of PSD equals 4,000 service hours, are not arbitrary. Each is a claim that a specific lab loading, applied for a specific duration, accumulates the same fatigue damage in the part as a specific quantity of field exposure. Munson's tutorial states the two conditions such a claim has to satisfy: the test must have the same damage content as the mission profile, and it must be accelerated in duration, with a third condition that governs how far the acceleration may go, developed in Section 8.2."}, {"s": 2, "t": "The damage-equivalence conversion takes a different form for each kind of loading, and a full duty cycle usually needs several of them at once."}, {"s": 2, "t": "Cyclic block loading. For structures under quasi-static, uniaxial loading, a bracket, a lever arm, a mounting boss, the lab input is a servo-hydraulic or pneumatic cycle. The size and number of cycles are set by fatigue-damage equivalence: the rainflow-counted field spectrum (Chapter 6, Section 6.4) gives the damage per service hour through Miner's summation, and the lab specification is the number of cycles at a chosen amplitude that accumulates the same damage. Munson's example ratio is 3,000 cycles per service hour. Frequency content and dynamics are deliberately not considered in this method; if the part responds dynamically, this is the wrong tool. The method extends naturally to block-cycle loading, several blocks at small, medium, and large amplitude, when a single amplitude would distort the damage distribution across the spectrum."}, {"s": 2, "t": "PSD-hours. For smaller components, electronics, pumps, anything that responds dynamically, the lab input is electrodynamic excitation defined in the frequency domain: a random PSD, a sine sweep, or a combination. Here damage equivalence is stated in hours of a specified PSD against hours of service. Munson's example is 20 hours of PSD equivalent to 4,000 service hours, a 200 to 1 compression. The equivalence is established through the Fatigue Damage Spectrum, developed in Section 8.2, and it is emphatically cumulative: ten hours of the same PSD accumulate ten times the damage of one hour, which is why the duty cycle's repeat counts from Chapter 6's RLDA method are indispensable inputs, not optional refinements."}, {"s": 2, "t": "Thermal and electrical duty tables. For stresses that drive chemical or diffusion-type degradation rather than mechanical fatigue, temperature, voltage, current density, the mission profile is a table of stress levels and the fraction of life spent at each, and the compression is to an effective constant stress that produces the same total degradation. The reliability-physics literature gives the general form: for a power-law time-to-failure model the effective stress is a duty-cycle-weighted power mean of the individual levels, and for an exponential (Arrhenius-type) model it is a duty-cycle-weighted log-sum of exponentials. The worked mission profiles in that literature are ten-year (120-month) tables of six or so stress levels whose duty-cycle fractions sum to 1.0; the effective-stress result is a single number a chamber can hold. The Chapter 6 HVAC actuator example applied the same idea informally when it collapsed 6,450 lifetime control adjustments into one every 20 seconds for a 12-hour test, that is an electrical duty table compressed to a lab rate."}, {"s": 2, "t": "Interactive figure. A calculator that collapses a mission profile into one effective constant stress. The preloaded example is a six-level thermal profile: the product spends most of its life at moderate temperatures and a few percent at the hottest level. Bars show the share of life at each level, and a second set of bars shows the share of degradation each level causes. The two look very different: with an Arrhenius model, the hottest level, only five percent of the life, causes the largest share of the damage. The effective temperature, the single chamber setting that produces the same total degradation, therefore comes out well above the simple time-weighted average. A slider changes the activation energy, and a second example applies a power-law model to a voltage profile. The profile numbers are illustrative."}, {"s": 2, "t": "The three forms share a discipline: each starts from the duty cycle in its own units, names the damage model that links stress to life, and states the resulting equivalence as an explicit, checkable ratio. Part IV develops the damage models themselves, Arrhenius, Coffin-Manson, Basquin, and the rest, with the material data needed to parameterize them. This chapter's concern is the structure of the conversion, not the constants."}, {"s": 3, "t": "Section 8.2. The Vibration Case in Detail: FDS, SRS, and the Limit on Acceleration."}, {"s": 3, "t": "Vibration is the loading type where damage-equivalence reasoning is most developed and most often misapplied, so it deserves a closer look. Munson's tutorial lays out a two-step analysis roadmap that this chapter's real-world example follows exactly."}, {"s": 3, "t": "Step 1, quantify usage severity in terms of damage and shock. Start from the measured field acceleration time-history (the output of a Chapter 6 campaign). Because the failure-prone component's actual resonant frequency is often unknown at test-planning time, the method sidesteps the problem: it assumes a resonance at every frequency of interest in turn, computes the response the structure would have at that frequency, rainflow-counts that response, and sums the damage. Plotting the result against frequency gives the Fatigue Damage Spectrum (FDS), the fatigue-damage content of the measured environment as a function of where the part's resonance might lie. The same sweep, keeping only the peak response amplitude at each frequency instead of the accumulated damage, gives the Shock Response Spectrum (SRS), the maximum-amplitude content of the environment."}, {"s": 3, "t": "Step 2, create an equivalent test specification. A shaker profile and test duration are synthesized so that the test's FDS matches the field's FDS across the frequency range, same damage at every candidate resonance, regardless of where the real one turns out to be. The duration can then be shortened by raising the PSD level, because damage accumulates faster at higher amplitude. The SRS is the guardrail: the accelerated test's SRS is compared against the field SRS, and if the acceleration has pushed peak response amplitudes materially beyond anything the field ever produced, the test has been accelerated beyond reason, it will now excite failure modes (yielding, buckling, fastener slip, contact damage) that the field never would, and its results say nothing about field life. Run the test, measure the SRS on the shaker, validate against the field SRS."}, {"s": 3, "t": "Two reminders from the tutorial deserve to be repeated verbatim in any test plan that uses this method. First, fatigue damage spectra are for comparison between environments, not for absolute life prediction; the damage numbers have no global meaning outside the comparison. Second, the FDS is cumulative, so the duty cycle's repeat counts, how many times each measured condition actually recurs over the service life, are the difference between a valid equivalence and a meaningless one."}, {"s": 3, "t": "The choice of rig follows from the physics of the response. Munson distinguishes a road simulator, where wheel hubs are driven and the response is a dynamic transient governed by stiffness, from a shaker, where a component is fixed at one end and free at the other and the response is a dynamic steady state governed by damping and inertia. An exhaust hanger bracket behaves the second way; a suspension knuckle behaves the first. Choosing the rig that matches the response type is part of what representative means."}, {"s": 4, "t": "Section 8.3. The Worst-Case-Axis Simplification: What It Buys and What It Costs."}, {"s": 4, "t": "Chapter 6 introduced the most common industry shortcut for vibration test synthesis through Porter's HVAC actuator example: the full mileage-weighted PSD distribution (100,000 miles at PSD A through 500 miles at PSD D) is collapsed to the single highest-energy PSD, and because that PSD is three-axis and most shakers are single-axis, the one profile is run sequentially on each of three mutually perpendicular axes."}, {"s": 4, "t": "What it buys. Simplicity, above all. A single PSD and a single duration are easy to specify, easy to procure a lab for, and easy to audit. Porter is explicit about the second benefit: the practice is a hedge. Every compromise in the test plan was made toward the harsher environment, so the reasoning goes, and the test is therefore conservative by construction. O'Connor and Kleyner supply a third justification from the physics: dynamic response is usually dominated by the product's own resonances rather than by fine detail in the input spectrum, and since almost any broadband random input will excite those resonances simultaneously, precise reproduction of the field spectrum is seldom cost-effective, large spectral tolerances, on the order of plus or minus 6 decibels, are acceptable in practice."}, {"s": 4, "t": "What it costs. The hedge assumes that highest energy and most damaging are the same thing. Porter's own Chapter 10 explains why they are not. Damage requires strain, and strain depends on how well the input frequency matches the structure's natural frequency, the swing-on-a-playground analogy: push at the wrong rhythm and the swing barely moves, however hard you push. In his worked strain-damage-versus-frequency example, vibration at or just below the natural frequency (98 hertz in that case) contributes heavily to accumulated strain damage; vibration directly at the natural frequency produces a much larger damage rate still; and vibration above the natural frequency produces very little damage regardless of its energy. The conclusion is that a lower-energy spectrum concentrated at or just below a part's resonance can do more damage than a higher-energy spectrum whose content sits above it."}, {"s": 4, "t": "Interactive figure. A demonstration that the highest-energy condition is not always the most damaging. The chart has frequency on a logarithmic horizontal axis. Two shaded bands show two road conditions: a lower-energy condition with its content between 10 and 60 hertz, driven for 30,000 miles, and a higher-energy condition between 80 and 300 hertz, driven for only 500 miles. A peaked curve shows how strongly a part responds at each frequency: flat at low frequency, a sharp peak at its natural frequency, and falling away above it. A slider moves the part's natural frequency. With the resonance at 40 hertz, inside the lower-energy band, that condition does almost all of the damage, and a test built only on the high-energy condition would miss it. Move the resonance to 150 hertz and the high-energy condition takes over. The levels are illustrative."}, {"s": 4, "t": "That is the exact blind spot of the worst-case-axis method. PSD D was selected because it had the most energy, not because its energy was where the bracket's resonance is. If PSD B, a rougher-road condition driven for 30,000 miles rather than 500, happens to put its energy just below the part's natural frequency, PSD B may dominate the real field damage, and a test built on PSD D alone will pass a part that fails in service. The FDS method of Section 8.2 exists precisely to close this gap: by evaluating damage at every candidate resonance, it identifies which measured condition actually dominates rather than assuming the highest-energy one does."}, {"s": 4, "t": "The practical guidance is not to abandon the worst-case-axis method, it remains appropriate for many stiff, well-understood components, but to use it knowingly. When the part's resonances are unknown or fall inside the field spectrum's frequency range, or when a lower-energy condition has a large repeat count, run the FDS comparison before adopting the single worst case. When the resonances are known to lie well above the field content, the shortcut is safe and the simplicity is worth having."}, {"s": 5, "t": "Section 8.4. Samples-to-Lives: The Population Assumption Inside a Test Plan."}, {"s": 5, "t": "The last compression decision is how many parts to test and for how many equivalent lives. Porter's HVAC plan tested three parts to three lives each, on the premise that this gives the same confidence as twelve parts to one life. The premise is true for exactly one population shape, and understanding why is the difference between a test plan that means what it says and one that does not."}, {"s": 5, "t": "The statistics are short. For a success-run test (no failures allowed), the confidence C that the population reliability is at least R after N parts survive one life is"}, {"s": 5, "t": "The first formula. Confidence C equals one minus R raised to the power N. R is the reliability to be demonstrated and N is the number of parts that survive one life. In words: R to the power N is the chance that all N parts would survive even if the true reliability were only R; one minus that is how confident you can be that the reliability is at least R."}, {"s": 5, "t": "Twelve parts surviving one life demonstrates a reliability of 0.90 at a confidence of one minus 0.90 to the power 12, which is about 0.72. To trade parts for lives, the Weibull shape parameter beta enters:"}, {"s": 5, "t": "The second formula. N one divided by N x equals X raised to the power beta. N one is the sample size for a one-life test, N x is the reduced sample size, X is the number of lives each of the reduced set of parts must survive, and beta is the Weibull shape parameter. Rearranged: X equals the ratio of the two sample sizes, raised to the power one over beta. The steeper the wear-out, meaning the larger beta is, the fewer extra lives are needed."}, {"s": 5, "t": "where N one is the sample size for a one-life test, N x is the reduced sample size, and X is the number of lives each of the N x parts must survive to give the same R and C. For N one equal to 12 and N x equal to 3, the ratio is 4, so X equals 4 raised to the power one over beta:"}, {"s": 5, "t": "The table gives the lives each of three parts must survive, for four assumed values of beta. With beta of 1.0, the exponential case of random failures, each part must survive 4 lives. With beta of 1.26, 3 lives: this is the one value at which three parts to three lives is exactly equivalent to twelve parts to one life. With beta of 2.0, moderate wear-out, 2 lives. With beta of 3.0, steep wear-out, 1.6 lives."}, {"s": 5, "t": "Interactive figure. A calculator for the parts-versus-lives trade. You set the reliability to demonstrate, the number of parts in the one-life benchmark, the number of parts you actually have, and the assumed Weibull shape parameter beta. It returns the confidence demonstrated and the number of lives each available part must survive. A curve shows required lives falling as beta rises: 4 lives at beta of one, 3 lives at 1.26, 2 lives at beta of two, and about 1.6 at beta of three. The preloaded examples are the twelve-to-three trade from the text and the exhaust-bracket plan from this chapter's example."}, {"s": 5, "t": "Porter gives the crossover value directly: twelve parts for one life corresponds to three parts for three lives at beta equals 1.26. If the true shape factor is lower than 1.26, the three-to-three test is less demanding than it appears and gives a false sense of security. If it is higher, and typical wear-out beta values run between 1 and 3, the test is more demanding than needed and drives an over-designed part."}, {"s": 5, "t": "The uncomfortable part is the next sentence: how would anyone know the population's beta is 1.26? Only by testing a considerable number of parts to failure, which is exactly what a success-run test is designed to avoid. So the assumption is unverified by construction. Porter's practical recommendation is to bracket it, pick beta values at either end of the plausible range, compute the required lives at each, and see whether the decision is sensitive to the choice. His closing note applies to every success-run test in this book: statistics does not prove anything. Twelve survivors at one life means the hypothesis of 90 percent reliability has failed to be rejected; a single failure rejects it."}, {"s": 5, "t": "Appendix A develops these relations with the full Weibull machinery. The point for this chapter is that the samples-to-lives ratio is a duty-cycle-compression decision like the others, it trades one thing (prototypes) for another (calendar time) on the strength of an assumption (beta) that must be stated, bracketed, and carried forward as a risk in the sense of Chapter 7, Section 7.2."}, {"s": 6, "t": "Real-World Example: Industrial Machinery, An Exhaust Bracket on a Heavy Ground Vehicle."}, {"s": 6, "t": "This example follows the structure and method of Munson's exhaust-system tutorial case; the specific numbers below are illustrative and constructed to show the method's arithmetic."}, {"s": 6, "t": "The scenario."}, {"s": 6, "t": "An exhaust system on a heavy ground vehicle is suspended from the chassis by several mounting brackets. Field returns from an earlier vehicle generation show bracket cracking, but the failures are inconsistent, different brackets, different mileages, and the design team for the new generation cannot say in advance which bracket will fail or at what frequency it will respond. What is known is good: a full set of measured chassis acceleration time-histories at the bracket attachment points, collected on the road-load campaign described in Chapter 6, with repeat counts for each road class over the vehicle's design life."}, {"s": 6, "t": "So the problem has the shape Munson's case describes. Known: measured chassis vibration data. Unknown: which bracket is the failure point and what its frequency response is. Objectives: first, find a vibration test spectrum that is representative of the field damage regardless of which bracket turns out to be critical; second, accelerate that test without exceeding what the field can produce."}, {"s": 6, "t": "Step 1, quantify field severity across all candidate resonances."}, {"s": 6, "t": "The team does not know the critical bracket's natural frequency, so it does not guess. Following Section 8.2, the measured chassis acceleration for each road class is passed through an assumed single-degree-of-freedom resonance at each frequency from 5 hertz to 500 hertz in turn. At each frequency the response is rainflow-counted and the damage summed; the road classes are weighted by their duty-cycle repeat counts (the Belgian-block, cross-country, and highway segments, each with its lifetime repeat count from the RLDA campaign), and the results are added. The output is the field FDS, a curve of relative fatigue damage against candidate resonant frequency for one full vehicle life. The same sweep, retaining only peak response amplitude, gives the field SRS."}, {"s": 6, "t": "The FDS tells the team something the raw PSDs did not. The highest-energy road class (the Belgian-block segment) dominates damage above about 60 hertz. But between 15 hertz and 40 hertz, a range where several exhaust-hanger designs on the earlier vehicle had their first bending mode, the cross-country segment dominates, because its energy sits there and its repeat count is large. Had the team taken the worst-case-axis shortcut of Section 8.3 and tested only the Belgian-block PSD, the 15 to 40 hertz damage would have been under-represented by a wide margin, and the very brackets that failed in the field would have been under-tested. This is Porter's lower-energy-can-be-worse warning arriving as a measured result."}, {"s": 6, "t": "Step 2, synthesize the representative test spectrum."}, {"s": 6, "t": "A shaker PSD is now constructed whose FDS, over the intended test duration, matches the field FDS at every frequency in the 5 to 500 hertz band. Because the synthesis targets damage at every candidate resonance rather than energy at any one of them, the resulting profile is representative for whichever bracket turns out to be critical, which is exactly the property the unknown-failure-point problem demanded. The rig is a shaker, not a road simulator: the bracket is fixed at the chassis end and the exhaust mass hangs free, so the response is a steady-state dynamic governed by damping and inertia, matching Munson's characterization of exhaust-component testing."}, {"s": 6, "t": "At an unaccelerated level, the shaker PSD scaled so that one hour on the shaker equals one hour of weighted field service, the test would take the full equivalent of the vehicle's design life in hours. That is not a usable test."}, {"s": 6, "t": "Step 3, accelerate, and check the acceleration against the SRS."}, {"s": 6, "t": "The PSD level is raised so that the shaker accumulates the field FDS in 20 hours rather than the design-life equivalent, in this illustration, a compression matching the tutorial's 20 hours of PSD to 4,000 service hours. Because fatigue damage grows steeply with amplitude, a modest increase in PSD level buys a large reduction in duration."}, {"s": 6, "t": "The team then computes the SRS of the accelerated shaker profile and overlays it on the field SRS. Across most of the band the accelerated test's peak response stays within the envelope of what the field produced during its rare worst events, so the acceleration is within reason. In a narrow band near 200 hertz, however, the accelerated profile's peak response exceeds the field SRS by a factor that would risk local yielding at a bracket weld toe, a failure mechanism the field never excited. The profile is notched in that band, trading a small extension of test duration for the assurance that any failure the test produces is a fatigue failure the field could also produce. The final specification: a notched shaker PSD, 20 hours, with the stated equivalence 20 hours of the specified PSD accumulates the field FDS of one design life (4,000 service hours) at every candidate resonance from 5 to 500 hertz; test SRS does not exceed field SRS at any frequency."}, {"s": 6, "t": "Interactive figure. A schematic of the two spectra in this example, with candidate resonant frequency from 5 to 500 hertz on a logarithmic horizontal axis. In the first view, the fatigue damage spectrum, two curves show the damage contributed by each road class. The cross-country curve is the higher one between 15 and 40 hertz; the Belgian-block curve is the higher one above about 60 hertz; the field total follows whichever is larger. Switching on the worst-case shortcut shows a test built from the Belgian-block condition alone: it matches the field above 60 hertz but falls far below it in the 15 to 40 hertz band, which is exactly where the old brackets had their first bending mode. In the second view, the shock response spectrum, the accelerated test's peak response sits inside the field envelope everywhere except a narrow bump near 200 hertz; switching on the notch pulls that bump back under the field curve. The curves are schematic, drawn to show the shapes the text describes."}, {"s": 6, "t": "Step 4, run, validate, and choose the sample plan."}, {"s": 6, "t": "The test is run with an accelerometer at the bracket attachment; the measured shaker SRS is compared to the target to confirm the rig delivered the specified environment. For the sample plan, the team wants R equals 0.90 at C approximately 0.72, the twelve-parts-one-life benchmark of Section 8.4, but has only three prototype exhaust systems. From the earlier generation's field-return Weibull analysis, beta for bracket cracking was estimated between 2 and 3. At beta equals 2 three parts need two lives each; at beta equals 3 they need about 1.6. The team specifies three parts to two lives, 40 hours each, and records in the D F M E A (Chapter 7, Section 7.2) that the sample plan assumes beta is at least 2, with the earlier-generation field data as provenance and a note that if the new bracket design changes the failure mechanism, the assumption must be revisited."}, {"s": 6, "t": "Outcome."}, {"s": 6, "t": "The specification that leaves this process differs from the one a worst-case-axis shortcut would have produced in three ways. It is representative for an unknown failure point, because it matched damage at every candidate resonance rather than energy at one condition. It is accelerated within reason, because the SRS check caught and notched the one band where acceleration would have introduced a non-field failure mode. And its sample plan carries its beta assumption openly, with provenance and a trigger for revisiting it. Each of those three properties is a place where the shortcut would have been silent, and where, in the earlier vehicle generation, the field had the last word."}, {"s": 7, "t": "Common Pitfalls."}, {"s": 7, "t": "Reading a damage-equivalence ratio as an absolute life prediction. 20 hours equals 4,000 service hours is a statement that the two loadings accumulate equal fatigue damage under the model used to compute the FDS. It is not a statement that the part will last 4,000 hours, and the FDS numbers have no meaning outside the comparison that produced them. Munson's reminder, fatigue damage spectra are for comparison, not absolute life prediction, belongs in the header of every test specification built this way. Absolute life comes from the life-stress models and material data of Part IV, verified by test, not from the compression ratio."}, {"s": 7, "t": "Accelerating beyond reason. Raising the PSD level to shorten a test is legitimate only while the test's peak responses stay inside the envelope the field actually produces. Cross the field SRS and the test begins manufacturing failures, yield, buckling, contact damage, that have nothing to do with service life, and a part that fails such a test may be perfectly adequate while a part that passes has been verified against the wrong mechanism. The SRS check is not optional paperwork; it is the boundary of the method's validity. The same logic applies to thermal and electrical compression: an effective constant stress that crosses a material transition (a glass transition, a phase change, a breakdown threshold) has changed the failure mechanism, not merely accelerated it."}, {"s": 7, "t": "Dropping the repeat counts. The FDS is cumulative, ten hours of a condition is ten times the damage of one hour, so the duty cycle's repeat counts from the RLDA campaign are load-bearing inputs. A test synthesized from the measured spectra without their repeat counts weights every road class equally, which is a duty cycle nobody drives. This is the same error as Chapter 5's average cycle, reappearing in the frequency domain."}, {"s": 7, "t": "Adopting a samples-to-lives ratio without stating the beta it assumes. Three parts to three lives is not a universal equivalent of twelve parts to one life; it is the equivalent at beta equals 1.26 and nowhere else. A test plan that specifies the ratio without stating the assumed shape parameter, bracketing it, and naming where the estimate came from has hidden a population assumption inside a procurement decision, and if the true beta is lower than assumed, the test will pass parts that the field will fail."}, {"s": 8, "t": "Where We're Headed."}, {"s": 8, "t": "Part II is complete. A duty cycle now exists, measured or provisional, in the product's own units, with its assumptions registered, and it has been compressed into a specification a lab can run, with the equivalence claims and their limits stated. What the duty cycle does not say is which failure modes matter most, how severe each would be, or which of them the compressed test is actually meant to catch. That is the work of risk identification, and it is where Part III begins. Chapter 9 makes the case that the D F M E A has to start at the conception of the design, not after design freeze, and not after the test plan is drafted, because the failure modes it surfaces are what tell the test planner which of the many possible stresses in the duty cycle deserve the lab's finite hours."}];</script>
+<script>/* Shared helpers: DOM, formatting, charts, controls. No dependencies. */
+const W = {};
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+function S(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sci(v, d) {
+  if (!isFinite(v) || v === 0) return String(v);
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  let m = (v / Math.pow(10, e)).toFixed(d == null ? 2 : d), ex = e;
+  if (+m >= 10) { m = (+m / 10).toFixed(d == null ? 2 : d); ex++; }
+  const s = String(Math.abs(ex)).split('').map(c => SUPS[+c]).join('');
+  return m + ' × 10' + (ex < 0 ? '⁻' : '') + s;
+}
+function num(v, p) {
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  if (a >= 1000) return Math.round(v).toLocaleString('en-US');
+  if (a === 0) return '0';
+  if (a < 0.001) return sci(v);
+  return String(+v.toPrecision(p || 3));
+}
+function head(root, title, hint) { root.append(el('div', { class: 'wt' }, title), el('div', { class: 'wh' }, hint || '')); }
+function slider(label, min, max, step, val, fmt, cb) {
+  const b = el('b', {}, ''), inp = el('input', { type: 'range', min, max, step, value: val, 'aria-label': label });
+  const root = el('label', { class: 'sl' }, el('span', {}, label), inp, b);
+  const show = () => { b.textContent = (fmt || num)(+inp.value); };
+  inp.addEventListener('input', () => { show(); cb && cb(+inp.value); });
+  show();
+  return { el: root, get v() { return +inp.value; }, set(v) { inp.value = v; show(); } };
+}
+function presetBar(list, label) {
+  const row = el('div', { class: 'row' }, el('span', { style: 'color:var(--mute);font-size:.85em' }, label || 'Worked examples:'));
+  const btns = list.map(([name, fn]) => {
+    const b = el('button', { class: 'btn', onclick: () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(); } }, name);
+    row.append(b); return b;
+  });
+  row.pick = i => btns[i].click();
+  row.clear = () => btns.forEach(x => x.classList.remove('on'));
+  return row;
+}
+function stats(items) { return el('div', { class: 'stats' }, items.map(([v, l, c]) => el('div', { class: 'stat ' + (c || '') }, el('b', {}, v), el('span', {}, l)))); }
+function setStats(host, items) { host.replaceChildren(...stats(items).children); }
+function barChart(host, items, o) {
+  o = o || {};
+  const max = o.max || Math.max(...items.map(i => i.value), 1e-300);
+  host.classList.add('bars');
+  host.replaceChildren(...items.map(i => el('div', { class: 'br', title: i.note || '' },
+    el('span', {}, i.label),
+    el('div', { class: 'trk' }, el('div', { class: 'fill', style: `width:${Math.max(1, 100 * i.value / max)}%;background:${i.color || 'var(--teal)'}` })),
+    el('span', { class: 'v' }, i.text != null ? i.text : (o.fmt || num)(i.value)))));
+}
+function dotGrid(n, cols, cls) {
+  const g = el('div', { class: 'dots', style: `grid-template-columns:repeat(${cols},1fr)` });
+  for (let i = 0; i < n; i++) g.append(el('i', { class: cls(i) || '' }));
+  return g;
+}
+/* Interactive SVG line chart with hover read-out. draw({series,x:[a,b],y:[a,b],bands,marks,vlines,xticks}) */
+function lineChart(host, o) {
+  o = o || {};
+  const Wd = o.w || 680, H = o.h || 320, m = { l: 62, r: 18, t: 18, b: 46 };
+  host.classList.add('chartbox');
+  const svg = S('svg', { viewBox: `0 0 ${Wd} ${H}`, role: 'img', 'aria-label': o.aria || 'chart' });
+  const tip = el('div', { class: 'tip' });
+  host.append(svg, tip);
+  let d = null, cursor = null;
+  const fx = v => o.xlog ? Math.log10(v) : v, fy = v => o.ylog ? Math.log10(v) : v;
+  const X = v => m.l + (fx(v) - fx(d.x[0])) / (fx(d.x[1]) - fx(d.x[0])) * (Wd - m.l - m.r);
+  const Y = v => { v = Math.min(Math.max(v, d.y[0]), d.y[1]); return H - m.b - (fy(v) - fy(d.y[0])) / (fy(d.y[1]) - fy(d.y[0])) * (H - m.t - m.b); };
+  const invX = px => { const f = (px - m.l) / (Wd - m.l - m.r), v = fx(d.x[0]) + f * (fx(d.x[1]) - fx(d.x[0])); return o.xlog ? Math.pow(10, v) : v; };
+  function ticks(a, b, log) {
+    const r = [];
+    if (log) { for (let e = Math.ceil(Math.log10(a) - 1e-9); e <= Math.log10(b) + 1e-9; e++) r.push(Math.pow(10, e)); return r; }
+    const span = b - a, st = Math.pow(10, Math.floor(Math.log10(span / 5))), k = [1, 2, 5, 10].find(q => span / (st * q) <= 6) || 10, s = st * k;
+    for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + 1e-9; v += s) r.push(+v.toPrecision(10));
+    return r;
+  }
+  function yAt(s, xv) {
+    const p = s.pts; if (xv < p[0][0] || xv > p[p.length - 1][0]) return null;
+    for (let i = 1; i < p.length; i++) if (xv <= p[i][0]) { const f = (xv - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1); return p[i - 1][1] + f * (p[i][1] - p[i - 1][1]); }
+    return null;
+  }
+  function draw(nd) {
+    d = nd; svg.replaceChildren();
+    (d.bands || []).forEach(b => {
+      svg.append(S('rect', { x: X(b.x0), y: m.t, width: Math.max(0, X(b.x1) - X(b.x0)), height: H - m.t - m.b, fill: b.color, opacity: .12 }));
+      if (b.label) svg.append(S('text', { x: (X(b.x0) + X(b.x1)) / 2, y: m.t + 14, 'text-anchor': 'middle', class: 'bandl', fill: b.color }, b.label));
+    });
+    const xt = d.xticks || ticks(d.x[0], d.x[1], o.xlog).map(v => [v, (o.xfmt || num)(v)]);
+    xt.forEach(([v, l]) => svg.append(S('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: 'grid' }), S('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tick' }, l)));
+    ticks(d.y[0], d.y[1], o.ylog).forEach(v => svg.append(S('line', { x1: m.l, x2: Wd - m.r, y1: Y(v), y2: Y(v), class: 'grid' }), S('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, (o.yfmt || num)(v))));
+    if (o.xlab) svg.append(S('text', { x: (m.l + Wd - m.r) / 2, y: H - 8, 'text-anchor': 'middle', class: 'axl' }, o.xlab));
+    if (o.ylab) svg.append(S('text', { x: 14, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', class: 'axl', transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, o.ylab));
+    d.series.forEach(s => {
+      const path = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+      if (s.fill) svg.append(S('path', { d: path + `L${X(s.pts[s.pts.length - 1][0])} ${H - m.b}L${X(s.pts[0][0])} ${H - m.b}Z`, fill: s.color, opacity: .15 }));
+      svg.append(S('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2.5, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }));
+      if (s.dots) s.pts.forEach(p => svg.append(S('circle', { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: s.color })));
+    });
+    (d.vlines || []).forEach(v => { svg.append(S('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b, stroke: v.color || 'var(--amber)', 'stroke-width': 2, 'stroke-dasharray': '5 4' })); if (v.label) svg.append(S('text', { x: X(v.x) + 5, y: m.t + 28, class: 'bandl', fill: v.color || 'var(--amber)' }, v.label)); });
+    (d.marks || []).forEach(k => { svg.append(S('circle', { cx: X(k.x), cy: Y(k.y), r: 6, fill: k.color || 'var(--amber)', stroke: 'var(--bg)', 'stroke-width': 2 })); if (k.label) svg.append(S('text', { x: X(k.x) + 9, y: Y(k.y) - 8, class: 'bandl', fill: k.color || 'var(--amber)' }, k.label)); });
+    cursor = S('line', { y1: m.t, y2: H - m.b, stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0 }); svg.append(cursor);
+  }
+  function move(e) {
+    if (!d) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * Wd;
+    if (px < m.l || px > Wd - m.r) return leave();
+    let xv = invX(px); if (o.snap) xv = Math.round(xv);
+    cursor.setAttribute('x1', X(xv)); cursor.setAttribute('x2', X(xv)); cursor.setAttribute('opacity', .5);
+    let h = '<b>' + (o.tipHead ? o.tipHead(xv) : (o.xlab || 'x') + ': ' + (o.xfmt || num)(xv)) + '</b>';
+    d.series.forEach(s => { if (s.noTip) return; const y = yAt(s, xv); if (y != null) h += `<br><span style="color:${s.color}">●</span> ${s.name}: ${(o.yfmt || num)(y)}`; });
+    if (o.tipExtra) h += o.tipExtra(xv);
+    tip.innerHTML = h; tip.style.display = 'block';
+    const lx = e.clientX - r.left;
+    tip.style.left = (lx > r.width * .6 ? lx - tip.offsetWidth - 12 : lx + 12) + 'px'; tip.style.top = '10px';
+  }
+  function leave() { tip.style.display = 'none'; if (cursor) cursor.setAttribute('opacity', 0); }
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', leave);
+  return { draw };
+}
+/* Reliability-budget apportionment (series system, exponential): used in chapters 2 and 3 */
+function apportion(root, cfg) {
+  const LN = -Math.log(0.9);
+  const out = el('div', {}), bars = el('div', {}), sls = el('div', {});
+  let items = [];
+  function render() {
+    const tot = items.reduce((a, i) => a + i.s.v, 0);
+    barChart(bars, items.map(i => { const lam = cfg.total * i.s.v / 100; return { label: i.name, value: i.s.v, color: i.hot ? 'var(--amber)' : 'var(--teal)', text: i.s.v > 0 ? `λ ${sci(lam)} · B10 ≈ ${num(Math.round(LN / lam / 10) * 10)} h` : 'no budget' }; }), { max: 40 });
+    const ok = Math.abs(tot - 100) < 0.05;
+    out.innerHTML = `Shares total <b class="${ok ? 'good' : 'warn'}">${tot.toFixed(1)}%</b> of the system budget λ = <b>${sci(cfg.total)}</b> failures per operating hour (system B10 ≈ ${num(Math.round(LN / cfg.total / 10) * 10)} h). ` +
+      (ok ? 'In a series system the block failure rates add up to the system rate, so every share given to one block is taken from the others.' : `<span class="warn">${tot > 100 ? 'The blocks together are allowed more failures than the system target permits — the system would miss its B10.' : 'Part of the budget is unallocated — some block could be given an easier target.'}</span>`);
+  }
+  function load(list) {
+    items = list.map(([name, share, hot]) => ({ name, hot, s: slider(name, 0, 50, 0.1, share, v => v.toFixed(1) + '%', render) }));
+    sls.replaceChildren(...items.map(i => i.s.el)); render();
+  }
+  const pb = presetBar(cfg.presets.map(p => [p.name, () => { load(p.items); p.on && p.on(); }]));
+  root.append(pb, sls, bars, el('div', { class: 'out' }, out));
+  pb.pick(cfg.start || 0);
+}
+/* inverse standard normal (Acklam) */
+function invNorm(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239],
+    b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    dd = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  let q, r;
+  if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((dd[0] * q + dd[1]) * q + dd[2]) * q + dd[3]) * q + 1); }
+  if (p > 1 - 0.02425) return -invNorm(1 - p);
+  q = p - 0.5; r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/* Chapter 8 interactive elements */
+W.effective = r => {
+  head(r, 'Mission profile → one effective constant stress', 'Illustrative six-level profiles. The effective stress is the single chamber setting that produces the same total degradation as the whole table.');
+  const KB = 8.617e-5, bars = el('div', {}), st = el('div', { class: 'stats' }), out = el('div', { class: 'out' }), slot = el('div', {});
+  const P = [{ name: 'Thermal profile, Arrhenius model', unit: '°C', lv: [25, 40, 55, 70, 85, 105], f: [0.30, 0.30, 0.20, 0.10, 0.05, 0.05], par: ['Activation energy', 0.3, 1.2, 0.05, 0.7, v => v.toFixed(2) + ' eV'] },
+  { name: 'Voltage profile, power-law model', unit: 'V', lv: [3.0, 3.3, 3.6, 4.0, 4.5, 5.0], f: [0.20, 0.40, 0.20, 0.10, 0.07, 0.03], par: ['Power-law exponent n', 1, 40, 1, 20, v => String(v)] }];
+  let k = 0, s;
+  const up = () => {
+    const p = P[k], a = s.v, rate = p.lv.map(x => k === 0 ? Math.exp(-a / (KB * (x + 273.15))) : Math.pow(x, a)), w = rate.map((q, i) => q * p.f[i]), tot = w.reduce((x, y) => x + y, 0);
+    const eff = k === 0 ? -a / (KB * Math.log(tot)) - 273.15 : Math.pow(tot, 1 / a), mean = p.lv.reduce((x, y, i) => x + y * p.f[i], 0), top = w.indexOf(Math.max(...w));
+    barChart(bars, p.lv.flatMap((x, i) => [{ label: x + ' ' + p.unit + ' — share of life', value: 100 * p.f[i], color: 'var(--teal)', text: (100 * p.f[i]).toFixed(0) + '%' }, { label: x + ' ' + p.unit + ' — share of damage', value: 100 * w[i] / tot, color: 'var(--amber)', text: (100 * w[i] / tot).toFixed(1) + '%' }]), { max: 100 });
+    setStats(st, [[eff.toFixed(k ? 2 : 1) + ' ' + p.unit, 'effective constant stress'], [mean.toFixed(k ? 2 : 1) + ' ' + p.unit, 'simple time-weighted average', 't'], [(100 * w[top] / tot).toFixed(0) + '%', `of the damage comes from ${p.lv[top]} ${p.unit}, which is ${(100 * p.f[top]).toFixed(0)}% of the life`, 'r']]);
+    out.innerHTML = k === 0 ? 'Arrhenius form: the effective temperature satisfies exp(−E<sub>a</sub>/kT<sub>eff</sub>) = Σ f<sub>i</sub> · exp(−E<sub>a</sub>/kT<sub>i</sub>) — a duty-cycle-weighted log-sum of exponentials. Testing at the time-weighted average instead would understate the degradation.' : 'Power-law form: S<sub>eff</sub> = (Σ f<sub>i</sub> · S<sub>i</sub><sup>n</sup>)<sup>1/n</sup> — a duty-cycle-weighted power mean. The larger n is, the closer the effective stress sits to the highest level in the table.';
+  };
+  const load = i => () => { k = i; const q = P[i].par; s = slider(q[0], q[1], q[2], q[3], q[4], q[5], up); slot.replaceChildren(s.el); up(); };
+  const pb = presetBar([[P[0].name, load(0)], [P[1].name, load(1)]]);
+  r.append(pb, slot, bars, st, out); pb.pick(0);
+};
+W.resonance = r => {
+  head(r, 'Highest energy is not the same as most damaging', 'Two road conditions and one part. Move the part\'s natural frequency. Illustrative levels; damage taken as exposure × response to the sixth power.');
+  const c = el('div', {}), bars = el('div', {}), out = el('div', { class: 'out' });
+  const ch = lineChart(c, { xlog: true, xlab: 'Frequency, Hz', ylab: 'Response amplification', h: 280, xfmt: v => String(v), yfmt: v => v.toFixed(0) + '×' });
+  const B = { lo: 10, hi: 60, psd: 0.01, miles: 30000 }, D = { lo: 80, hi: 300, psd: 0.05, miles: 500 }, z = 0.05; let fn;
+  const T2 = (f, n) => { const q = f / n, a = Math.pow(2 * z * q, 2); return (1 + a) / (Math.pow(1 - q * q, 2) + a); };
+  const varr = (b, n) => { let s2 = 0; for (let f = b.lo; f < b.hi; f += 0.25) s2 += b.psd * T2(f + 0.125, n) * 0.25; return s2; };
+  const up = () => {
+    const n = fn.v, pts = []; for (let e = Math.log10(5); e <= Math.log10(500); e += 0.004) { const f = Math.pow(10, e); pts.push([f, Math.sqrt(T2(f, n))]); }
+    ch.draw({ x: [5, 500], y: [0, 11], xticks: [5, 10, 20, 50, 100, 200, 500].map(v => [v, String(v)]), series: [{ name: 'Part response', color: 'var(--amber)', pts }], bands: [{ x0: B.lo, x1: B.hi, color: 'var(--teal)', label: 'lower-energy · 30,000 mi' }, { x0: D.lo, x1: D.hi, color: 'var(--rose)', label: 'higher-energy · 500 mi' }], vlines: [{ x: n, label: 'fₙ = ' + n + ' Hz' }] });
+    const dB = B.miles * Math.pow(varr(B, n), 3), dD = D.miles * Math.pow(varr(D, n), 3), t = dB + dD;
+    barChart(bars, [{ label: 'Lower-energy condition (10–60 Hz)', value: 100 * dB / t, color: 'var(--teal)', text: (100 * dB / t).toFixed(1) + '% of damage' }, { label: 'Higher-energy condition (80–300 Hz)', value: 100 * dD / t, color: 'var(--rose)', text: (100 * dD / t).toFixed(1) + '% of damage' }], { max: 100 });
+    out.innerHTML = dB > dD ? `With the resonance at <b>${n} Hz</b>, the lower-energy condition dominates. A test built only on the highest-energy PSD would <b class="warn">pass a part that fails in service</b> — the blind spot of the worst-case-axis shortcut.` : `With the resonance at <b>${n} Hz</b>, the higher-energy condition dominates, and the worst-case shortcut is <b class="good">safe for this part</b>.`;
+  };
+  fn = slider('Natural frequency of the part', 15, 300, 1, 40, v => v + ' Hz', up);
+  const pb = presetBar([['Resonance at 40 Hz', () => { fn.set(40); up(); }], ['Resonance at 150 Hz', () => { fn.set(150); up(); }], ['Resonance between the bands, 70 Hz', () => { fn.set(70); up(); }]]);
+  r.append(pb, fn.el, c, bars, out, el('div', { class: 'note' }, 'Input energy: lower-energy band 0.01 g²/Hz over 50 Hz; higher-energy band 0.05 g²/Hz over 220 Hz — about twenty times more energy, driven for one-sixtieth of the distance.')); pb.pick(0);
+};
+W.samples = r => {
+  head(r, 'Parts versus lives — the success-run trade', 'C = 1 − Rᴺ and N₁ / Nₓ = X^β. Hover the curve.');
+  const c = el('div', {}), st = el('div', { class: 'stats' }), out = el('div', { class: 'out' });
+  const ch = lineChart(c, { xlab: 'Assumed Weibull shape parameter β', ylab: 'Lives each part must survive', h: 260, yfmt: v => v.toFixed(1), xfmt: v => v.toFixed(1) });
+  let R, n1, nx, b;
+  const up = () => {
+    const ratio = n1.v / Math.min(nx.v, n1.v), X = Math.pow(ratio, 1 / b.v), C = 1 - Math.pow(R.v, n1.v), pts = [];
+    for (let q = 0.6; q <= 4.001; q += 0.05) pts.push([q, Math.pow(ratio, 1 / q)]);
+    ch.draw({ x: [0.5, 4], y: [1, Math.max(4.5, Math.ceil(pts[0][1]))], series: [{ name: 'Lives required', color: 'var(--teal)', pts }], marks: [{ x: b.v, y: X, label: X.toFixed(2) + ' lives' }] });
+    setStats(st, [[C.toFixed(2), `confidence that R ≥ ${R.v.toFixed(2)} from ${n1.v} parts × 1 life`], [X.toFixed(2), `lives each of ${Math.min(nx.v, n1.v)} parts must survive for the same R and C`, 't'], [(Math.log(ratio) / Math.log(3) || 0).toFixed(2), 'β at which exactly 3 lives would be equivalent', 'r']]);
+    out.innerHTML = `If the true β is <b>lower</b> than ${b.v.toFixed(2)}, this plan is less demanding than it appears. β cannot be verified by a success-run test, so bracket it: at β = 1 the same ${Math.min(nx.v, n1.v)} parts need <b>${ratio.toFixed(1)}</b> lives; at β = 3 they need <b>${Math.pow(ratio, 1 / 3).toFixed(1)}</b>.`;
+  };
+  R = slider('Reliability to demonstrate', 0.8, 0.99, 0.01, 0.9, v => v.toFixed(2), up); n1 = slider('Parts in the one-life benchmark', 3, 30, 1, 12, v => String(v), up); nx = slider('Parts actually available', 1, 12, 1, 3, v => String(v), up); b = slider('Assumed β', 0.6, 4, 0.01, 1.26, v => v.toFixed(2), up);
+  const set = (...v) => () => { [R, n1, nx, b].forEach((s, i) => s.set(v[i])); up(); };
+  const pb = presetBar([['Porter: 12 → 3 parts at β = 1.26', set(0.9, 12, 3, 1.26)], ['Exhaust bracket, β = 2', set(0.9, 12, 3, 2)], ['Exhaust bracket, β = 3', set(0.9, 12, 3, 3)], ['Random failures, β = 1', set(0.9, 12, 3, 1)]]);
+  r.append(pb, R.el, n1.el, nx.el, b.el, c, st, out); pb.pick(0);
+};
+W.fds = r => {
+  head(r, 'Exhaust bracket — fatigue damage spectrum and shock response spectrum', 'Schematic curves drawn to the shapes the example describes; not measured data.');
+  const c = el('div', {}), out = el('div', { class: 'out' }), tg = el('div', { class: 'chips' });
+  const ch = lineChart(c, { xlog: true, xlab: 'Candidate resonant frequency, Hz', ylab: 'Relative level', h: 300, xfmt: v => String(v), yfmt: v => v.toFixed(1) });
+  const g = (f, c0, s, a) => a * Math.exp(-Math.pow(Math.log(f / c0), 2) / (2 * s * s)), F = []; for (let e = Math.log10(5); e <= Math.log10(500) + 1e-9; e += 0.01) F.push(Math.pow(10, e));
+  const cc = f => g(f, 25, 0.45, 1), bb = f => g(f, 150, 0.5, 1.6), srsF = f => 0.9 + g(f, 30, 0.6, 0.5) + g(f, 140, 0.7, 0.9);
+  let view = 0, opt = false;
+  const up = () => {
+    const xt = [5, 10, 20, 50, 100, 200, 500].map(v => [v, String(v)]);
+    tg.replaceChildren(el('button', { class: 'chip ' + (opt ? 'on' : ''), onclick: () => { opt = !opt; up(); } }, view === 0 ? (opt ? '✓ ' : '') + 'Show a test built from the Belgian-block PSD only' : (opt ? '✓ ' : '') + 'Notch the test profile near 200 Hz'));
+    if (view === 0) {
+      const ser = [{ name: 'Cross-country', color: 'var(--teal)', pts: F.map(f => [f, cc(f)]), dash: '5 4', width: 1.8 }, { name: 'Belgian block', color: 'var(--blue)', pts: F.map(f => [f, bb(f)]), dash: '5 4', width: 1.8 }, { name: 'Field FDS (all road classes)', color: 'var(--ink)', pts: F.map(f => [f, cc(f) + bb(f)]), width: 3 }];
+      if (opt) ser.push({ name: 'Worst-case-only test', color: 'var(--rose)', pts: F.map(f => [f, bb(f)]), width: 3 });
+      ch.draw({ x: [5, 500], y: [0, 2], xticks: xt, series: ser, bands: [{ x0: 15, x1: 40, color: 'var(--amber)', label: 'first bending modes' }] });
+      out.innerHTML = opt ? `At 25 Hz the worst-case-only test delivers <b class="warn">${(100 * bb(25) / (cc(25) + bb(25))).toFixed(0)}%</b> of the field damage; at 150 Hz, ${(100 * bb(150) / (cc(150) + bb(150))).toFixed(0)}%. The brackets that cracked in the field sit in the band this test barely exercises.` : 'Cross-country dominates between 15 and 40 Hz; Belgian block dominates above about 60 Hz. A test whose FDS matches the field total is representative wherever the critical bracket\'s resonance turns out to be.';
+    } else {
+      const bump = f => opt ? 0 : g(f, 200, 0.07, 0.75);
+      ch.draw({ x: [5, 500], y: [0, 2.6], xticks: xt, series: [{ name: 'Field SRS (envelope of worst events)', color: 'var(--ink)', pts: F.map(f => [f, srsF(f)]), width: 3 }, { name: 'Accelerated test SRS', color: opt ? 'var(--teal)' : 'var(--rose)', pts: F.map(f => [f, 0.88 * srsF(f) + bump(f)]), width: 2.5 }] });
+      out.innerHTML = opt ? 'Notched: the test SRS now stays under the field SRS at every frequency. The price is a small extension of test duration; the gain is that any failure the test produces is one the field could also produce.' : 'Near 200 Hz the accelerated profile\'s peak response <b class="warn">exceeds the field SRS</b> — enough to risk local yielding at a weld toe, a mechanism the field never excited. That is acceleration beyond reason.';
+    }
+  };
+  const pb = presetBar([['Step 1: fatigue damage spectrum', () => { view = 0; opt = false; up(); }], ['Step 3: shock response spectrum check', () => { view = 1; opt = false; up(); }]], 'View:');
+  r.append(pb, tg, c, out); pb.pick(0);
+};
+
+/* Reader shell: table of contents, progress, theme, and hybrid narration (MP3 if present, browser voice otherwise). */
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const LS = { get(k, d) { try { const v = localStorage.getItem('alt.' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('alt.' + k, v); } catch (e) { } } };
+
+  // widgets
+  $$('.widget[data-w]').forEach(r => { try { W[r.dataset.w](r); } catch (e) { r.append('Interactive element failed to load: ' + e.message); console.error(e); } });
+
+  // theme + font size
+  const setTheme = t => { document.documentElement.classList.toggle('light', t === 'light'); LS.set('theme', t); };
+  setTheme(LS.get('theme', 'dark'));
+  $('#theme').onclick = () => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  let fs = +LS.get('fs', 18);
+  const setFs = v => { fs = Math.min(24, Math.max(14, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); LS.set('fs', fs); };
+  setFs(fs); $('#fminus').onclick = () => setFs(fs - 1); $('#fplus').onclick = () => setFs(fs + 1);
+  $('#menu').onclick = () => $('.toc').classList.toggle('open');
+
+  // table of contents + scroll progress
+  const secs = $$('main section'), toc = $('.toc');
+  secs.forEach((s, i) => { const h = s.querySelector('h2'); const a = el('a', { href: '#' + s.id, onclick: () => toc.classList.remove('open') }, h ? h.textContent : 'Opening'); toc.append(a); s._a = a; });
+  function onScroll() {
+    const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    $('#bar').style.width = (100 * p) + '%'; LS.set('pct.' + CH.id, Math.round(100 * p));
+    let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top < 140) c = s; });
+    secs.forEach(s => s._a.classList.toggle('cur', s === c));
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------- narration ----------
+  const segs = $$('.seg'), N = NARR.length, synth = window.speechSynthesis;
+  const bPlay = $('#pp'), lbl = $('#plbl'), badge = $('#pbadge'), selV = $('#pvoice'), selR = $('#prate');
+  let cur = -1, playing = false, token = 0, mode = 'tts', audio = null, chunks = [], ci = 0, rate = +LS.get('rate', 1);
+  selR.value = String(rate); selR.onchange = () => { rate = +selR.value; LS.set('rate', rate); if (audio) audio.playbackRate = rate; if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  const secSegs = {}; NARR.forEach((n, i) => (secSegs[n.s] = secSegs[n.s] || []).push(i));
+  const mp3 = {};
+  function probe(sec) {
+    if (mp3[sec] !== undefined) return Promise.resolve(mp3[sec]);
+    return new Promise(res => {
+      const a = new Audio(); let done = false;
+      const fin = ok => { if (done) return; done = true; mp3[sec] = ok ? a : false; res(mp3[sec]); };
+      a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => fin(true)); a.addEventListener('error', () => fin(false)); setTimeout(() => fin(false), 2500);
+      a.src = 'audio/' + CH.id + '/s' + String(sec).padStart(2, '0') + '.mp3';
+    });
+  }
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|princess)\b/i;
+  const tier = v => /natural|neural|online/i.test(v.name) ? 4 : /premium/i.test(v.name) ? 3 : /enhanced|google/i.test(v.name) ? 2 : 1;
+  const TIER = { 4: 'Natural', 3: 'Premium', 2: 'Enhanced', 1: 'Basic' };
+  let best = 0;
+  function voices() {
+    if (!synth) return;
+    const vs = synth.getVoices().filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+    const score = v => tier(v) * 10 + (/samantha|ava|zoe|evan|nathan|allison|daniel|serena|aria|jenny|guy|andrew|emma|brian/i.test(v.name) ? 4 : 0) + (/en[-_](US|GB)/i.test(v.lang) ? 2 : 0) + (v.default ? 1 : 0);
+    vs.sort((a, b) => score(b) - score(a));
+    best = vs.length ? tier(vs[0]) : 0;
+    const saved = LS.get('voice', '');
+    selV.replaceChildren(...vs.map(v => el('option', { value: v.name }, (tier(v) > 1 ? '★ ' : '') + v.name.replace(/Microsoft |Online |\(Natural\) ?|- English.*$|\((Premium|Enhanced)\)/g, '').trim() + ' · ' + TIER[tier(v)] + ' · ' + v.lang.replace('_', '-'))));
+    if (vs.some(v => v.name === saved)) selV.value = saved;
+    const tb = $('#ptips'); if (tb) tb.classList.toggle('amber', best < 2);
+  }
+  if (synth) { voices(); synth.onvoiceschanged = voices; }
+  selV.onchange = () => { LS.set('voice', selV.value); if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  function split(t) {
+    const out = [];
+    t.replace(/([.!?]["')\]]*)\s+(?=[A-Z0-9(])/g, '$1\u0001').split('\u0001').forEach(sn => {
+      if (sn.length <= 240) return out.push(sn);
+      let b = ''; sn.replace(/([,;:])\s/g, '$1\u0001').split('\u0001').forEach(p => { if ((b + ' ' + p).length > 200 && b) { out.push(b); b = p; } else b = b ? b + ' ' + p : p; }); if (b) out.push(b);
+    });
+    const m = []; out.forEach(x => { if (m.length && (m[m.length - 1] + ' ' + x).length < 60) m[m.length - 1] += ' ' + x; else m.push(x); });
+    return m.filter(x => x.trim());
+  }
+  function mark(scroll) {
+    segs.forEach((s, i) => s.classList.toggle('now', i === cur));
+    if (cur < 0) return;
+    const sec = secs[NARR[cur].s], h = sec && sec.querySelector('h2');
+    lbl.textContent = (h ? h.textContent : 'Opening') + ' · ' + (cur + 1) + ' / ' + N;
+    if (scroll !== false) segs[cur].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    LS.set('seg.' + CH.id, cur);
+  }
+  function ui() { bPlay.textContent = playing ? '❚❚' : '▶'; bPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play'); badge.textContent = mode === 'mp3' ? 'Studio audio' : 'Browser voice'; badge.classList.toggle('s', mode === 'mp3'); selV.style.display = mode === 'mp3' ? 'none' : ''; }
+  function halt() { token++; if (audio) { audio.pause(); audio.ontimeupdate = audio.onended = null; } if (synth) synth.cancel(); }
+  function stop() { halt(); playing = false; ui(); }
+  function playFrom(i) {
+    if (i < 0 || i >= N) return stop();
+    halt(); cur = i; playing = true; mark(); const my = token, sec = NARR[i].s;
+    probe(sec).then(a => {
+      if (my !== token) return;
+      if (a) {
+        mode = 'mp3'; audio = a; ui();
+        const idx = secSegs[sec], len = idx.map(k => NARR[k].t.length), tot = len.reduce((x, y) => x + y, 0);
+        let before = 0; for (const k of idx) { if (k === i) break; before += NARR[k].t.length; }
+        a.playbackRate = rate; a.currentTime = a.duration * before / tot;
+        a.ontimeupdate = () => { let f = a.currentTime / a.duration * tot, k = 0; while (k < idx.length - 1 && f > len[k]) { f -= len[k]; k++; } if (idx[k] !== cur) { cur = idx[k]; mark(); } };
+        a.onended = () => { const nx = idx[idx.length - 1] + 1; nx < N ? playFrom(nx) : stop(); };
+        a.play().catch(() => { mp3[sec] = false; playFrom(i); });
+      } else {
+        mode = 'tts'; ui();
+        if (!synth) { lbl.textContent = 'This browser has no built-in voice. Add MP3 files to the audio folder to enable narration.'; playing = false; ui(); return; }
+        chunks = split(NARR[i].t); ci = 0; speakChunk();
+      }
+    });
+  }
+  function speakChunk() {
+    if (ci >= chunks.length) { const my2 = token, hd = /^H\d$/.test(segs[cur].tagName); return setTimeout(() => { if (my2 === token && playing) playFrom(cur + 1); }, hd ? 650 : 380); }
+    const u = new SpeechSynthesisUtterance(chunks[ci]), my = token;
+    const v = synth.getVoices().find(x => x.name === selV.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = rate; u.pitch = 1;
+    const t0 = Date.now(), fail = () => { stop(); lbl.textContent = 'The browser voice is not available here. Try another voice, or add MP3 files to the audio folder.'; };
+    u.onend = () => { if (my !== token || !playing) return; if (Date.now() - t0 < 80 && chunks[ci].length > 40) return fail(); ci++; speakChunk(); };
+    u.onerror = e => { if (my !== token) return; if (e.error === 'interrupted' || e.error === 'canceled') return; fail(); };
+    window._u = u; synth.speak(u);
+  }
+  function firstVisible() { const i = segs.findIndex(s => s.getBoundingClientRect().top > 60); return i < 0 ? 0 : i; }
+  bPlay.onclick = () => {
+    if (playing) { halt(); playing = false; ui(); return; }
+    if (cur < 0) return playFrom(firstVisible());
+    if (mode === 'mp3' || !chunks.length) return playFrom(cur);
+    playing = true; ui(); speakChunk();
+  };
+  $('#pprev').onclick = () => playFrom(Math.max(0, (cur < 0 ? firstVisible() : cur) - 1));
+  $('#pnext').onclick = () => playFrom(Math.min(N - 1, (cur < 0 ? firstVisible() : cur) + 1));
+  const tips = $('#tips'); $('#ptips').onclick = () => { tips.style.display = tips.style.display === 'block' ? 'none' : 'block'; }; $('#tipsx').onclick = () => { tips.style.display = 'none'; };
+  $('#phere').onclick = () => playFrom(firstVisible());
+  $('#pscript').onclick = () => {
+    let t = CH.title + ' — narration script\nOne block per audio file. Save each as MP3 with the file name shown and upload to the audio folder.\n';
+    Object.keys(secSegs).forEach(s => { const h = secs[s] && secs[s].querySelector('h2'); t += '\n\n===== audio/' + CH.id + '/s' + String(s).padStart(2, '0') + '.mp3 — ' + (h ? h.textContent : 'Opening') + ' =====\n\n' + secSegs[s].map(k => NARR[k].t).join('\n\n'); });
+    const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/plain' })), download: CH.id + '-narration.txt' }); document.body.append(a); a.click(); a.remove();
+  };
+  // start reading from any paragraph: hover button or double-click
+  const hov = $('#hov'); let hi = -1;
+  segs.forEach((s, i) => {
+    s.addEventListener('mouseenter', () => { hi = i; const r = s.getBoundingClientRect(); hov.style.display = 'block'; hov.style.top = (r.top + scrollY + 2) + 'px'; hov.style.left = Math.max(2, r.left + scrollX - 36) + 'px'; });
+    s.addEventListener('dblclick', e => { if (e.target.closest('.widget')) return; playFrom(i); });
+  });
+  hov.onclick = () => { if (hi >= 0) playFrom(hi); };
+  addEventListener('keydown', e => { if (e.target.matches('input,select,textarea,button')) return; if (e.code === 'Space') { e.preventDefault(); bPlay.click(); } });
+  addEventListener('beforeunload', () => { if (synth) synth.cancel(); });
+  ui();
+})();
+</script></body></html>

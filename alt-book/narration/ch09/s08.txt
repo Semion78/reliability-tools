@@ -1,0 +1,3 @@
+Where We're Headed.
+
+This chapter argued that the D F M E A must exist before the test plan and showed, at the level of a program timeline, what that looks like. Chapter 10 opens the worksheet itself: the F M E A tree from system element through function, failure mode, effect, and cause to current controls; the choice between hardware-based and functional F M E A and when to combine them; and the techniques, damage statistics, checklists and failure-mode libraries, structured creativity methods, function and fault-tree analysis, for finding failure modes exhaustively rather than relying on whoever happens to be in the room. Its worked example is a complete D F M E A worksheet for an automotive drivetrain sub-assembly, entered line by line.

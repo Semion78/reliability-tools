@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5 — What a Duty Cycle Is and Why Everything Downstream Depends on It | Designing Accelerated Reliability Tests for New Hardware</title>
+<style>:root{--bg:#0b1426;--panel:#121f3a;--panel2:#18294a;--ink:#e6ecf7;--mute:#93a3bf;--amber:#f5a524;--teal:#2dd4bf;--rose:#fb7185;--blue:#7aa2ff;--line:#263a63;--fs:18px}
+html.light{--bg:#f7f5ef;--panel:#ffffff;--panel2:#f0ede3;--ink:#1a2336;--mute:#5b6880;--amber:#b86e00;--teal:#0b8577;--rose:#c8334f;--blue:#2f55c8;--line:#dcd7c8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.7 Georgia,"Iowan Old Style","Times New Roman",serif}
+a{color:var(--teal)}button,select,input{font:inherit}
+.ui,.top,.toc,.player,.widget,table,.tick,.chips,.cards,h1,h2,h3,.kicker{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.top .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.top .ttl b{color:var(--ink)}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--teal)}.btn.on{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:600}
+.btn.amber{background:var(--amber);color:#201400;border-color:var(--amber);font-weight:700}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--amber);z-index:40;width:0}
+.wrap{display:flex;max-width:1240px;margin:0 auto}
+.toc{width:270px;flex:none;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;padding:18px 12px 120px;font-size:14px;border-right:1px solid var(--line)}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--mute);text-decoration:none;line-height:1.35;margin:2px 0}
+.toc a:hover{color:var(--ink);background:var(--panel)}.toc a.cur{color:var(--ink);background:var(--panel2);border-left:3px solid var(--amber)}
+main{flex:1;min-width:0;padding:26px 34px 170px;max-width:860px}
+.kicker{color:var(--teal);text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:700}
+h1{font-size:2.1em;line-height:1.15;margin:.2em 0 .7em}
+h2{font-size:1.45em;line-height:1.25;margin:2.2em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.12em;margin:1.6em 0 .4em;color:var(--teal)}
+p,li{margin:.7em 0}ul,ol{padding-left:1.3em}
+.seg{border-radius:6px;transition:background .2s,box-shadow .2s;scroll-margin-top:90px}
+.seg.now{background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--amber) 14%,transparent),-9px 0 0 var(--amber)}
+section.ex{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.pit{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.ex h2,section.pit h2{border:0;margin-top:.8em}section.src{font-size:.85em;color:var(--mute)}
+sup.fn a{text-decoration:none;font-family:sans-serif;font-size:.72em;background:var(--panel2);border-radius:9px;padding:1px 5px;margin-left:1px}
+.tw{overflow-x:auto;margin:1.2em 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.84em;line-height:1.45}
+th{background:var(--panel2);color:var(--teal);text-align:left;padding:10px 12px;font-size:.9em;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tr:hover td{background:color-mix(in srgb,var(--teal) 6%,transparent)}
+td:first-child{font-weight:600}
+.formula{font-family:"Cambria Math",Cambria,Georgia,serif;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 18px;margin:1em 0;overflow-x:auto;font-size:1.02em}
+.note{font-family:sans-serif;font-size:.8em;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:.8em 0}
+.widget{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:1.6em 0;font-size:15px;line-height:1.5}
+.widget .wt{font-weight:700;font-size:1.02em;margin-bottom:2px}.widget .wh{color:var(--mute);font-size:.88em;margin-bottom:10px}
+.wt:before{content:"◆ ";color:var(--amber)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sl{display:grid;grid-template-columns:minmax(120px,210px) 1fr 96px;gap:10px;align-items:center;margin:6px 0;font-size:.9em}
+.sl b{color:var(--amber);text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=number],select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.chartbox{position:relative}.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.grid{stroke:var(--line);stroke-width:1}.tick{fill:var(--mute);font-size:11px}.axl{fill:var(--mute);font-size:12px}.bandl{font-size:11px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:260px;display:none;z-index:5;box-shadow:0 6px 20px #0006}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.5em;color:var(--amber);font-variant-numeric:tabular-nums;line-height:1.2}.stat span{color:var(--mute);font-size:.82em}
+.stat.t b{color:var(--teal)}.stat.r b{color:var(--rose)}
+.bars .br{display:grid;grid-template-columns:minmax(110px,200px) 1fr minmax(90px,auto);gap:10px;align-items:center;margin:5px 0;font-size:.88em}
+.bars .trk{height:16px;background:var(--bg);border-radius:8px;overflow:hidden}.bars .fill{height:100%;border-radius:8px;transition:width .3s}
+.bars .v{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-size:.9em;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--teal)}.card.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.card .n{font-size:.75em;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.card h4{margin:.2em 0;font-size:1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 11px;font-size:.84em;cursor:pointer}
+.chip.on{border-color:var(--amber);color:var(--amber)}.chip.ok{border-color:var(--teal);color:var(--teal)}.chip.bad{border-color:var(--rose);color:var(--rose)}.chip.off{opacity:.35}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92em;min-height:44px}
+.out b{color:var(--amber)}.warn{color:var(--rose)}.good{color:var(--teal)}
+.defs span.ph{border-bottom:2px dashed var(--teal);cursor:pointer;padding:0 2px;border-radius:4px}.defs span.ph.on{background:var(--amber);color:#201400;border-color:var(--amber)}
+.dots{display:grid;gap:5px;max-width:330px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}.dots i.a{background:var(--amber)}.dots i.t{background:var(--teal)}
+.hoq td,.hoq th{text-align:center;padding:6px 4px;font-size:.8em}.hoq td:first-child,.hoq th:first-child{text-align:left}
+.hoq td.c{cursor:pointer;font-weight:700;user-select:none}.hoq td.c9{background:color-mix(in srgb,var(--amber) 45%,transparent)}.hoq td.c3{background:color-mix(in srgb,var(--amber) 22%,transparent)}.hoq td.c1{background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.hoq tr.tot td{font-weight:700;color:var(--teal);border-top:2px solid var(--teal)}
+details.tree{margin:4px 0 4px 16px;border-left:2px solid var(--line);padding-left:10px}details.tree summary{cursor:pointer}details.tree .lv{font-size:.72em;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.pd{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;align-items:stretch}.pd .bx{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.pd .bx h5{margin:0 0 6px;font-size:.78em;text-transform:uppercase;letter-spacing:.08em;color:var(--teal)}
+.pd .mid{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border:2px solid var(--amber);min-height:80px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.player .pp{width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}.player .lbl{flex:1;min-width:140px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player select{max-width:190px;font-size:13px}.badge{border:1px solid var(--teal);color:var(--teal);border-radius:12px;padding:2px 9px;font-size:12px}.badge.s{border-color:var(--amber);color:var(--amber)}
+#hov{position:absolute;display:none;z-index:20;width:28px;height:28px;border-radius:50%;padding:0;font-size:12px}
+.navf{display:flex;justify-content:space-between;gap:10px;margin-top:3em;font-family:sans-serif}
+@media(max-width:900px){.toc{position:fixed;left:0;top:48px;background:var(--bg);z-index:25;transform:translateX(-100%);transition:transform .2s}.toc.open{transform:none}main{padding:18px 16px 190px}.pd{grid-template-columns:1fr}.sl{grid-template-columns:1fr 1fr 80px}}
+@media print{.top,.toc,.player,#bar,#hov{display:none}body{background:#fff;color:#000}}
+
+#tips{display:none;position:fixed;right:14px;bottom:76px;z-index:36;width:min(460px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 40px #0008}#tips p{margin:.5em 0}
+</style></head><body>
+<div id="bar"></div>
+<header class="top"><button class="btn" id="menu" aria-label="Contents">☰</button><a class="btn" href="index.html">Library</a>
+<span class="ttl"><b>Chapter 5</b> · What a Duty Cycle Is and Why Everything Downstream Depends on It</span>
+<button class="btn" id="fminus" aria-label="Smaller text">A−</button><button class="btn" id="fplus" aria-label="Larger text">A+</button><button class="btn" id="theme" aria-label="Light or dark">◐</button></header>
+<div class="wrap"><nav class="toc" aria-label="Sections"></nav><main>
+<div class="kicker">Part II · Duty Cycle Development</div><h1>Chapter 5 — What a Duty Cycle Is and Why Everything Downstream Depends on It</h1>
+<section id="s0" class="">
+</section>
+<section id="s1" class="">
+<h2 class="seg " >From Noise Factors to Numbers</h2>
+<p class="seg " >Chapter 4 ended with a P-diagram for an industrial gearbox and a list of noise factors it could not fully control: torque spikes from the driven load, ambient temperature swings, contamination ingress, lubricant degradation, manufacturing variation, installation misalignment. That list was qualitative — it said <em>these things vary</em>, not <em>by how much, how often, or for how long</em>.</p>
+<p class="seg " >Part II exists to close that gap. A duty cycle is the answer to the question a P-diagram can only ask: given everything the design has to survive, what does "survive" actually mean in numbers a test lab, a life-stress model, and a DFMEA occurrence rating can all use? This chapter defines what a duty cycle is, establishes the non-negotiable rule that a specified life must be expressed in the duty cycle's own units rather than generic hours, and shows — through a fully worked example — what happens when a design team defines a duty cycle from a single "average" assumption instead of the real distribution of how customers actually use the product.</p>
+</section>
+<section id="s2" class="">
+<h2 class="seg " >5.1 Duty Cycle, Defined</h2>
+<p class="seg " >Kurt Munson's HBM Prenscia tutorial on accelerating physical validation gives the definition this book uses throughout: a <strong>duty cycle</strong> — also called a <strong>mission profile</strong> or a <strong>durability schedule</strong> — is the set of loading events representative of the real usage environment a product will actually experience. It is described as critical to understanding durability, and it is explicitly <em>not</em> whatever loading condition happens to be convenient to reproduce in a lab.</p>
+<p class="seg " >That last point is worth dwelling on, because it is the single most common way duty cycles go wrong in practice. A test lab has a shaker table rated for a certain force, a thermal chamber with a certain ramp rate, a load frame with a certain stroke length. It is tempting — often unconsciously — to let the duty cycle definition drift toward "what the lab can easily run" rather than "what the customer actually does." A duty cycle defined this way will produce a perfectly repeatable, perfectly documented test that verifies nothing about field performance, because the loading events it reproduces were chosen for lab convenience, not because they represent the real usage environment.</p>
+<p class="seg " >A duty cycle is not a single number. It is a <em>set</em> of loading events — which is already a hint that a duty cycle built from one "typical" or "average" condition is, by definition, an incomplete duty cycle. Section 5.4's real-world example makes this concrete with a case where an "average" assumption looked reasonable, was internally consistent, and still under-predicted field failures by a wide margin because it collapsed a distribution of real usage into a single point.</p>
+</section>
+<section id="s3" class="">
+<h2 class="seg " >5.2 Specify Life in the Duty Cycle's Own Units — Never in Raw Hours Alone</h2>
+<p class="seg " >O'Connor and Kleyner make a deceptively simple point in their treatment of stating a reliability requirement (§17.6.3) that has large downstream consequences: <strong>specified life parameters must clearly state the life characteristic</strong>, and for many products, a number of hours by itself is not a usable life characteristic at all. Their examples are direct: the life of a switch, a sequence valve, or a data recorder cannot be usefully stated merely as a number of hours. The life must instead be related to the duty cycle — for a switch, that means switch reversals and the frequency at which they occur; for a sequence valve, sequencing operations and their frequency; for a data recorder, the anticipated operating cycles on record, playback, and switch on/off.</p>
+<p class="seg " >The general principle behind these three examples is that the life parameter should be stated as whatever time-dependent function actually drives damage — distance travelled, switching cycles, load reversals — or, if it is stated as a time, it must come with an explicit, stipulated operating cycle attached to that time. A number of hours with no operating cycle attached is not a specification; it is a placeholder that looks like a specification.</p>
+<p class="seg " >This is not a new idea in this book — Chapter 2's ECU example already showed the danger of assuming 24 operating-hours-per-day when the real duty cycle was closer to 400 hours per year, a roughly 22-fold difference in the implied operating-hour failure rate. What §17.6.3 adds is the more general form of that lesson: for many products the correct unit of life is not hours at all. A washing machine motor's life is naturally expressed in wash cycles, not operating hours. A relay's life is naturally expressed in switching operations. A gearbox's life, from Chapter 4, could be expressed in output-shaft revolutions or in load-reversal cycles depending on which failure mechanism (wear vs. fatigue) actually governs. Choosing the right unit is itself a duty-cycle decision, and it has to be made before any acceleration factor or DFMEA occurrence rating can be computed, because both of those depend on knowing what "one cycle" of stress actually means for the product in question.</p>
+<div class="seg widget" data-w="units"></div>
+</section>
+<section id="s4" class="">
+<h2 class="seg " >5.3 The Rule of Ten, Applied to a Duty-Cycle Error Specifically</h2>
+<p class="seg " >Chapter 1 introduced the Rule of Ten as the economic argument for the entire book: the cost of correcting a defect rises roughly an order of magnitude with every program phase it survives into. A wrong duty cycle is one of the most dangerous categories of defect the Rule of Ten describes, because unlike a resistor tolerance error — which is visible the moment someone checks the part against the requirement — a duty-cycle error is invisible by construction. It does not show up as a failed test. It shows up as a <em>passed</em> test that told you nothing, because every acceleration factor computed from a life-stress model (Part IV) and every occurrence rating assigned in a DFMEA (Part III) is only as correct as the duty cycle it was calculated against.</p>
+<p class="seg " >Concretely: an acceleration factor converts a short, high-stress lab test into an equivalent amount of field life, using a life-stress relationship (Arrhenius, Coffin-Manson, and similar models covered in Part IV) whose inputs include the field stress level and the field duty cycle. If the duty cycle used in that calculation understates real field usage — as an "average" assumption tends to do whenever real usage has a meaningful heavy-use tail — every acceleration factor computed downstream inherits that understatement silently. The test report will show a clean pass, a defensible-looking acceleration factor, and a calculated equivalent field life that is actually optimistic. Nobody along that chain did anything wrong at the arithmetic level; the error was seeded once, at the duty-cycle stage, and then propagated with full statistical rigor through every later calculation. This is precisely the failure pattern Chapter 1 warned about: a test executed flawlessly that tells you nothing useful, because the input to it was wrong several steps earlier.</p>
+<p class="seg " >The same logic applies to DFMEA occurrence ratings (Part III, Chapter 11 onward). An occurrence rating is a judgment about how often a failure cause actually happens in the field, and that judgment is implicitly a duty-cycle judgment — how often does the stress event that triggers the cause actually occur, at what magnitude, for what fraction of the customer population? A DFMEA built against an "average" duty cycle will systematically under-rate occurrence for any failure cause that is driven disproportionately by the usage tail, which is exactly the mechanism behind this chapter's real-world example below.</p>
+</section>
+<section id="s5" class="ex">
+<h2 class="seg " >Real-World Example: Consumer Appliance — A Washing Machine Motor Duty Cycle Built From an Average Assumption</h2>
+<h3 class="seg " >The scenario</h3>
+<p class="seg " >A washing machine manufacturer needs to estimate warranty cost for a motor whose dominant failure mechanism is fatigue driven by the mechanical load the motor sees during the spin cycle — averaging roughly 100 cycles of use in the product's first year. The motor was designed and validated against a single representative load condition intended to capture "typical" customer usage: a wash load somewhere in the middle of the range the machine is rated to carry.</p>
+<p class="seg " >This is precisely the failure pattern Section 5.1 warned about. A single representative test load is not a duty cycle — it is a convenient stand-in for one, and the manufacturer's own field-facing question exposes the gap immediately: <em>which load size should actually be used to predict warranty returns</em>, when real customers do not all load the machine the same way?</p>
+<h3 class="seg " >Building the real duty cycle: a customer usage survey</h3>
+<p class="seg " >To answer that question honestly, the manufacturer conducted a survey of a representative sample of customers, recording the actual maximum load size placed into their machines. The resulting distribution looked nothing like a single point estimate:</p>
+<div class="seg tw" ><table><tr><th>Maximum load (kg)</th><th>Percent of users</th><th>Cumulative percent</th></tr><tr><td>2</td><td>4%</td><td>4%</td></tr><tr><td>3</td><td>42%</td><td>46%</td></tr><tr><td>4</td><td>40%</td><td>86%</td></tr><tr><td>5</td><td>12%</td><td>98%</td></tr><tr><td>6</td><td>1.7%</td><td>99.7%</td></tr></table></div>
+<p class="seg " >This distribution was fitted to a lognormal model with μ = 1.12 and σ = 0.243. Two things are worth noticing immediately. First, the bulk of customers — 86% — load the machine at 4 kg or below, which is exactly the range a designer choosing a single "typical" test load would naturally have picked. Second, a real tail exists above that range: roughly 14% of customers routinely load the machine at 5 kg or more, and the tail extends up to and beyond the machine's stated maximum allowable load of 6 kg. A duty cycle built from the median or modal customer alone — the design team's original "typical load" assumption — silently discards that entire tail.</p>
+<h3 class="seg " >Why the tail matters: load-life data at each load level</h3>
+<p class="seg " >The next step was to characterize how motor life actually depends on load. Representative motor samples were tested to failure at five different load levels, and Weibull analysis was used to determine the percentage of the population failing by 100 cycles — the roughly one-year usage mark — at each load:</p>
+<div class="seg tw" ><table><tr><th>Maximum load (kg)</th><th>Percent failed by 100 cycles</th></tr><tr><td>4</td><td>2.73%</td></tr><tr><td>5</td><td>10.32%</td></tr><tr><td>6</td><td>20.6%</td></tr><tr><td>7</td><td>32.0%</td></tr><tr><td>9</td><td>54.6%</td></tr></table></div>
+<div class="seg widget" data-w="survey"></div>
+<p class="seg " >This table is the quantitative heart of the pitfall this chapter is built around. Moving from a 4 kg load to a 6 kg load — a 50% increase in load, well within the range real customers actually use — increases the one-year failure percentage by a factor of nearly 8, from 2.73% to 20.6%. A duty cycle that represents "typical" usage with a single 4 kg test point would predict a warranty failure rate roughly an order of magnitude lower than what the heavy-load tail of the customer population actually experiences. The design was not under-engineered against its own test condition; it was under-tested against the real spread of customer usage, in exactly the same way Chapter 4's gearbox was under-tested against noise factors nobody had written down.</p>
+<h3 class="seg " >Combining the two distributions: load-strength interference</h3>
+<p class="seg " >To turn this into an actual warranty-cost estimate rather than a qualitative warning, the manufacturer treated the problem as a load-strength interference calculation: the <em>load</em> the customer applies is itself a random variable (the lognormal distribution from the usage survey), and the motor's <em>strength</em> — its capacity to survive that load for a given number of cycles — is also a random variable, fitted here to a three-parameter Weibull distribution with β = 1.69, η = 6.67, and γ = 3.2 from the fatigue test data. Warranty failures occur whenever a customer's applied load, sampled from the usage distribution, exceeds the motor's strength, sampled from the capability distribution, for a given unit.</p>
+<p class="seg " >Because neither distribution is normal, there is no closed-form solution for the overlap area between the two curves, so the manufacturer used Monte Carlo simulation — 10,000 simulated units, each with an independently sampled customer load and an independently sampled motor strength — to estimate the fraction of cases where load exceeded strength. The result: approximately <strong>1.2%</strong> of the population was expected to fail from this mechanism during the warranty period, a figure the manufacturer used directly to size the warranty reserve.</p>
+<div class="seg widget" data-w="interference"></div>
+<p class="seg " >The essential lesson is procedural, not just numerical: <strong>1.2% is a defensible answer, and a single-average-load test could never have produced it.</strong> A single test point produces a pass/fail result at one condition; it cannot produce a population failure percentage, because a population failure percentage requires knowing the full shape of both the usage distribution and the capability distribution, not just their central tendencies.</p>
+<h3 class="seg " >The multi-modal wash-cycle dimension the load survey alone does not capture</h3>
+<p class="seg " >The load-size survey above already shows why an average assumption fails even along a single dimension of usage — how much a customer loads the machine. A full duty cycle for a washing machine motor has a second dimension the load survey by itself does not resolve: which <em>wash program</em> the customer selects. A delicate cycle, a normal cycle, a heavy-duty cycle, and a spin-only cycle do not just differ in duration — they differ in spin speed, peak spin RPM ramp rate, and the mechanical shock loading imposed as an unbalanced load is detected and corrected. A customer who consistently selects the heavy-duty cycle is not just applying a heavier load in the load-size sense measured by the survey; that customer's motor experiences a systematically different loading <em>event</em> at every cycle, with its own stress magnitude and its own frequency of occurrence.</p>
+<p class="seg " >This second dimension is a natural extension of the same lesson rather than a literal continuation of the cited load-strength case above, and it is worth flagging as exactly that: the customer usage survey and Weibull-fatigue analysis are drawn directly from the cited source's Example 5.3; the wash-program dimension is added here because it is the concrete, product-specific illustration of the outline's "delicate vs. heavy-duty vs. spin-only" blind spot, and it shows that even a properly distribution-based duty cycle (the load-strength model above) can still be built on an incomplete population if it quietly collapses a second, genuinely multi-modal usage variable — program selection — into the same single load distribution used for every program. A rigorous duty cycle for this motor would treat wash-program selection as its own categorical variable, with its own load distribution, spin profile, and frequency of selection, rather than blending all programs into one aggregate load-size survey.</p>
+<h3 class="seg " >Outcome</h3>
+<p class="seg " >The corrected approach — survey-based load distribution, test-based capability distribution, and a load-strength interference calculation — gave the manufacturer a defensible 1.2% warranty failure estimate instead of a single-point test result that would have implied near-zero failures. The deeper organizational lesson is the one this chapter is built around: the manufacturer only got to a correct answer because someone asked <em>which load size should be used</em> instead of accepting the design team's original single-load assumption. That question is precisely the discipline Section 5.1's definition demands — a duty cycle is a set of loading events representative of real usage, not whichever single condition looked reasonable at the design review.</p>
+</section>
+<section id="s6" class="pit">
+<h2 class="seg " >Common Pitfalls</h2>
+<p class="seg " ><strong>Collapsing a multi-modal usage population into one "average" profile.</strong> The washing machine example shows this at two levels simultaneously: within a single usage dimension (load size), where an "average" 4 kg assumption discarded a tail that fails at nearly 8 times the rate; and across usage modes (wash-program selection), where blending delicate, normal, heavy-duty, and spin-only cycles into one aggregate load figure hides the fact that each program is really its own loading event with its own frequency and severity. Whenever real customers can be segmented into meaningfully different usage patterns — light users vs. heavy users, one operating mode vs. another, one climate vs. another — a single averaged duty cycle is a modeling shortcut that quietly deletes the segments that usually matter most.</p>
+<p class="seg " ><strong>Ignoring the tail — the 90th–98th percentile heavy user.</strong> In the load-survey data above, the top few percent of users (5–6 kg loads and beyond) are a small fraction of the population by count but, because failure percentage rises steeply with load, they are frequently the fraction that drives most of the actual warranty cost. This is a general pattern, not specific to washing machines: warranty and field-failure data across many product categories are disproportionately generated by a usage tail that a "typical customer" duty cycle never represents. A duty cycle exercise that reports only a mean or median usage value, without characterizing the distribution's tail, is very likely under-stating the failure rate the field will actually see — which is exactly the silent, downstream error Section 5.3 described in terms of acceleration factors and occurrence ratings.</p>
+</section>
+<section id="s7" class="">
+<h2 class="seg " >Where We're Headed</h2>
+<p class="seg " >The washing machine example depended on two pieces of data the manufacturer had to go get: a customer usage survey and a set of load-life fatigue tests. Chapter 6 addresses the general problem those two data-gathering efforts represent — how a design team actually collects the data a real duty cycle requires, covering field instrumentation and data-logging campaigns, road-load-style acquisition of vibration spectra, and the rainflow-counting techniques used to turn raw time-history data into a usable load spectrum. Chapter 7 then addresses the harder case this chapter's example was fortunate to avoid: what to do when, as is common for a genuinely new design, no field or survey data exists yet at all.</p>
+</section>
+<section id="s8" class="src">
+<h2>Sources</h2>
+<ol><li id="src-1">Munson, K., HBM Prenscia, <em>Methods for Accelerating Physical Validation</em>, Tutorial 2 — duty cycle definition ("set of loading events representative of the real usage environment"; mission profile / durability schedule terminology).</li><li id="src-2">O'Connor, P.D.T. &amp; Kleyner, A., <em>Practical Reliability Engineering</em>, §17.6.3 — stating the reliability requirement; specified life parameters tied to duty-cycle units (switch reversals, sequencing operations, record/playback/switch-on-off cycles) rather than raw hours.</li><li id="src-3">O'Connor &amp; Kleyner, <em>Practical Reliability Engineering</em>, Chapter 5, Example 5.3 (Load–Strength Interference) — washing machine motor case: customer load survey (Table 5.3), load-vs-life Weibull fatigue data (Table 5.4), lognormal load distribution (μ = 1.12, σ = 0.243), three-parameter Weibull strength distribution (β = 1.69, η = 6.67, γ = 3.2), and Monte Carlo load-strength interference simulation (1.2% warranty failure estimate).</li><li id="src-4">Chapter 1 of this book — the Rule of Ten (Bertsche, Fig. 1.5) and its application to the cost of a downstream discovery vs. an early one, extended here specifically to duty-cycle errors and their propagation into acceleration factors and DFMEA occurrence ratings.</li><li id="src-5">Chapter 2 of this book — the ECU operating-hours example, illustrating the same "assumed usage intensity vs. real usage intensity" error this chapter generalizes to non-hour duty-cycle units.</li><li id="src-6">Chapter 4 of this book — the P-diagram's noise-factor list, which this chapter's opening frames as the qualitative input that Part II converts into a quantified duty cycle.</li></ol>
+</section>
+<div class="navf"><a class="btn" href="chapter-04.html">← Chapter 4</a><a class="btn" href="chapter-06.html">Chapter 6 →</a></div>
+</main></div>
+<div id="tips" class="ui" role="dialog" aria-label="Getting a more natural voice"><button class="btn" id="tipsx" style="float:right">Close</button>
+<b>Getting a more natural voice</b><p>The player uses the voices installed in your browser, best first. Voices marked ★ sound much closer to a human reader than Basic ones.</p>
+<p><b>Mac.</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Under English, download a voice marked Premium or Enhanced (Ava, Zoe, Evan, Nathan, Allison, Samantha, Daniel, Serena). Quit and reopen the browser, then choose it in the voice list.</p>
+<p><b>iPhone / iPad.</b> Settings → Accessibility → Spoken Content → Voices → English, download a Premium or Enhanced voice, then reload this page.</p>
+<p><b>Microsoft Edge</b> (Mac or Windows) includes free Natural voices such as Aria, Jenny, Guy and Andrew, with nothing to install. They need an internet connection.</p>
+<p><b>Chrome.</b> The Google voices are a step above Basic; downloaded Mac voices also appear here.</p>
+<p>If a ★ voice still sounds rushed, set the speed to 0.9×.</p></div>
+<button class="btn amber" id="hov" title="Read aloud from here" aria-label="Read aloud from here">▶</button>
+<div class="player ui" role="region" aria-label="Audio narration">
+<button class="btn" id="pprev" aria-label="Previous passage">⏮</button><button class="btn amber pp" id="pp" aria-label="Play">▶</button><button class="btn" id="pnext" aria-label="Next passage">⏭</button>
+<span class="lbl" id="plbl">Listen to this chapter — formulas and figures are described in words</span>
+<span class="badge" id="pbadge">Browser voice</span>
+<select id="prate" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+<select id="pvoice" aria-label="Voice"></select><button class="btn" id="ptips" title="How to get a more natural voice">Better voice</button>
+<button class="btn" id="phere" title="Start reading at the passage on screen">Read from here</button><button class="btn" id="pscript" title="Download the narration script for studio text-to-speech">Script</button></div>
+<script>const CH={"id": "ch05", "title": "Chapter 5 \u2014 What a Duty Cycle Is and Why Everything Downstream Depends on It"};const NARR=[{"s": 1, "t": "From Noise Factors to Numbers."}, {"s": 1, "t": "Chapter 4 ended with a P-diagram for an industrial gearbox and a list of noise factors it could not fully control: torque spikes from the driven load, ambient temperature swings, contamination ingress, lubricant degradation, manufacturing variation, installation misalignment. That list was qualitative, it said these things vary, not by how much, how often, or for how long."}, {"s": 1, "t": "Part II exists to close that gap. A duty cycle is the answer to the question a P-diagram can only ask: given everything the design has to survive, what does survive actually mean in numbers a test lab, a life-stress model, and a D F M E A occurrence rating can all use? This chapter defines what a duty cycle is, establishes the non-negotiable rule that a specified life must be expressed in the duty cycle's own units rather than generic hours, and shows, through a fully worked example, what happens when a design team defines a duty cycle from a single average assumption instead of the real distribution of how customers actually use the product."}, {"s": 2, "t": "Section 5.1. Duty Cycle, Defined."}, {"s": 2, "t": "Kurt Munson's HBM Prenscia tutorial on accelerating physical validation gives the definition this book uses throughout: a duty cycle, also called a mission profile or a durability schedule, is the set of loading events representative of the real usage environment a product will actually experience. It is described as critical to understanding durability, and it is explicitly not whatever loading condition happens to be convenient to reproduce in a lab."}, {"s": 2, "t": "That last point is worth dwelling on, because it is the single most common way duty cycles go wrong in practice. A test lab has a shaker table rated for a certain force, a thermal chamber with a certain ramp rate, a load frame with a certain stroke length. It is tempting, often unconsciously, to let the duty cycle definition drift toward what the lab can easily run rather than what the customer actually does. A duty cycle defined this way will produce a perfectly repeatable, perfectly documented test that verifies nothing about field performance, because the loading events it reproduces were chosen for lab convenience, not because they represent the real usage environment."}, {"s": 2, "t": "A duty cycle is not a single number. It is a set of loading events, which is already a hint that a duty cycle built from one typical or average condition is, by definition, an incomplete duty cycle. Section 5.4's real-world example makes this concrete with a case where an average assumption looked reasonable, was internally consistent, and still under-predicted field failures by a wide margin because it collapsed a distribution of real usage into a single point."}, {"s": 3, "t": "Section 5.2. Specify Life in the Duty Cycle's Own Units, Never in Raw Hours Alone."}, {"s": 3, "t": "O'Connor and Kleyner make a deceptively simple point in their treatment of stating a reliability requirement (section 17.6.3) that has large downstream consequences: specified life parameters must clearly state the life characteristic, and for many products, a number of hours by itself is not a usable life characteristic at all. Their examples are direct: the life of a switch, a sequence valve, or a data recorder cannot be usefully stated merely as a number of hours. The life must instead be related to the duty cycle, for a switch, that means switch reversals and the frequency at which they occur; for a sequence valve, sequencing operations and their frequency; for a data recorder, the anticipated operating cycles on record, playback, and switch on or off."}, {"s": 3, "t": "The general principle behind these three examples is that the life parameter should be stated as whatever time-dependent function actually drives damage, distance travelled, switching cycles, load reversals, or, if it is stated as a time, it must come with an explicit, stipulated operating cycle attached to that time. A number of hours with no operating cycle attached is not a specification; it is a placeholder that looks like a specification."}, {"s": 3, "t": "This is not a new idea in this book, Chapter 2's E C U example already showed the danger of assuming 24 operating-hours-per-day when the real duty cycle was closer to 400 hours per year, a roughly 22-fold difference in the implied operating-hour failure rate. What section 17.6.3 adds is the more general form of that lesson: for many products the correct unit of life is not hours at all. A washing machine motor's life is naturally expressed in wash cycles, not operating hours. A relay's life is naturally expressed in switching operations. A gearbox's life, from Chapter 4, could be expressed in output-shaft revolutions or in load-reversal cycles depending on which failure mechanism (wear versus fatigue) actually governs. Choosing the right unit is itself a duty-cycle decision, and it has to be made before any acceleration factor or D F M E A occurrence rating can be computed, because both of those depend on knowing what one cycle of stress actually means for the product in question."}, {"s": 3, "t": "Interactive figure. Six product cards: a switch, a sequence valve, a data recorder, a washing machine motor, a relay and a gearbox. Tapping a card shows the unit its life should be stated in, instead of hours."}, {"s": 4, "t": "Section 5.3. The Rule of Ten, Applied to a Duty-Cycle Error Specifically."}, {"s": 4, "t": "Chapter 1 introduced the Rule of Ten as the economic argument for the entire book: the cost of correcting a defect rises roughly an order of magnitude with every program phase it survives into. A wrong duty cycle is one of the most dangerous categories of defect the Rule of Ten describes, because unlike a resistor tolerance error, which is visible the moment someone checks the part against the requirement, a duty-cycle error is invisible by construction. It does not show up as a failed test. It shows up as a passed test that told you nothing, because every acceleration factor computed from a life-stress model (Part IV) and every occurrence rating assigned in a D F M E A (Part III) is only as correct as the duty cycle it was calculated against."}, {"s": 4, "t": "Concretely: an acceleration factor converts a short, high-stress lab test into an equivalent amount of field life, using a life-stress relationship (Arrhenius, Coffin-Manson, and similar models covered in Part IV) whose inputs include the field stress level and the field duty cycle. If the duty cycle used in that calculation understates real field usage, as an average assumption tends to do whenever real usage has a meaningful heavy-use tail, every acceleration factor computed downstream inherits that understatement silently. The test report will show a clean pass, a defensible-looking acceleration factor, and a calculated equivalent field life that is actually optimistic. Nobody along that chain did anything wrong at the arithmetic level; the error was seeded once, at the duty-cycle stage, and then propagated with full statistical rigor through every later calculation. This is precisely the failure pattern Chapter 1 warned about: a test executed flawlessly that tells you nothing useful, because the input to it was wrong several steps earlier."}, {"s": 4, "t": "The same logic applies to D F M E A occurrence ratings (Part III, Chapter 11 onward). An occurrence rating is a judgment about how often a failure cause actually happens in the field, and that judgment is implicitly a duty-cycle judgment, how often does the stress event that triggers the cause actually occur, at what magnitude, for what fraction of the customer population? A D F M E A built against an average duty cycle will systematically under-rate occurrence for any failure cause that is driven disproportionately by the usage tail, which is exactly the mechanism behind this chapter's real-world example below."}, {"s": 5, "t": "Real-World Example: Consumer Appliance, A Washing Machine Motor Duty Cycle Built From an Average Assumption."}, {"s": 5, "t": "The scenario."}, {"s": 5, "t": "A washing machine manufacturer needs to estimate warranty cost for a motor whose dominant failure mechanism is fatigue driven by the mechanical load the motor sees during the spin cycle, averaging roughly 100 cycles of use in the product's first year. The motor was designed and validated against a single representative load condition intended to capture typical customer usage: a wash load somewhere in the middle of the range the machine is rated to carry."}, {"s": 5, "t": "This is precisely the failure pattern Section 5.1 warned about. A single representative test load is not a duty cycle, it is a convenient stand-in for one, and the manufacturer's own field-facing question exposes the gap immediately: which load size should actually be used to predict warranty returns, when real customers do not all load the machine the same way?"}, {"s": 5, "t": "Building the real duty cycle: a customer usage survey."}, {"s": 5, "t": "To answer that question honestly, the manufacturer conducted a survey of a representative sample of customers, recording the actual maximum load size placed into their machines. The resulting distribution looked nothing like a single point estimate:"}, {"s": 5, "t": "The survey table. Four percent of users load at most 2 kilograms. Forty-two percent load 3 kilograms, bringing the cumulative share to 46 percent. Forty percent load 4 kilograms, cumulative 86 percent. Twelve percent load 5 kilograms, cumulative 98 percent. And 1.7 percent load 6 kilograms, cumulative 99.7 percent."}, {"s": 5, "t": "This distribution was fitted to a lognormal model with mu equals 1.12 and sigma equals 0.243. Two things are worth noticing immediately. First, the bulk of customers, 86 percent, load the machine at 4 kilograms or below, which is exactly the range a designer choosing a single typical test load would naturally have picked. Second, a real tail exists above that range: roughly 14 percent of customers routinely load the machine at 5 kilograms or more, and the tail extends up to and beyond the machine's stated maximum allowable load of 6 kilograms. A duty cycle built from the median or modal customer alone, the design team's original typical load assumption, silently discards that entire tail."}, {"s": 5, "t": "Why the tail matters: load-life data at each load level."}, {"s": 5, "t": "The next step was to characterize how motor life actually depends on load. Representative motor samples were tested to failure at five different load levels, and Weibull analysis was used to determine the percentage of the population failing by 100 cycles, the roughly one-year usage mark, at each load:"}, {"s": 5, "t": "The load-life table: the percentage of motors failed by 100 cycles at each load. At 4 kilograms, 2.73 percent. At 5 kilograms, 10.32 percent. At 6 kilograms, 20.6 percent. At 7 kilograms, 32 percent. At 9 kilograms, 54.6 percent."}, {"s": 5, "t": "Interactive figure. Two things are drawn against load size in kilograms. Bars show the share of customers at each load, from the survey: a tall cluster at 3 and 4 kilograms and a short tail at 5 and 6. A rising curve shows the percentage of motors that fail within 100 cycles at each load: under 3 percent at 4 kilograms, about 10 percent at 5, about 21 percent at 6, and over half at 9. A slider chooses a single test load. At the typical 4 kilograms, the readout shows that 14 percent of customers load more than the test did, and that the failure rate at the rated maximum of 6 kilograms is nearly eight times the rate at the test point."}, {"s": 5, "t": "This table is the quantitative heart of the pitfall this chapter is built around. Moving from a 4 kilograms load to a 6 kilograms load, a 50 percent increase in load, well within the range real customers actually use, increases the one-year failure percentage by a factor of nearly 8, from 2.73 percent to 20.6 percent. A duty cycle that represents typical usage with a single 4 kilograms test point would predict a warranty failure rate roughly an order of magnitude lower than what the heavy-load tail of the customer population actually experiences. The design was not under-engineered against its own test condition; it was under-tested against the real spread of customer usage, in exactly the same way Chapter 4's gearbox was under-tested against noise factors nobody had written down."}, {"s": 5, "t": "Combining the two distributions: load-strength interference."}, {"s": 5, "t": "To turn this into an actual warranty-cost estimate rather than a qualitative warning, the manufacturer treated the problem as a load-strength interference calculation: the load the customer applies is itself a random variable (the lognormal distribution from the usage survey), and the motor's strength, its capacity to survive that load for a given number of cycles, is also a random variable, fitted here to a three-parameter Weibull distribution with beta equals 1.69, eta equals 6.67, and gamma equals 3.2 from the fatigue test data. Warranty failures occur whenever a customer's applied load, sampled from the usage distribution, exceeds the motor's strength, sampled from the capability distribution, for a given unit."}, {"s": 5, "t": "Because neither distribution is normal, there is no closed-form solution for the overlap area between the two curves, so the manufacturer used Monte Carlo simulation, 10,000 simulated units, each with an independently sampled customer load and an independently sampled motor strength, to estimate the fraction of cases where load exceeded strength. The result: approximately 1.2 percent of the population was expected to fail from this mechanism during the warranty period, a figure the manufacturer used directly to size the warranty reserve."}, {"s": 5, "t": "Interactive figure. Two probability curves on one load axis in kilograms. The load curve, from the customer survey, is a narrow hump peaking near 3 kilograms. The strength curve, from the fatigue tests, starts at 3.2 kilograms and spreads far to the right, peaking around 7. The two overlap only in a small region between about 3.2 and 5 kilograms. A unit fails when a customer's load, drawn from the first curve, exceeds that motor's strength, drawn from the second. With the chapter's values the calculated overlap is about 1.2 percent. A button runs the ten-thousand-unit Monte Carlo simulation, and sliders shift the customer loads heavier or make the motor stronger to show how sensitive the warranty figure is."}, {"s": 5, "t": "The essential lesson is procedural, not just numerical: 1.2 percent is a defensible answer, and a single-average-load test could never have produced it. A single test point produces a pass or fail result at one condition; it cannot produce a population failure percentage, because a population failure percentage requires knowing the full shape of both the usage distribution and the capability distribution, not just their central tendencies."}, {"s": 5, "t": "The multi-modal wash-cycle dimension the load survey alone does not capture."}, {"s": 5, "t": "The load-size survey above already shows why an average assumption fails even along a single dimension of usage, how much a customer loads the machine. A full duty cycle for a washing machine motor has a second dimension the load survey by itself does not resolve: which wash program the customer selects. A delicate cycle, a normal cycle, a heavy-duty cycle, and a spin-only cycle do not just differ in duration, they differ in spin speed, peak spin RPM ramp rate, and the mechanical shock loading imposed as an unbalanced load is detected and corrected. A customer who consistently selects the heavy-duty cycle is not just applying a heavier load in the load-size sense measured by the survey; that customer's motor experiences a systematically different loading event at every cycle, with its own stress magnitude and its own frequency of occurrence."}, {"s": 5, "t": "This second dimension is a natural extension of the same lesson rather than a literal continuation of the cited load-strength case above, and it is worth flagging as exactly that: the customer usage survey and Weibull-fatigue analysis are drawn directly from the cited source's Example 5.3; the wash-program dimension is added here because it is the concrete, product-specific illustration of the outline's delicate versus heavy-duty versus spin-only blind spot, and it shows that even a properly distribution-based duty cycle (the load-strength model above) can still be built on an incomplete population if it quietly collapses a second, genuinely multi-modal usage variable, program selection, into the same single load distribution used for every program. A rigorous duty cycle for this motor would treat wash-program selection as its own categorical variable, with its own load distribution, spin profile, and frequency of selection, rather than blending all programs into one aggregate load-size survey."}, {"s": 5, "t": "Outcome."}, {"s": 5, "t": "The corrected approach, survey-based load distribution, test-based capability distribution, and a load-strength interference calculation, gave the manufacturer a defensible 1.2 percent warranty failure estimate instead of a single-point test result that would have implied near-zero failures. The deeper organizational lesson is the one this chapter is built around: the manufacturer only got to a correct answer because someone asked which load size should be used instead of accepting the design team's original single-load assumption. That question is precisely the discipline Section 5.1's definition demands, a duty cycle is a set of loading events representative of real usage, not whichever single condition looked reasonable at the design review."}, {"s": 6, "t": "Common Pitfalls."}, {"s": 6, "t": "Collapsing a multi-modal usage population into one average profile. The washing machine example shows this at two levels simultaneously: within a single usage dimension (load size), where an average 4 kilograms assumption discarded a tail that fails at nearly 8 times the rate; and across usage modes (wash-program selection), where blending delicate, normal, heavy-duty, and spin-only cycles into one aggregate load figure hides the fact that each program is really its own loading event with its own frequency and severity. Whenever real customers can be segmented into meaningfully different usage patterns, light users versus heavy users, one operating mode versus another, one climate versus another, a single averaged duty cycle is a modeling shortcut that quietly deletes the segments that usually matter most."}, {"s": 6, "t": "Ignoring the tail, the 90th to 98th percentile heavy user. In the load-survey data above, the top few percent of users (5 to 6 kilograms loads and beyond) are a small fraction of the population by count but, because failure percentage rises steeply with load, they are frequently the fraction that drives most of the actual warranty cost. This is a general pattern, not specific to washing machines: warranty and field-failure data across many product categories are disproportionately generated by a usage tail that a typical customer duty cycle never represents. A duty cycle exercise that reports only a mean or median usage value, without characterizing the distribution's tail, is very likely under-stating the failure rate the field will actually see, which is exactly the silent, downstream error Section 5.3 described in terms of acceleration factors and occurrence ratings."}, {"s": 7, "t": "Where We're Headed."}, {"s": 7, "t": "The washing machine example depended on two pieces of data the manufacturer had to go get: a customer usage survey and a set of load-life fatigue tests. Chapter 6 addresses the general problem those two data-gathering efforts represent, how a design team actually collects the data a real duty cycle requires, covering field instrumentation and data-logging campaigns, road-load-style acquisition of vibration spectra, and the rainflow-counting techniques used to turn raw time-history data into a usable load spectrum. Chapter 7 then addresses the harder case this chapter's example was fortunate to avoid: what to do when, as is common for a genuinely new design, no field or survey data exists yet at all."}];</script>
+<script>/* Shared helpers: DOM, formatting, charts, controls. No dependencies. */
+const W = {};
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+function S(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sci(v, d) {
+  if (!isFinite(v) || v === 0) return String(v);
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  let m = (v / Math.pow(10, e)).toFixed(d == null ? 2 : d), ex = e;
+  if (+m >= 10) { m = (+m / 10).toFixed(d == null ? 2 : d); ex++; }
+  const s = String(Math.abs(ex)).split('').map(c => SUPS[+c]).join('');
+  return m + ' × 10' + (ex < 0 ? '⁻' : '') + s;
+}
+function num(v, p) {
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  if (a >= 1000) return Math.round(v).toLocaleString('en-US');
+  if (a === 0) return '0';
+  if (a < 0.001) return sci(v);
+  return String(+v.toPrecision(p || 3));
+}
+function head(root, title, hint) { root.append(el('div', { class: 'wt' }, title), el('div', { class: 'wh' }, hint || '')); }
+function slider(label, min, max, step, val, fmt, cb) {
+  const b = el('b', {}, ''), inp = el('input', { type: 'range', min, max, step, value: val, 'aria-label': label });
+  const root = el('label', { class: 'sl' }, el('span', {}, label), inp, b);
+  const show = () => { b.textContent = (fmt || num)(+inp.value); };
+  inp.addEventListener('input', () => { show(); cb && cb(+inp.value); });
+  show();
+  return { el: root, get v() { return +inp.value; }, set(v) { inp.value = v; show(); } };
+}
+function presetBar(list, label) {
+  const row = el('div', { class: 'row' }, el('span', { style: 'color:var(--mute);font-size:.85em' }, label || 'Worked examples:'));
+  const btns = list.map(([name, fn]) => {
+    const b = el('button', { class: 'btn', onclick: () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(); } }, name);
+    row.append(b); return b;
+  });
+  row.pick = i => btns[i].click();
+  row.clear = () => btns.forEach(x => x.classList.remove('on'));
+  return row;
+}
+function stats(items) { return el('div', { class: 'stats' }, items.map(([v, l, c]) => el('div', { class: 'stat ' + (c || '') }, el('b', {}, v), el('span', {}, l)))); }
+function setStats(host, items) { host.replaceChildren(...stats(items).children); }
+function barChart(host, items, o) {
+  o = o || {};
+  const max = o.max || Math.max(...items.map(i => i.value), 1e-300);
+  host.classList.add('bars');
+  host.replaceChildren(...items.map(i => el('div', { class: 'br', title: i.note || '' },
+    el('span', {}, i.label),
+    el('div', { class: 'trk' }, el('div', { class: 'fill', style: `width:${Math.max(1, 100 * i.value / max)}%;background:${i.color || 'var(--teal)'}` })),
+    el('span', { class: 'v' }, i.text != null ? i.text : (o.fmt || num)(i.value)))));
+}
+function dotGrid(n, cols, cls) {
+  const g = el('div', { class: 'dots', style: `grid-template-columns:repeat(${cols},1fr)` });
+  for (let i = 0; i < n; i++) g.append(el('i', { class: cls(i) || '' }));
+  return g;
+}
+/* Interactive SVG line chart with hover read-out. draw({series,x:[a,b],y:[a,b],bands,marks,vlines,xticks}) */
+function lineChart(host, o) {
+  o = o || {};
+  const Wd = o.w || 680, H = o.h || 320, m = { l: 62, r: 18, t: 18, b: 46 };
+  host.classList.add('chartbox');
+  const svg = S('svg', { viewBox: `0 0 ${Wd} ${H}`, role: 'img', 'aria-label': o.aria || 'chart' });
+  const tip = el('div', { class: 'tip' });
+  host.append(svg, tip);
+  let d = null, cursor = null;
+  const fx = v => o.xlog ? Math.log10(v) : v, fy = v => o.ylog ? Math.log10(v) : v;
+  const X = v => m.l + (fx(v) - fx(d.x[0])) / (fx(d.x[1]) - fx(d.x[0])) * (Wd - m.l - m.r);
+  const Y = v => { v = Math.min(Math.max(v, d.y[0]), d.y[1]); return H - m.b - (fy(v) - fy(d.y[0])) / (fy(d.y[1]) - fy(d.y[0])) * (H - m.t - m.b); };
+  const invX = px => { const f = (px - m.l) / (Wd - m.l - m.r), v = fx(d.x[0]) + f * (fx(d.x[1]) - fx(d.x[0])); return o.xlog ? Math.pow(10, v) : v; };
+  function ticks(a, b, log) {
+    const r = [];
+    if (log) { for (let e = Math.ceil(Math.log10(a) - 1e-9); e <= Math.log10(b) + 1e-9; e++) r.push(Math.pow(10, e)); return r; }
+    const span = b - a, st = Math.pow(10, Math.floor(Math.log10(span / 5))), k = [1, 2, 5, 10].find(q => span / (st * q) <= 6) || 10, s = st * k;
+    for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + 1e-9; v += s) r.push(+v.toPrecision(10));
+    return r;
+  }
+  function yAt(s, xv) {
+    const p = s.pts; if (xv < p[0][0] || xv > p[p.length - 1][0]) return null;
+    for (let i = 1; i < p.length; i++) if (xv <= p[i][0]) { const f = (xv - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1); return p[i - 1][1] + f * (p[i][1] - p[i - 1][1]); }
+    return null;
+  }
+  function draw(nd) {
+    d = nd; svg.replaceChildren();
+    (d.bands || []).forEach(b => {
+      svg.append(S('rect', { x: X(b.x0), y: m.t, width: Math.max(0, X(b.x1) - X(b.x0)), height: H - m.t - m.b, fill: b.color, opacity: .12 }));
+      if (b.label) svg.append(S('text', { x: (X(b.x0) + X(b.x1)) / 2, y: m.t + 14, 'text-anchor': 'middle', class: 'bandl', fill: b.color }, b.label));
+    });
+    const xt = d.xticks || ticks(d.x[0], d.x[1], o.xlog).map(v => [v, (o.xfmt || num)(v)]);
+    xt.forEach(([v, l]) => svg.append(S('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: 'grid' }), S('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tick' }, l)));
+    ticks(d.y[0], d.y[1], o.ylog).forEach(v => svg.append(S('line', { x1: m.l, x2: Wd - m.r, y1: Y(v), y2: Y(v), class: 'grid' }), S('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, (o.yfmt || num)(v))));
+    if (o.xlab) svg.append(S('text', { x: (m.l + Wd - m.r) / 2, y: H - 8, 'text-anchor': 'middle', class: 'axl' }, o.xlab));
+    if (o.ylab) svg.append(S('text', { x: 14, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', class: 'axl', transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, o.ylab));
+    d.series.forEach(s => {
+      const path = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+      if (s.fill) svg.append(S('path', { d: path + `L${X(s.pts[s.pts.length - 1][0])} ${H - m.b}L${X(s.pts[0][0])} ${H - m.b}Z`, fill: s.color, opacity: .15 }));
+      svg.append(S('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2.5, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }));
+      if (s.dots) s.pts.forEach(p => svg.append(S('circle', { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: s.color })));
+    });
+    (d.vlines || []).forEach(v => { svg.append(S('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b, stroke: v.color || 'var(--amber)', 'stroke-width': 2, 'stroke-dasharray': '5 4' })); if (v.label) svg.append(S('text', { x: X(v.x) + 5, y: m.t + 28, class: 'bandl', fill: v.color || 'var(--amber)' }, v.label)); });
+    (d.marks || []).forEach(k => { svg.append(S('circle', { cx: X(k.x), cy: Y(k.y), r: 6, fill: k.color || 'var(--amber)', stroke: 'var(--bg)', 'stroke-width': 2 })); if (k.label) svg.append(S('text', { x: X(k.x) + 9, y: Y(k.y) - 8, class: 'bandl', fill: k.color || 'var(--amber)' }, k.label)); });
+    cursor = S('line', { y1: m.t, y2: H - m.b, stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0 }); svg.append(cursor);
+  }
+  function move(e) {
+    if (!d) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * Wd;
+    if (px < m.l || px > Wd - m.r) return leave();
+    let xv = invX(px); if (o.snap) xv = Math.round(xv);
+    cursor.setAttribute('x1', X(xv)); cursor.setAttribute('x2', X(xv)); cursor.setAttribute('opacity', .5);
+    let h = '<b>' + (o.tipHead ? o.tipHead(xv) : (o.xlab || 'x') + ': ' + (o.xfmt || num)(xv)) + '</b>';
+    d.series.forEach(s => { if (s.noTip) return; const y = yAt(s, xv); if (y != null) h += `<br><span style="color:${s.color}">●</span> ${s.name}: ${(o.yfmt || num)(y)}`; });
+    if (o.tipExtra) h += o.tipExtra(xv);
+    tip.innerHTML = h; tip.style.display = 'block';
+    const lx = e.clientX - r.left;
+    tip.style.left = (lx > r.width * .6 ? lx - tip.offsetWidth - 12 : lx + 12) + 'px'; tip.style.top = '10px';
+  }
+  function leave() { tip.style.display = 'none'; if (cursor) cursor.setAttribute('opacity', 0); }
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', leave);
+  return { draw };
+}
+/* Reliability-budget apportionment (series system, exponential): used in chapters 2 and 3 */
+function apportion(root, cfg) {
+  const LN = -Math.log(0.9);
+  const out = el('div', {}), bars = el('div', {}), sls = el('div', {});
+  let items = [];
+  function render() {
+    const tot = items.reduce((a, i) => a + i.s.v, 0);
+    barChart(bars, items.map(i => { const lam = cfg.total * i.s.v / 100; return { label: i.name, value: i.s.v, color: i.hot ? 'var(--amber)' : 'var(--teal)', text: i.s.v > 0 ? `λ ${sci(lam)} · B10 ≈ ${num(Math.round(LN / lam / 10) * 10)} h` : 'no budget' }; }), { max: 40 });
+    const ok = Math.abs(tot - 100) < 0.05;
+    out.innerHTML = `Shares total <b class="${ok ? 'good' : 'warn'}">${tot.toFixed(1)}%</b> of the system budget λ = <b>${sci(cfg.total)}</b> failures per operating hour (system B10 ≈ ${num(Math.round(LN / cfg.total / 10) * 10)} h). ` +
+      (ok ? 'In a series system the block failure rates add up to the system rate, so every share given to one block is taken from the others.' : `<span class="warn">${tot > 100 ? 'The blocks together are allowed more failures than the system target permits — the system would miss its B10.' : 'Part of the budget is unallocated — some block could be given an easier target.'}</span>`);
+  }
+  function load(list) {
+    items = list.map(([name, share, hot]) => ({ name, hot, s: slider(name, 0, 50, 0.1, share, v => v.toFixed(1) + '%', render) }));
+    sls.replaceChildren(...items.map(i => i.s.el)); render();
+  }
+  const pb = presetBar(cfg.presets.map(p => [p.name, () => { load(p.items); p.on && p.on(); }]));
+  root.append(pb, sls, bars, el('div', { class: 'out' }, out));
+  pb.pick(cfg.start || 0);
+}
+/* inverse standard normal (Acklam) */
+function invNorm(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239],
+    b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    dd = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  let q, r;
+  if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((dd[0] * q + dd[1]) * q + dd[2]) * q + dd[3]) * q + 1); }
+  if (p > 1 - 0.02425) return -invNorm(1 - p);
+  q = p - 0.5; r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/* Chapter 5 interactive elements */
+W.units = r => {
+  head(r, 'State life in the unit that actually does the damage', 'Tap a product.');
+  const U = [['Switch', 'Switch reversals, and the frequency at which they occur', 'O\'Connor & Kleyner'], ['Sequence valve', 'Sequencing operations and their frequency', 'O\'Connor & Kleyner'], ['Data recorder', 'Operating cycles on record, playback, and switch on/off', 'O\'Connor & Kleyner'], ['Washing machine motor', 'Wash cycles, not operating hours', 'this chapter'], ['Relay', 'Switching operations', 'this chapter'], ['Gearbox', 'Output-shaft revolutions (wear) or load-reversal cycles (fatigue), depending on the governing mechanism', 'Chapter 4\'s gearbox']];
+  const out = el('div', { class: 'out' });
+  const cards = U.map((u, i) => el('div', { class: 'card', onclick: () => { cards.forEach(c => c.classList.remove('on')); cards[i].classList.add('on'); out.innerHTML = `<b>${u[0]}:</b> ${u[1]}. <span style="color:var(--mute)">Example from ${u[2]}.</span><br>A number of hours with no operating cycle attached is a placeholder that looks like a specification.`; } }, el('div', { class: 'n' }, 'Product'), el('h4', {}, u[0])));
+  r.append(el('div', { class: 'cards', style: 'grid-template-columns:repeat(auto-fit,minmax(140px,1fr))' }, cards), out); cards[3].click();
+};
+const WM = { mu: 1.12, sg: 0.243, b: 1.69, eta: 6.67, g: 3.2 };
+const wbF = (x, p) => x <= p.g ? 0 : 1 - Math.exp(-Math.pow((x - p.g) / p.eta, p.b));
+const lnPdf = (x, mu, sg) => Math.exp(-Math.pow(Math.log(x) - mu, 2) / (2 * sg * sg)) / (x * sg * Math.sqrt(2 * Math.PI));
+W.survey = r => {
+  head(r, 'Who loads how much — and what that load does to the motor', 'Bars: survey share of users at each maximum load. Curve: share of motors failed by 100 cycles (the fitted Weibull, which reproduces the chapter\'s load-life table). Drag the test load.');
+  const S = [[2, 4], [3, 42], [4, 40], [5, 12], [6, 1.7]], c = el('div', {}), st = el('div', { class: 'stats' });
+  const ch = lineChart(c, { xlab: 'Maximum load, kg', ylab: 'Percent', yfmt: v => v.toFixed(0) + '%', h: 300, xfmt: v => v + ' kg' });
+  const bars = S.map(([k, p]) => ({ name: 'Users at ' + k + ' kg', color: 'var(--teal)', pts: [[k - 0.3, 0], [k - 0.3, p], [k + 0.3, p], [k + 0.3, 0]], fill: true, width: 1.5, noTip: true }));
+  const curve = []; for (let x = 2; x <= 9.01; x += 0.1) curve.push([x, 100 * wbF(x, WM)]);
+  let s;
+  const up = () => {
+    const L = s.v, above = S.filter(q => q[0] > L).reduce((a, q) => a + q[1], 0), f = 100 * wbF(L, WM), f6 = 100 * wbF(6, WM);
+    ch.draw({ x: [1.5, 9.5], y: [0, 60], series: [...bars, { name: 'Failed by 100 cycles', color: 'var(--amber)', pts: curve, width: 3 }], vlines: [{ x: L, label: 'test load ' + L + ' kg', color: 'var(--rose)' }], marks: [[4, 2.73], [5, 10.32], [6, 20.6], [7, 32], [9, 54.6]].map(([x, y]) => ({ x, y, color: 'var(--amber)' })) });
+    setStats(st, [[f.toFixed(1) + '%', `failed by 100 cycles at the ${L} kg test load`], [above.toFixed(0) + '%', 'of surveyed users load more than the test did', 'r'], [f > 0.05 ? '× ' + (f6 / f).toFixed(1) : 'none seen', 'failure rate at the 6 kg rated maximum versus the test load', 't']]);
+  };
+  s = slider('Single test load', 2, 6, 1, 4, v => v + ' kg', up);
+  const pb = presetBar([['"Typical" load, 4 kg', () => { s.set(4); up(); }], ['Modal load, 3 kg', () => { s.set(3); up(); }], ['Rated maximum, 6 kg', () => { s.set(6); up(); }]]);
+  r.append(pb, s.el, c, st); pb.pick(0);
+};
+W.interference = r => {
+  head(r, 'Load–strength interference — the washing machine motor', 'Load: lognormal from the customer survey. Strength: three-parameter Weibull from the fatigue tests. A unit fails when its load exceeds its strength.');
+  const c = el('div', {}), st = el('div', { class: 'stats' }), out = el('div', { class: 'out' }, 'Press the button to simulate 10,000 units.');
+  const ch = lineChart(c, { xlab: 'Load / strength, kg', ylab: 'Probability density', yfmt: v => v.toFixed(2), h: 280 });
+  let mu, sg, eta, last = null;
+  const P = () => ({ mu: mu.v, sg: sg.v, b: WM.b, eta: eta.v, g: WM.g });
+  const calc = p => { let a = 0; const dx = 0.005; for (let x = 0.5; x < 15; x += dx) a += lnPdf(x + dx / 2, p.mu, p.sg) * wbF(x + dx / 2, p) * dx; return a; };
+  const up = () => {
+    const p = P(), L = [], Sx = [];
+    for (let x = 0.5; x <= 14; x += 0.05) { L.push([x, lnPdf(x, p.mu, p.sg)]); const z = (x - p.g) / p.eta; Sx.push([x, z <= 0 ? 0 : p.b / p.eta * Math.pow(z, p.b - 1) * Math.exp(-Math.pow(z, p.b))]); }
+    ch.draw({ x: [0, 14], y: [0, 0.6], series: [{ name: 'Customer load', color: 'var(--teal)', pts: L, fill: true }, { name: 'Motor strength', color: 'var(--amber)', pts: Sx, fill: true }] });
+    const f = calc(p);
+    setStats(st, [[(100 * f).toFixed(2) + '%', 'expected to fail: P(load > strength), by integration', 'r'], [Math.exp(p.mu).toFixed(2) + ' kg', 'median customer load', 't'], [(p.g + p.eta * Math.pow(Math.log(2), 1 / p.b)).toFixed(1) + ' kg', 'median motor strength']]);
+    out.textContent = 'Press the button to simulate 10,000 units.';
+  };
+  const mc = () => {
+    const p = P(); let fail = 0; const n = 10000;
+    for (let i = 0; i < n; i++) { const u1 = Math.random() || 1e-12, u2 = Math.random(), z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); const load = Math.exp(p.mu + p.sg * z), str = p.g + p.eta * Math.pow(-Math.log(Math.random() || 1e-12), 1 / p.b); if (load > str) fail++; }
+    out.innerHTML = `Monte Carlo run: <b>${fail}</b> of 10,000 simulated units had load above strength — <b>${(fail / 100).toFixed(2)}%</b>. Each run differs slightly; that scatter is the sampling error of a 10,000-unit simulation.`;
+  };
+  mu = slider('Median customer load', 2.5, 5, 0.01, 3.06, v => v.toFixed(2) + ' kg', up); mu = { el: mu.el, get v() { return Math.log(+mu.el.querySelector('input').value); }, set(v) { const i = mu.el.querySelector('input'); i.value = v; i.dispatchEvent(new Event('input')); } };
+  sg = slider('Spread of customer load (σ)', 0.1, 0.5, 0.001, 0.243, v => v.toFixed(3), up);
+  eta = slider('Motor strength scale (η)', 4, 12, 0.01, 6.67, v => v.toFixed(2), up);
+  const set = (a, b, c2) => () => { sg.set(b); eta.set(c2); mu.set(a); };
+  const pb = presetBar([['Chapter values (≈ 1.2%)', set(3.06, 0.243, 6.67)], ['Heavier-loading market', set(3.7, 0.243, 6.67)], ['Wider spread of users', set(3.06, 0.38, 6.67)], ['Stronger motor', set(3.06, 0.243, 9.5)]]);
+  r.append(pb, mu.el, sg.el, eta.el, c, st, el('div', { class: 'row' }, el('button', { class: 'btn amber', onclick: mc }, 'Run 10,000-unit Monte Carlo')), out); pb.pick(0);
+};
+
+/* Reader shell: table of contents, progress, theme, and hybrid narration (MP3 if present, browser voice otherwise). */
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const LS = { get(k, d) { try { const v = localStorage.getItem('alt.' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('alt.' + k, v); } catch (e) { } } };
+
+  // widgets
+  $$('.widget[data-w]').forEach(r => { try { W[r.dataset.w](r); } catch (e) { r.append('Interactive element failed to load: ' + e.message); console.error(e); } });
+
+  // theme + font size
+  const setTheme = t => { document.documentElement.classList.toggle('light', t === 'light'); LS.set('theme', t); };
+  setTheme(LS.get('theme', 'dark'));
+  $('#theme').onclick = () => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  let fs = +LS.get('fs', 18);
+  const setFs = v => { fs = Math.min(24, Math.max(14, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); LS.set('fs', fs); };
+  setFs(fs); $('#fminus').onclick = () => setFs(fs - 1); $('#fplus').onclick = () => setFs(fs + 1);
+  $('#menu').onclick = () => $('.toc').classList.toggle('open');
+
+  // table of contents + scroll progress
+  const secs = $$('main section'), toc = $('.toc');
+  secs.forEach((s, i) => { const h = s.querySelector('h2'); const a = el('a', { href: '#' + s.id, onclick: () => toc.classList.remove('open') }, h ? h.textContent : 'Opening'); toc.append(a); s._a = a; });
+  function onScroll() {
+    const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    $('#bar').style.width = (100 * p) + '%'; LS.set('pct.' + CH.id, Math.round(100 * p));
+    let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top < 140) c = s; });
+    secs.forEach(s => s._a.classList.toggle('cur', s === c));
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------- narration ----------
+  const segs = $$('.seg'), N = NARR.length, synth = window.speechSynthesis;
+  const bPlay = $('#pp'), lbl = $('#plbl'), badge = $('#pbadge'), selV = $('#pvoice'), selR = $('#prate');
+  let cur = -1, playing = false, token = 0, mode = 'tts', audio = null, chunks = [], ci = 0, rate = +LS.get('rate', 1);
+  selR.value = String(rate); selR.onchange = () => { rate = +selR.value; LS.set('rate', rate); if (audio) audio.playbackRate = rate; if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  const secSegs = {}; NARR.forEach((n, i) => (secSegs[n.s] = secSegs[n.s] || []).push(i));
+  const mp3 = {};
+  function probe(sec) {
+    if (mp3[sec] !== undefined) return Promise.resolve(mp3[sec]);
+    return new Promise(res => {
+      const a = new Audio(); let done = false;
+      const fin = ok => { if (done) return; done = true; mp3[sec] = ok ? a : false; res(mp3[sec]); };
+      a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => fin(true)); a.addEventListener('error', () => fin(false)); setTimeout(() => fin(false), 2500);
+      a.src = 'audio/' + CH.id + '/s' + String(sec).padStart(2, '0') + '.mp3';
+    });
+  }
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|princess)\b/i;
+  const tier = v => /natural|neural|online/i.test(v.name) ? 4 : /premium/i.test(v.name) ? 3 : /enhanced|google/i.test(v.name) ? 2 : 1;
+  const TIER = { 4: 'Natural', 3: 'Premium', 2: 'Enhanced', 1: 'Basic' };
+  let best = 0;
+  function voices() {
+    if (!synth) return;
+    const vs = synth.getVoices().filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+    const score = v => tier(v) * 10 + (/samantha|ava|zoe|evan|nathan|allison|daniel|serena|aria|jenny|guy|andrew|emma|brian/i.test(v.name) ? 4 : 0) + (/en[-_](US|GB)/i.test(v.lang) ? 2 : 0) + (v.default ? 1 : 0);
+    vs.sort((a, b) => score(b) - score(a));
+    best = vs.length ? tier(vs[0]) : 0;
+    const saved = LS.get('voice', '');
+    selV.replaceChildren(...vs.map(v => el('option', { value: v.name }, (tier(v) > 1 ? '★ ' : '') + v.name.replace(/Microsoft |Online |\(Natural\) ?|- English.*$|\((Premium|Enhanced)\)/g, '').trim() + ' · ' + TIER[tier(v)] + ' · ' + v.lang.replace('_', '-'))));
+    if (vs.some(v => v.name === saved)) selV.value = saved;
+    const tb = $('#ptips'); if (tb) tb.classList.toggle('amber', best < 2);
+  }
+  if (synth) { voices(); synth.onvoiceschanged = voices; }
+  selV.onchange = () => { LS.set('voice', selV.value); if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  function split(t) {
+    const out = [];
+    t.replace(/([.!?]["')\]]*)\s+(?=[A-Z0-9(])/g, '$1\u0001').split('\u0001').forEach(sn => {
+      if (sn.length <= 240) return out.push(sn);
+      let b = ''; sn.replace(/([,;:])\s/g, '$1\u0001').split('\u0001').forEach(p => { if ((b + ' ' + p).length > 200 && b) { out.push(b); b = p; } else b = b ? b + ' ' + p : p; }); if (b) out.push(b);
+    });
+    const m = []; out.forEach(x => { if (m.length && (m[m.length - 1] + ' ' + x).length < 60) m[m.length - 1] += ' ' + x; else m.push(x); });
+    return m.filter(x => x.trim());
+  }
+  function mark(scroll) {
+    segs.forEach((s, i) => s.classList.toggle('now', i === cur));
+    if (cur < 0) return;
+    const sec = secs[NARR[cur].s], h = sec && sec.querySelector('h2');
+    lbl.textContent = (h ? h.textContent : 'Opening') + ' · ' + (cur + 1) + ' / ' + N;
+    if (scroll !== false) segs[cur].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    LS.set('seg.' + CH.id, cur);
+  }
+  function ui() { bPlay.textContent = playing ? '❚❚' : '▶'; bPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play'); badge.textContent = mode === 'mp3' ? 'Studio audio' : 'Browser voice'; badge.classList.toggle('s', mode === 'mp3'); selV.style.display = mode === 'mp3' ? 'none' : ''; }
+  function halt() { token++; if (audio) { audio.pause(); audio.ontimeupdate = audio.onended = null; } if (synth) synth.cancel(); }
+  function stop() { halt(); playing = false; ui(); }
+  function playFrom(i) {
+    if (i < 0 || i >= N) return stop();
+    halt(); cur = i; playing = true; mark(); const my = token, sec = NARR[i].s;
+    probe(sec).then(a => {
+      if (my !== token) return;
+      if (a) {
+        mode = 'mp3'; audio = a; ui();
+        const idx = secSegs[sec], len = idx.map(k => NARR[k].t.length), tot = len.reduce((x, y) => x + y, 0);
+        let before = 0; for (const k of idx) { if (k === i) break; before += NARR[k].t.length; }
+        a.playbackRate = rate; a.currentTime = a.duration * before / tot;
+        a.ontimeupdate = () => { let f = a.currentTime / a.duration * tot, k = 0; while (k < idx.length - 1 && f > len[k]) { f -= len[k]; k++; } if (idx[k] !== cur) { cur = idx[k]; mark(); } };
+        a.onended = () => { const nx = idx[idx.length - 1] + 1; nx < N ? playFrom(nx) : stop(); };
+        a.play().catch(() => { mp3[sec] = false; playFrom(i); });
+      } else {
+        mode = 'tts'; ui();
+        if (!synth) { lbl.textContent = 'This browser has no built-in voice. Add MP3 files to the audio folder to enable narration.'; playing = false; ui(); return; }
+        chunks = split(NARR[i].t); ci = 0; speakChunk();
+      }
+    });
+  }
+  function speakChunk() {
+    if (ci >= chunks.length) { const my2 = token, hd = /^H\d$/.test(segs[cur].tagName); return setTimeout(() => { if (my2 === token && playing) playFrom(cur + 1); }, hd ? 650 : 380); }
+    const u = new SpeechSynthesisUtterance(chunks[ci]), my = token;
+    const v = synth.getVoices().find(x => x.name === selV.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = rate; u.pitch = 1;
+    const t0 = Date.now(), fail = () => { stop(); lbl.textContent = 'The browser voice is not available here. Try another voice, or add MP3 files to the audio folder.'; };
+    u.onend = () => { if (my !== token || !playing) return; if (Date.now() - t0 < 80 && chunks[ci].length > 40) return fail(); ci++; speakChunk(); };
+    u.onerror = e => { if (my !== token) return; if (e.error === 'interrupted' || e.error === 'canceled') return; fail(); };
+    window._u = u; synth.speak(u);
+  }
+  function firstVisible() { const i = segs.findIndex(s => s.getBoundingClientRect().top > 60); return i < 0 ? 0 : i; }
+  bPlay.onclick = () => {
+    if (playing) { halt(); playing = false; ui(); return; }
+    if (cur < 0) return playFrom(firstVisible());
+    if (mode === 'mp3' || !chunks.length) return playFrom(cur);
+    playing = true; ui(); speakChunk();
+  };
+  $('#pprev').onclick = () => playFrom(Math.max(0, (cur < 0 ? firstVisible() : cur) - 1));
+  $('#pnext').onclick = () => playFrom(Math.min(N - 1, (cur < 0 ? firstVisible() : cur) + 1));
+  const tips = $('#tips'); $('#ptips').onclick = () => { tips.style.display = tips.style.display === 'block' ? 'none' : 'block'; }; $('#tipsx').onclick = () => { tips.style.display = 'none'; };
+  $('#phere').onclick = () => playFrom(firstVisible());
+  $('#pscript').onclick = () => {
+    let t = CH.title + ' — narration script\nOne block per audio file. Save each as MP3 with the file name shown and upload to the audio folder.\n';
+    Object.keys(secSegs).forEach(s => { const h = secs[s] && secs[s].querySelector('h2'); t += '\n\n===== audio/' + CH.id + '/s' + String(s).padStart(2, '0') + '.mp3 — ' + (h ? h.textContent : 'Opening') + ' =====\n\n' + secSegs[s].map(k => NARR[k].t).join('\n\n'); });
+    const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/plain' })), download: CH.id + '-narration.txt' }); document.body.append(a); a.click(); a.remove();
+  };
+  // start reading from any paragraph: hover button or double-click
+  const hov = $('#hov'); let hi = -1;
+  segs.forEach((s, i) => {
+    s.addEventListener('mouseenter', () => { hi = i; const r = s.getBoundingClientRect(); hov.style.display = 'block'; hov.style.top = (r.top + scrollY + 2) + 'px'; hov.style.left = Math.max(2, r.left + scrollX - 36) + 'px'; });
+    s.addEventListener('dblclick', e => { if (e.target.closest('.widget')) return; playFrom(i); });
+  });
+  hov.onclick = () => { if (hi >= 0) playFrom(hi); };
+  addEventListener('keydown', e => { if (e.target.matches('input,select,textarea,button')) return; if (e.code === 'Space') { e.preventDefault(); bPlay.click(); } });
+  addEventListener('beforeunload', () => { if (synth) synth.cancel(); });
+  ui();
+})();
+</script></body></html>

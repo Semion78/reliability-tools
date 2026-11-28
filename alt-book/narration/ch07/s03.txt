@@ -1,0 +1,15 @@
+Section 7.2. Every Substituted Assumption Must Be Written Down and Tied to a Risk.
+
+The single most important rule in a no-data duty cycle is that an assumption made in place of data is a risk, and risks belong in the D F M E A, not in a spreadsheet cell whose origin nobody will remember in eight months.
+
+Porter makes this argument directly for the D F M E A as a whole: the key hypotheses underlying a product, engineering, business, and supply-chain assumptions alike, should be embodied in the D F M E A as potential failures, so that the information flowing from the D F M E A into the test plan reflects the assumptions the plan actually needs to validate. His examples are deliberately broad (the product experiences more than a 1-in-10,000 first-year failure rate is a hypothesis expressed as a potential failure), and they map onto duty-cycle assumptions exactly. The average user adjusts the setting 430 times a year (Chapter 6's HVAC actuator) is a hypothesis. Cold-start temperature rises happen at most twice a day (ISO 16750's annex) is a hypothesis. Heavy-duty program selection is under 15 percent of cycles (a plausible washing-machine assumption) is a hypothesis. Each one, if wrong, invalidates the acceleration factor and occurrence rating built on it (Chapter 5, Section 5.3), which is precisely the definition of a failure cause a D F M E A exists to track.
+
+The practical implementation is simple and non-negotiable. Every duty-cycle input carries three attributes alongside its value:
+
+Provenance, which rung of the ladder it came from (measured data, analogous product, standard spectrum, physics estimate, expert range, or bounding assumption), and the specific source.
+
+Confidence and direction, how wide the plausible range is, and whether the chosen value sits at the conservative end, the central estimate, or somewhere the team cannot say.
+
+D F M E A linkage, for anything below Rung 1, a named failure cause in the D F M E A of the form duty-cycle assumption X is non-conservative, with an occurrence rating that reflects the uncertainty and a recommended action that names the data that would retire the assumption.
+
+That third attribute is what makes the assumption survive. A D F M E A line item gets reviewed, gets an owner, and gets closed only when its action is complete. A spreadsheet cell does not. Part III develops the D F M E A mechanics in full; the point to carry from this chapter is that the D F M E A's occurrence column is the natural home for we don't actually know this yet, and putting it there is what turns a guess into a tracked, closable item.

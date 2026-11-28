@@ -1,0 +1,23 @@
+Section 8.4. Samples-to-Lives: The Population Assumption Inside a Test Plan.
+
+The last compression decision is how many parts to test and for how many equivalent lives. Porter's HVAC plan tested three parts to three lives each, on the premise that this gives the same confidence as twelve parts to one life. The premise is true for exactly one population shape, and understanding why is the difference between a test plan that means what it says and one that does not.
+
+The statistics are short. For a success-run test (no failures allowed), the confidence C that the population reliability is at least R after N parts survive one life is
+
+The first formula. Confidence C equals one minus R raised to the power N. R is the reliability to be demonstrated and N is the number of parts that survive one life. In words: R to the power N is the chance that all N parts would survive even if the true reliability were only R; one minus that is how confident you can be that the reliability is at least R.
+
+Twelve parts surviving one life demonstrates a reliability of 0.90 at a confidence of one minus 0.90 to the power 12, which is about 0.72. To trade parts for lives, the Weibull shape parameter beta enters:
+
+The second formula. N one divided by N x equals X raised to the power beta. N one is the sample size for a one-life test, N x is the reduced sample size, X is the number of lives each of the reduced set of parts must survive, and beta is the Weibull shape parameter. Rearranged: X equals the ratio of the two sample sizes, raised to the power one over beta. The steeper the wear-out, meaning the larger beta is, the fewer extra lives are needed.
+
+where N one is the sample size for a one-life test, N x is the reduced sample size, and X is the number of lives each of the N x parts must survive to give the same R and C. For N one equal to 12 and N x equal to 3, the ratio is 4, so X equals 4 raised to the power one over beta:
+
+The table gives the lives each of three parts must survive, for four assumed values of beta. With beta of 1.0, the exponential case of random failures, each part must survive 4 lives. With beta of 1.26, 3 lives: this is the one value at which three parts to three lives is exactly equivalent to twelve parts to one life. With beta of 2.0, moderate wear-out, 2 lives. With beta of 3.0, steep wear-out, 1.6 lives.
+
+Interactive figure. A calculator for the parts-versus-lives trade. You set the reliability to demonstrate, the number of parts in the one-life benchmark, the number of parts you actually have, and the assumed Weibull shape parameter beta. It returns the confidence demonstrated and the number of lives each available part must survive. A curve shows required lives falling as beta rises: 4 lives at beta of one, 3 lives at 1.26, 2 lives at beta of two, and about 1.6 at beta of three. The preloaded examples are the twelve-to-three trade from the text and the exhaust-bracket plan from this chapter's example.
+
+Porter gives the crossover value directly: twelve parts for one life corresponds to three parts for three lives at beta equals 1.26. If the true shape factor is lower than 1.26, the three-to-three test is less demanding than it appears and gives a false sense of security. If it is higher, and typical wear-out beta values run between 1 and 3, the test is more demanding than needed and drives an over-designed part.
+
+The uncomfortable part is the next sentence: how would anyone know the population's beta is 1.26? Only by testing a considerable number of parts to failure, which is exactly what a success-run test is designed to avoid. So the assumption is unverified by construction. Porter's practical recommendation is to bracket it, pick beta values at either end of the plausible range, compute the required lives at each, and see whether the decision is sensitive to the choice. His closing note applies to every success-run test in this book: statistics does not prove anything. Twelve survivors at one life means the hypothesis of 90 percent reliability has failed to be rejected; a single failure rejects it.
+
+Appendix A develops these relations with the full Weibull machinery. The point for this chapter is that the samples-to-lives ratio is a duty-cycle-compression decision like the others, it trades one thing (prototypes) for another (calendar time) on the strength of an assumption (beta) that must be stated, bracketed, and carried forward as a risk in the sense of Chapter 7, Section 7.2.

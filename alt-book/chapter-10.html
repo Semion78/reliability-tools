@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 10 — Building the DFMEA — Structure, Function, Failure | Designing Accelerated Reliability Tests for New Hardware</title>
+<style>:root{--bg:#0b1426;--panel:#121f3a;--panel2:#18294a;--ink:#e6ecf7;--mute:#93a3bf;--amber:#f5a524;--teal:#2dd4bf;--rose:#fb7185;--blue:#7aa2ff;--line:#263a63;--fs:18px}
+html.light{--bg:#f7f5ef;--panel:#ffffff;--panel2:#f0ede3;--ink:#1a2336;--mute:#5b6880;--amber:#b86e00;--teal:#0b8577;--rose:#c8334f;--blue:#2f55c8;--line:#dcd7c8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.7 Georgia,"Iowan Old Style","Times New Roman",serif}
+a{color:var(--teal)}button,select,input{font:inherit}
+.ui,.top,.toc,.player,.widget,table,.tick,.chips,.cards,h1,h2,h3,.kicker{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.top .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.top .ttl b{color:var(--ink)}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--teal)}.btn.on{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:600}
+.btn.amber{background:var(--amber);color:#201400;border-color:var(--amber);font-weight:700}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--amber);z-index:40;width:0}
+.wrap{display:flex;max-width:1240px;margin:0 auto}
+.toc{width:270px;flex:none;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto;padding:18px 12px 120px;font-size:14px;border-right:1px solid var(--line)}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--mute);text-decoration:none;line-height:1.35;margin:2px 0}
+.toc a:hover{color:var(--ink);background:var(--panel)}.toc a.cur{color:var(--ink);background:var(--panel2);border-left:3px solid var(--amber)}
+main{flex:1;min-width:0;padding:26px 34px 170px;max-width:860px}
+.kicker{color:var(--teal);text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:700}
+h1{font-size:2.1em;line-height:1.15;margin:.2em 0 .7em}
+h2{font-size:1.45em;line-height:1.25;margin:2.2em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.12em;margin:1.6em 0 .4em;color:var(--teal)}
+p,li{margin:.7em 0}ul,ol{padding-left:1.3em}
+.seg{border-radius:6px;transition:background .2s,box-shadow .2s;scroll-margin-top:90px}
+.seg.now{background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--amber) 14%,transparent),-9px 0 0 var(--amber)}
+section.ex{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.pit{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:14px;padding:4px 24px 14px;margin:2.2em 0}
+section.ex h2,section.pit h2{border:0;margin-top:.8em}section.src{font-size:.85em;color:var(--mute)}
+sup.fn a{text-decoration:none;font-family:sans-serif;font-size:.72em;background:var(--panel2);border-radius:9px;padding:1px 5px;margin-left:1px}
+.tw{overflow-x:auto;margin:1.2em 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.84em;line-height:1.45}
+th{background:var(--panel2);color:var(--teal);text-align:left;padding:10px 12px;font-size:.9em;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}tr:hover td{background:color-mix(in srgb,var(--teal) 6%,transparent)}
+td:first-child{font-weight:600}
+.formula{font-family:"Cambria Math",Cambria,Georgia,serif;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 18px;margin:1em 0;overflow-x:auto;font-size:1.02em}
+.note{font-family:sans-serif;font-size:.8em;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:.8em 0}
+.widget{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:1.6em 0;font-size:15px;line-height:1.5}
+.widget .wt{font-weight:700;font-size:1.02em;margin-bottom:2px}.widget .wh{color:var(--mute);font-size:.88em;margin-bottom:10px}
+.wt:before{content:"◆ ";color:var(--amber)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sl{display:grid;grid-template-columns:minmax(120px,210px) 1fr 96px;gap:10px;align-items:center;margin:6px 0;font-size:.9em}
+.sl b{color:var(--amber);text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=number],select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.chartbox{position:relative}.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.grid{stroke:var(--line);stroke-width:1}.tick{fill:var(--mute);font-size:11px}.axl{fill:var(--mute);font-size:12px}.bandl{font-size:11px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:260px;display:none;z-index:5;box-shadow:0 6px 20px #0006}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.5em;color:var(--amber);font-variant-numeric:tabular-nums;line-height:1.2}.stat span{color:var(--mute);font-size:.82em}
+.stat.t b{color:var(--teal)}.stat.r b{color:var(--rose)}
+.bars .br{display:grid;grid-template-columns:minmax(110px,200px) 1fr minmax(90px,auto);gap:10px;align-items:center;margin:5px 0;font-size:.88em}
+.bars .trk{height:16px;background:var(--bg);border-radius:8px;overflow:hidden}.bars .fill{height:100%;border-radius:8px;transition:width .3s}
+.bars .v{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-size:.9em;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--teal)}.card.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.card .n{font-size:.75em;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.card h4{margin:.2em 0;font-size:1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 11px;font-size:.84em;cursor:pointer}
+.chip.on{border-color:var(--amber);color:var(--amber)}.chip.ok{border-color:var(--teal);color:var(--teal)}.chip.bad{border-color:var(--rose);color:var(--rose)}.chip.off{opacity:.35}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92em;min-height:44px}
+.out b{color:var(--amber)}.warn{color:var(--rose)}.good{color:var(--teal)}
+.defs span.ph{border-bottom:2px dashed var(--teal);cursor:pointer;padding:0 2px;border-radius:4px}.defs span.ph.on{background:var(--amber);color:#201400;border-color:var(--amber)}
+.dots{display:grid;gap:5px;max-width:330px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}.dots i.a{background:var(--amber)}.dots i.t{background:var(--teal)}
+.hoq td,.hoq th{text-align:center;padding:6px 4px;font-size:.8em}.hoq td:first-child,.hoq th:first-child{text-align:left}
+.hoq td.c{cursor:pointer;font-weight:700;user-select:none}.hoq td.c9{background:color-mix(in srgb,var(--amber) 45%,transparent)}.hoq td.c3{background:color-mix(in srgb,var(--amber) 22%,transparent)}.hoq td.c1{background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.hoq tr.tot td{font-weight:700;color:var(--teal);border-top:2px solid var(--teal)}
+details.tree{margin:4px 0 4px 16px;border-left:2px solid var(--line);padding-left:10px}details.tree summary{cursor:pointer}details.tree .lv{font-size:.72em;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.pd{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;align-items:stretch}.pd .bx{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.pd .bx h5{margin:0 0 6px;font-size:.78em;text-transform:uppercase;letter-spacing:.08em;color:var(--teal)}
+.pd .mid{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border:2px solid var(--amber);min-height:80px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.player .pp{width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}.player .lbl{flex:1;min-width:140px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player select{max-width:190px;font-size:13px}.badge{border:1px solid var(--teal);color:var(--teal);border-radius:12px;padding:2px 9px;font-size:12px}.badge.s{border-color:var(--amber);color:var(--amber)}
+#hov{position:absolute;display:none;z-index:20;width:28px;height:28px;border-radius:50%;padding:0;font-size:12px}
+.navf{display:flex;justify-content:space-between;gap:10px;margin-top:3em;font-family:sans-serif}
+@media(max-width:900px){.toc{position:fixed;left:0;top:48px;background:var(--bg);z-index:25;transform:translateX(-100%);transition:transform .2s}.toc.open{transform:none}main{padding:18px 16px 190px}.pd{grid-template-columns:1fr}.sl{grid-template-columns:1fr 1fr 80px}}
+@media print{.top,.toc,.player,#bar,#hov{display:none}body{background:#fff;color:#000}}
+
+#tips{display:none;position:fixed;right:14px;bottom:76px;z-index:36;width:min(460px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--teal);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 40px #0008}#tips p{margin:.5em 0}
+</style></head><body>
+<div id="bar"></div>
+<header class="top"><button class="btn" id="menu" aria-label="Contents">☰</button><a class="btn" href="index.html">Library</a>
+<span class="ttl"><b>Chapter 10</b> · Building the DFMEA — Structure, Function, Failure</span>
+<button class="btn" id="fminus" aria-label="Smaller text">A−</button><button class="btn" id="fplus" aria-label="Larger text">A+</button><button class="btn" id="theme" aria-label="Light or dark">◐</button></header>
+<div class="wrap"><nav class="toc" aria-label="Sections"></nav><main>
+<div class="kicker">Part III · Risk Identification — DFMEA &amp; Risk Matrices</div><h1>Chapter 10 — Building the DFMEA — Structure, Function, Failure</h1>
+<section id="s0" class="">
+</section>
+<section id="s1" class="">
+<h2 class="seg " >From Timing to Technique</h2>
+<p class="seg " >Chapter 9 argued that the DFMEA has to exist before the test plan and showed what that looks like across a program's life. It deliberately said nothing about how the worksheet is actually filled in. This chapter does. It covers the structure every well-formed FMEA shares — the tree from system element through function, failure mode, effect, and cause to current controls — the two approaches (hardware-based and functional) and when each applies, and the methods for finding failure modes exhaustively rather than relying on whoever happens to be in the room. It closes with a real DFMEA worksheet, reproduced from Bertsche's VDA 4.2 worked example for an automotive adapting transmission, read line by line.</p>
+<p class="seg " >The chapter stops before risk assessment. Severity, occurrence, and detection ratings, the RPN, and the order in which they should drive action are the subjects of Chapters 11 and 12. Here the concern is the part of the FMEA that Bertsche calls the most important and most difficult step: finding everything that can go wrong, and organizing it so that nothing found is lost.</p>
+</section>
+<section id="s2" class="">
+<h2 class="seg " >10.1 The Tree Underneath the Worksheet</h2>
+<p class="seg " >Chapter 3 introduced the FMEA's underlying shape when it built the system structure: a system decomposes into elements, each element has functions, each function has failure modes, each failure mode has effects and causes. Bertsche's Fig. 4.10 shows this as the "tree structure" that a completed form sheet represents — a certain component has one or more functions and normally several failure modes, and each failure mode has again various failure effects and different failure causes. The worksheet's columns are the tree laid flat.</p>
+<p class="seg " >The VDA 4.2 System FMEA, which this chapter follows because it makes the tree explicit rather than implicit, builds it in five steps.</p>
+<p class="seg " ><strong>Step 1 — System elements and system structure.</strong> Define the system to be analyzed, including its boundary and interfaces — the P-diagram work of Chapter 4 is exactly this. Divide the system into elements (assemblies, function groups, or components) and arrange them hierarchically in a structure tree. Bertsche gives three rules: the number of hierarchical levels is arbitrary; each system element may appear only once (uniqueness); and purely organizational "dummy" elements may be used for structure without being analyzed. The resources are drawings, parts lists, and the design engineer.</p>
+<p class="seg " ><strong>Step 2 — Functions and function structure.</strong> For each system element, determine its functions. Two routes are available: top-down, starting from the complete system's top functions and asking which subordinate-element functions contribute to each; or element-by-element, which requires good knowledge of the application conditions — load, heat, cold, dust, spray water, salt, ice, vibration, electrical disturbance. The functions can be joined into a function network showing which lower-level functions serve which higher-level ones.</p>
+<p class="seg " ><strong>Step 3 — Failure analysis.</strong> For each system element, determine all potential failure functions — the ways its functions can go unfulfilled or be only partly fulfilled. This is where the tree's three failure-related columns acquire their precise meaning, and the precision matters:</p>
+<ul><li class="seg " >The <strong>potential failure mode</strong> of a system element is a failure function of <em>that element</em>, derived from its own functions — "fails to fulfil the function" or "fulfils it only partly."</li><li class="seg " >The <strong>potential failure effects</strong> are the failure functions of the <em>superordinate</em> elements that the failure mode propagates up to — what goes wrong at the next level and ultimately at the top of the system.</li><li class="seg " >The <strong>potential failure causes</strong> are the failure functions of the <em>subordinate</em> elements in the structure <em>and of the elements assigned by the interfaces</em> — what has to go wrong below or alongside to produce the failure mode.</li></ul>
+<p class="seg " >Read that last clause again against Chapter 3's interface statistic. Bertsche's definition of a cause includes interface-assigned elements by construction. A DFMEA built on a proper system structure cannot omit interface causes without violating its own definition of the cause column. That is the structural reason Chapter 3 insisted the boxes be drawn carefully before any failure mode was written.</p>
+<p class="seg " >Because effects live one level up and causes one level down, the same failure function appears in different columns depending on which element the worksheet is currently analyzing: a subsystem's failure mode is a cause on its parent's sheet and an effect on its children's sheets. Bertsche's failure networks (his Figs. 4.37 and 4.38) draw this explicitly — the fracture of a sleeve, for instance, has causes (wrong material choice, unforeseen stress, reversed installation) below it and an effect (axial displacement of the constructional elements) above it, and the network is the same whichever sheet you open.</p>
+<div class="seg widget" data-w="levels"></div>
+<p class="seg " ><strong>Step 4 — Risk assessment</strong> and <strong>Step 5 — Optimization</strong> follow, and are the subject of the next two chapters. The point for this chapter is that Steps 1 through 3 are the tree, and the quality of the DFMEA is decided there. Bertsche is categorical: the search for all conceivable failure modes is the fundamental step and should be executed most carefully, because each failure mode not found can lead to dangerous failure effects and, later, drastic reliability problems.</p>
+</section>
+<section id="s3" class="">
+<h2 class="seg " >10.2 Hardware-Based and Functional FMEA — and Why a Good DFMEA Uses Both</h2>
+<p class="seg " >O'Connor and Kleyner describe two approaches to the analysis. In the <strong>hardware approach</strong>, actual hardware failure modes are considered — their examples are a resistor going open circuit or a bearing seizing. In the <strong>functional approach</strong>, function failures are considered — their examples are "no feedback" or "memory lost" — and this approach is used when hardware items cannot be uniquely identified, or in early design stages when the hardware is not yet fully defined. An FMEA can also combine the two.</p>
+<p class="seg " >The RMS handbook's FMECA guidance adds the directional detail. The hardware approach is normally bottom-up: it starts from items that can be uniquely identified from schematics, drawings, and other design data, and proceeds through increasing indenture levels. The functional approach is normally top-down: it starts from the system's outputs — every item is designed to perform functions that can be classified as outputs, and the outputs' failure modes are analyzed — and proceeds downward through indenture levels. Either approach can in fact be started at any level and run in either direction, and for complex systems a combination is explicitly recommended.</p>
+<p class="seg " >O'Connor and Kleyner make one further observation that is easy to pass over and is the key to using both approaches well: <em>a functional failure mode can become a hardware failure effect in a hardware-approach FMECA.</em> "No feedback" is a failure mode in a functional analysis of a control loop. In a hardware analysis of the same loop, "no feedback" is the <em>effect</em> of a specific sensor's open-circuit failure mode. The two approaches are not alternatives; they are the same tree analyzed from opposite ends, and they meet in the middle.</p>
+<p class="seg " >This is exactly what Chapter 9's timeline showed without naming it. The concept-stage infusion-pump DFMEA — "delivers less than prescribed," "fails to alarm on a true fault" — was a functional FMEA, because at concept stage there was no hardware to analyze. As the design acquired parts, the design-iteration DFMEA attached hardware causes to those functional modes: tubing-set creep, stepper step loss, driver fault. The functional modes from month one became the effects column of the hardware analysis in month eight. A team that understands this does not have to choose an approach; it starts functional because that is all it can do, goes hardware as soon as the drawings exist, and keeps the two connected through the tree so that every hardware cause traces to the functional consequence that gives it its severity.</p>
+<p class="seg " >When should each dominate? Functional analysis is the right tool when hardware is undefined, when the system is complex enough that the top-level outputs are the only tractable starting point, and when the most severe consequences are functional — a safety function not performed — regardless of which part fails to perform it. Hardware analysis is the right tool when the drawings exist, when the failure physics of specific parts is what drives occurrence, and when the test plan needs specific causes to verify against. A DFMEA that does only one of these is either too abstract to test or too granular to prioritize.</p>
+<div class="seg widget" data-w="approaches"></div>
+</section>
+<section id="s4" class="">
+<h2 class="seg " >10.3 Finding Failure Modes Exhaustively</h2>
+<p class="seg " >The failure mode column is the one that cannot be fixed later. A badly rated failure mode can be re-rated; a missing one is invisible until the field finds it. Bertsche's Fig. 4.9 lists five sources for the search, and a thorough DFMEA uses all of them rather than defaulting to the first two.</p>
+<p class="seg " ><strong>Damage statistics.</strong> What has actually failed on this product's predecessors, on comparable products, and in the field. Bertsche calls the observation of former failures in similar cases an imperative principle, and Carlson's Quality Objective #5 (Chapter 9) makes it a formal requirement that field failure data seed new FMEAs. This is Chapter 7's Rung 1 applied to failure modes instead of duty cycles: the closest analogous product's warranty and field-return history is the single best predictor of what the new design will do.</p>
+<p class="seg " ><strong>Experience of the team.</strong> The accumulated knowledge of the people in the room, elicited in moderated team meetings. Bertsche notes that positive group dynamics should be deliberately used; Chapter 4's design-review guidance about who must be in the room applies without modification — the service engineer and the manufacturing engineer see failure modes the designer does not.</p>
+<p class="seg " ><strong>Checklists and failure-mode libraries.</strong> Bertsche says checklists have proven very helpful in the search, and his Table 4.1 is a representative component-level library: fracture, crack, abrasion, wear (including bedding-in and pitting), vibrates, resonates, too loud, contaminated, leaky, corroded, overheated, blocked, bent or deformed, loose or wobbles, clamps or sluggish, friction too high or too low, part missing, wrong part, wrong position, inverted assembly possible, interchanged, entry of dirt and water, false speed, false spring characteristic, poor efficiency, too maintenance-intensive, poorly replaceable, and so on. The RMS handbook's component chapters are libraries of a different kind — for a static seal, for example, the single failure mode "leakage" is broken down into mechanisms (wear, elastic deformation, surface damage, embrittlement, creep, compression set, installation damage, gas-expansion rupture) and each mechanism into its causes (contaminants, misalignment, extreme temperature, over-torqued bolts, insufficient lead-in chamfer, and so on). A library like that is used by walking every element against every entry and asking "can this happen here?" — tedious, and the single most effective way to find the mode nobody thought of.</p>
+<p class="seg " ><strong>Creativity methods.</strong> Brainstorming, the 6-3-5 method (six people, three ideas each, passed five times), and Delphi — the structured, anonymous, iterated elicitation Chapter 7 used for duty-cycle estimates. Bertsche reserves these for particularly dangerous cases where completeness matters most and the team's experience and the checklists may still have gaps.</p>
+<p class="seg " ><strong>Systematic analysis via functions and failure functions, or fault trees.</strong> The most rigorous method and the one the VDA 4.2 structure is built to support: for every function of every element, derive the failure functions — Bertsche's Fig. 4.35 gives the three rules: often it is simply the negation of the function; there are frequently several failure functions for one function (not fulfilled, partly fulfilled, fulfilled at the wrong time, fulfilled with the wrong magnitude); and all operating conditions must be considered, so a function that is fulfilled in normal operation but not at cold start or under vibration has a failure function for each condition. The failure functions are then connected into a fault tree or failure network, which is both a completeness check and the structure the risk assessment will run on.</p>
+<p class="seg " >Porter's middle-out technique from Chapter 9 is a sixth method in practice, complementary to Bertsche's five: because mechanisms of failure are a small, repetitive set (temperature, vibration, humidity, contamination, wear, electrical transient), starting from the mechanism list and asking "which elements does this mechanism threaten?" finds modes that element-by-element analysis misses, especially the common-cause modes where one mechanism degrades several elements at once.</p>
+<p class="seg " >No single method is complete. Damage statistics miss what is new in the design. Team experience misses what the team has never seen. Checklists miss what the checklist author never saw. Creativity methods are unstructured. Systematic function analysis is only as complete as the function list. Used together, their blind spots do not overlap much — which is the argument for using all of them on the elements that matter.</p>
+<div class="seg widget" data-w="methods"></div>
+</section>
+<section id="s5" class="ex">
+<h2 class="seg " >Real-World Example: Automotive — The Spacer Pre-Assembly of an Adapting Transmission</h2>
+<p class="seg " ><em>The system element, functions, failure effects, severity ratings, failure modes, and failure causes below are reproduced from Bertsche's VDA 4.2 worked example (Figs. 4.42–4.46, 4.49–4.50, §4.5), used here as the teaching case with attribution. The preventive and detection action entries and the O and D ratings in the second table are this book's illustrative completion of the worksheet — Bertsche's figures present the columns but the extracted text does not reproduce their entries — and are built from the categories of actions his Figs. 4.44 and 4.45 describe. They are labeled as such.</em></p>
+<h3 class="seg " >The system and the element</h3>
+<p class="seg " >Bertsche's example product is an adapting transmission — a drive-adaptation assembly in a vehicle drivetrain. Its system structure, built in Step 1, places a <strong>spacer</strong> at item code 1.3, and the spacer's design function (from the VDA 4.2 form-sheet comparison, Fig. 4.18) is to <strong>adjust axial play</strong>: it sets the axial position, and therefore the preload and running friction, of the differential bevel gears it sits between. The element analyzed on the worksheet is the spacer's <strong>pre-assembly</strong> — the sub-assembly step in which the spacer housing is populated and fastened.</p>
+<p class="seg " >That choice of element is itself instructive. A System FMEA Product can and should include the assembly of a product where the assembly determines whether the product's function is achieved; the pre-assembly is where the spacer's axial-play function is physically realized, so it is where that function can fail.</p>
+<h3 class="seg " >The worksheet as Bertsche presents it</h3>
+<div class="seg tw" ><table><tr><th>System element</th><th>Function</th><th>Potential effect</th><th>S</th><th>Potential failure mode</th><th>Potential causes</th></tr><tr><td>Pre-assembly of spacer (1.3)</td><td>Insert parts into spacer housing</td><td>[Drive adaptation assembly] scuffing of gears / automobile does not drive</td><td>8</td><td>Part is falsely inserted / friction torque is &gt; 10 Nm</td><td>Wrong disk chosen [man]; wrong disk inserted [man]; 2 discs in 1 differential bevel gear [man]; ball disc falsely inserted in differential bevel gear [man]</td></tr><tr><td></td><td></td><td>[Drive adaptation assembly] loud whistling sounds</td><td>6</td><td>Part is falsely inserted / friction torque is &lt; 5 Nm</td><td>(same cause family)</td></tr><tr><td></td><td>Pin and screw in spacer housing</td><td>[Drive adaptation assembly] scuffing of gears / automobile does not drive</td><td>8</td><td>Part is falsely inserted / friction torque is &gt; 10 Nm</td><td></td></tr><tr><td></td><td></td><td>[Drive adaptation assembly] loud whistling sounds</td><td>6</td><td>Part is falsely inserted / friction torque is &lt; 5 Nm</td><td></td></tr></table></div>
+<h3 class="seg " >Reading the tree in the worksheet</h3>
+<p class="seg " >Every concept from Sections 10.1 through 10.3 is visible in these four rows.</p>
+<p class="seg " ><strong>The element has two functions, and the failure modes are their failure functions.</strong> "Insert parts into spacer housing" and "pin and screw in spacer housing" are the two functions of the pre-assembly element. Each failure mode is a failure function of the element — the function is fulfilled wrongly — and the wrongness is stated in a <em>measurable</em> quantity: the friction torque of the assembled unit, which is the physical manifestation of the axial-play function the spacer exists to deliver. A failure mode written as "part inserted wrong" would be a failure function but not a testable one; "friction torque &gt; 10 Nm" is both.</p>
+<p class="seg " ><strong>One function has several failure functions, in opposite directions.</strong> Bertsche's Fig. 4.35 rule — several failure functions for one function — appears as the two modes bracketing a 5–10 Nm acceptable window. Too much friction and too little are different failures with different effects, and a team that wrote only "incorrect friction torque" would have merged two modes with different severities and, as the next chapters show, different corrective actions.</p>
+<p class="seg " ><strong>The effects are the failure functions of the superordinate element.</strong> The pre-assembly's failure modes propagate up to the drive-adaptation assembly — hence the bracketed "[Drive adaptation assembly]" prefix on each effect, which is Bertsche's notation for the level at which the effect manifests. Excess friction scuffs the gears and the automobile does not drive; insufficient friction produces loud whistling. The severity of each effect is assessed from the final user's standpoint (Bertsche's rule for S): a vehicle that will not drive rates 8; an audible but functional defect rates 6. Note what the severity attaches to — the <em>effect</em>, not the mode or the cause. That distinction is the whole argument of Chapter 11.</p>
+<p class="seg " ><strong>The causes are the failure functions of subordinate and interface elements, tagged with their origin.</strong> The four causes are all tagged [man] — in the System FMEA vocabulary, the "4M" origin categories are man, machine, material, and method, plus environment. Every cause of a falsely inserted part in this pre-assembly is a human assembly error: the wrong disk selected from stock, the right disk inserted in the wrong place, two discs where one belongs, the ball disc misoriented in the bevel gear. This tagging does two things. It identifies the cause's origin, which determines what kind of preventive action can address it (a [man] cause is addressed by error-proofing or by a design that makes the error impossible; a [material] cause by specification or supplier control). And it marks the point where the product FMEA hands off to the process FMEA — Chapter 9's Porter quotation that the DFMEA should lead into the PFMEA is literally visible here, because these causes belong to both.</p>
+<p class="seg " ><strong>This is a hardware-approach analysis that inherited functional effects.</strong> The modes and causes are concrete and physical — a specific disk, a specific torque — which is the hardware approach. But the effects ("automobile does not drive") are functional failures of the vehicle, defined before anyone looked at the spacer. The two approaches met in the middle, exactly as Section 10.2 described.</p>
+<h3 class="seg " >Completing the controls columns — an illustrative completion</h3>
+<p class="seg " >Bertsche's Figs. 4.44 and 4.45 describe the two kinds of control that fill the remaining columns. <strong>Preventive actions</strong> reduce the occurrence of failure causes: his examples are system-level (redundancy, experience with comparable systems) and constructive (principle experiments, simulations, calculations, matured and qualified design). <strong>Detection actions</strong> detect the failure before the part reaches the customer, assuming the cause has occurred: his examples are endurance testing, drawing examination, laboratory tests, and test drives. Applying those categories to the [man] causes above, a complete worksheet row for the highest-severity mode would read as follows. (The entries and ratings below are this book's illustration, not Bertsche's.)</p>
+<div class="seg tw" ><table><tr><th>Cause</th><th>Preventive action (illustrative)</th><th>O</th><th>Detection action (illustrative)</th><th>D</th><th>RPN</th></tr><tr><td>Wrong disk chosen [man]</td><td>Disk thickness classes color-coded and kitted per unit from measured axial play; work instruction</td><td>4</td><td>100% friction-torque measurement at end of pre-assembly, 5–10 Nm acceptance</td><td>2</td><td>8 × 4 × 2 = <strong>64</strong></td></tr><tr><td>Wrong disk inserted [man]</td><td>Same kitting; housing pockets dimensioned so adjacent classes do not seat</td><td>3</td><td>Same friction-torque measurement</td><td>2</td><td>8 × 3 × 2 = <strong>48</strong></td></tr><tr><td>2 discs in 1 bevel gear [man]</td><td>Kit contains exactly one disk per position; pocket depth prevents stacking</td><td>2</td><td>Same friction-torque measurement</td><td>2</td><td>8 × 2 × 2 = <strong>32</strong></td></tr><tr><td>Ball disc falsely inserted [man]</td><td>Asymmetric ball-disc geometry — cannot seat inverted</td><td>2</td><td>Same friction-torque measurement; visual check of orientation feature</td><td>2</td><td>8 × 2 × 2 = <strong>32</strong></td></tr></table></div>
+<div class="seg widget" data-w="worksheet"></div>
+<p class="seg " >Three features of this completion are worth drawing out, because they preview the next chapters. First, the end-of-line friction-torque measurement is a single detection action that covers every cause of both failure modes — because the failure modes were written as a measurable quantity, one measurement detects all of them, and D can be rated low across the board. Second, the preventive actions differ by cause even though the detection action does not: kitting addresses selection errors, pocket geometry addresses placement errors, asymmetric design addresses orientation errors. The O ratings differ accordingly. Third, severity is 8 in every row because severity belongs to the effect and the effect is the same; nothing in the preventive or detection columns can change it. Only a concept change — a design in which a wrongly inserted disk <em>cannot</em> produce excess friction — would lower S, and Bertsche's optimization hierarchy (Chapter 11) puts exactly that change first.</p>
+<h3 class="seg " >What the example teaches about building the DFMEA</h3>
+<p class="seg " >The spacer worksheet is four rows long, and it took a system structure, a function structure, a failure-function derivation, and a cause analysis that reached into the assembly process to produce it. That is the right ratio. A DFMEA's value is not in its row count but in whether each row is a correctly placed node of the tree: a failure function of this element, with effects one level up and causes one level down, stated in terms that can be measured and tested. Bertsche's example has every row in the right place. The 800-page end-game-scramble spreadsheet of Chapter 9 typically has none.</p>
+</section>
+<section id="s6" class="pit">
+<h2 class="seg " >Common Pitfalls</h2>
+<p class="seg " ><strong>Writing failure modes as causes, or causes as failure modes.</strong> The most common structural error in a DFMEA is a column confusion: "operator inserts wrong disk" entered as the failure mode of the pre-assembly, when it is a cause; or "gears scuff" entered as the failure mode, when it is an effect. The test is Bertsche's definition — a failure mode is a failure function of <em>this element's own functions</em>, stated at <em>this element's level</em>. If the entry describes something a subordinate element or a person did, it is a cause. If it describes something that happens to a superordinate element or the customer, it is an effect. Getting this wrong does not just untidy the worksheet; it misplaces the severity rating (which belongs to effects) and the occurrence rating (which belongs to causes), and Chapter 11's entire logic depends on those being in the right columns.</p>
+<p class="seg " ><strong>Writing failure modes that cannot be measured.</strong> "Part inserted incorrectly" and "friction torque &gt; 10 Nm" describe the same failure, but only the second can be the acceptance criterion of a test. A failure mode that is not stated as a measurable departure from the function cannot be detected by a detection action, cannot be verified by a DVP&amp;R line item, and cannot be rated for D with any honesty. Bertsche's example states every mode as a quantity with a limit; that is the standard.</p>
+<p class="seg " ><strong>Stopping the search after the first two methods.</strong> Damage statistics and team experience are the fastest sources of failure modes and the ones every team uses. They are also the two that systematically miss whatever is new in the design, because neither has seen it. Bertsche lists five methods and Porter adds a sixth for a reason: the mode that the field eventually finds is almost always one that a checklist walk, a function-negation pass, or a mechanism-first sweep would have surfaced and that nobody's memory contained.</p>
+<p class="seg " ><strong>Analyzing elements without analyzing their interfaces.</strong> Bertsche's definition of a cause includes the failure functions of elements assigned by the interfaces, and Chapter 3's statistic — at least half of field problems occur at interfaces — says why. A DFMEA whose causes column contains only the subordinate elements of the structure tree, and never the adjacent elements across an interface, has implemented the tree but not the definition. The spacer example's causes reach across the product–process interface into the assembly step; a DFMEA for the gearbox of Chapter 4 would have to reach across the mechanical interface to the driven load's torque spikes.</p>
+</section>
+<section id="s7" class="">
+<h2 class="seg " >Where We're Headed</h2>
+<p class="seg " >The spacer worksheet carried severity ratings on its effects, and the illustrative completion carried occurrence and detection ratings on its causes and controls. Chapter 11 takes up the question those three ratings pose: in what order should they drive action? Its argument, drawn from Bertsche's optimization hierarchy, is that severity and occurrence are properties of the design and its duty cycle, while detection is a property of the inspection and test system — the last line of defense, not the first — and that a team which leads with detection can hide a high-severity, high-occurrence design flaw all the way to the customer. The spacer's end-of-line torque measurement, which rated D = 2 across every cause, is exactly the kind of strong detection action that makes this argument urgent.</p>
+</section>
+<section id="s8" class="src">
+<h2>Sources</h2>
+<ol><li id="src-1">Bertsche, B., <em>Reliability in Automotive and Mechanical Engineering</em>, §4.2 (FMEA according to VDA 86) — Fig. 4.7 form sheet; Fig. 4.8 procedure in the form sheet and the failure-mode search as the fundamental, most careful step; Fig. 4.9 possibilities for determining failure modes (damage statistics, participant experience, checklists, creativity methods, systematic function/fault-tree analysis); Fig. 4.10 "tree structure" in an FMEA form sheet.</li><li id="src-2">Bertsche, B., §4.4 (FMEA according to VDA 4.2) — Fig. 4.26 the five steps; §4.4.1 Step 1, system elements and structure (Figs. 4.27–4.30, structure rules: arbitrary levels, uniqueness, dummy elements); §4.4.2 Step 2, functions and function structure (Fig. 4.34, top-down and element-wise determination); §4.4.3 Step 3, failure analysis (Fig. 4.35 rules for failure functions; Table 4.1 typical potential failure modes; Fig. 4.36 failure functions FE/FM/FC and the definitions of mode, effect, and cause by structure level including interface-assigned elements; Figs. 4.37–4.38 failure networks, sleeve-fracture example); §4.4.4 Step 4, Fig. 4.43 assessment criteria, Fig. 4.44 preventive actions and examples, Fig. 4.45 detection actions and examples, Fig. 4.46 RPN calculation.</li><li id="src-3">Bertsche, B., §4.5 and Figs. 4.18, 4.42, 4.44–4.46, 4.49–4.50 — the adapting-transmission System FMEA Product worked example: spacer (item 1.3, function "adjust axial play"), pre-assembly of spacer worksheet with functions "insert parts into spacer housing" and "pin and screw in spacer housing," effects, severities (8 and 6), failure modes (friction torque &gt; 10 Nm and &lt; 5 Nm), and [man]-tagged causes. Preventive/detection entries and O/D values in this chapter's second table are the book's illustrative completion, not Bertsche's.</li><li id="src-4">O'Connor, P.D.T. &amp; Kleyner, A., <em>Practical Reliability Engineering</em>, §7.4.2 (FMECA) — hardware approach (resistor open circuit, bearing seizure) vs. functional approach (no feedback, memory lost); functional approach for early design or unidentifiable hardware; a functional failure mode becoming a hardware failure effect; combination of approaches; Fig. 7.5 AIAG-3 worksheet.</li><li id="src-5"><em>RMS Handbook of Reliability Predictions</em>, §24.4.1 (Analysis Purpose and Approach) — hardware (bottom-up, from drawings) and functional (top-down, from outputs) approaches, either startable at any indenture level, combination for complex systems; §3.2 Table 3-1 and §6 Table 6-2 as examples of failure mode → mechanism → cause libraries (static seals; poppet assemblies).</li><li id="src-6">Porter, A., <em>Accelerated Testing and Validation</em>, "Design Failure Mode Effects Analysis" — filling the DFMEA from the middle out, starting at mechanism of failure (carried forward from Chapter 9).</li><li id="src-7">Chapter 3 of this book — the system structure as the FMEA tree's top levels; the interface statistic; Chapter 4 — P-diagram boundary and interfaces as Step 1 input; Chapter 7 — Delphi elicitation; Chapter 9 — functional-to-hardware progression across the program timeline.</li></ol>
+</section>
+<div class="navf"><a class="btn" href="chapter-09.html">← Chapter 9</a><span></span></div>
+</main></div>
+<div id="tips" class="ui" role="dialog" aria-label="Getting a more natural voice"><button class="btn" id="tipsx" style="float:right">Close</button>
+<b>Getting a more natural voice</b><p>The player uses the voices installed in your browser, best first. Voices marked ★ sound much closer to a human reader than Basic ones.</p>
+<p><b>Mac.</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Under English, download a voice marked Premium or Enhanced (Ava, Zoe, Evan, Nathan, Allison, Samantha, Daniel, Serena). Quit and reopen the browser, then choose it in the voice list.</p>
+<p><b>iPhone / iPad.</b> Settings → Accessibility → Spoken Content → Voices → English, download a Premium or Enhanced voice, then reload this page.</p>
+<p><b>Microsoft Edge</b> (Mac or Windows) includes free Natural voices such as Aria, Jenny, Guy and Andrew, with nothing to install. They need an internet connection.</p>
+<p><b>Chrome.</b> The Google voices are a step above Basic; downloaded Mac voices also appear here.</p>
+<p>If a ★ voice still sounds rushed, set the speed to 0.9×.</p></div>
+<button class="btn amber" id="hov" title="Read aloud from here" aria-label="Read aloud from here">▶</button>
+<div class="player ui" role="region" aria-label="Audio narration">
+<button class="btn" id="pprev" aria-label="Previous passage">⏮</button><button class="btn amber pp" id="pp" aria-label="Play">▶</button><button class="btn" id="pnext" aria-label="Next passage">⏭</button>
+<span class="lbl" id="plbl">Listen to this chapter — formulas and figures are described in words</span>
+<span class="badge" id="pbadge">Browser voice</span>
+<select id="prate" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+<select id="pvoice" aria-label="Voice"></select><button class="btn" id="ptips" title="How to get a more natural voice">Better voice</button>
+<button class="btn" id="phere" title="Start reading at the passage on screen">Read from here</button><button class="btn" id="pscript" title="Download the narration script for studio text-to-speech">Script</button></div>
+<script>const CH={"id": "ch10", "title": "Chapter 10 \u2014 Building the DFMEA \u2014 Structure, Function, Failure"};const NARR=[{"s": 1, "t": "From Timing to Technique."}, {"s": 1, "t": "Chapter 9 argued that the D F M E A has to exist before the test plan and showed what that looks like across a program's life. It deliberately said nothing about how the worksheet is actually filled in. This chapter does. It covers the structure every well-formed F M E A shares, the tree from system element through function, failure mode, effect, and cause to current controls, the two approaches (hardware-based and functional) and when each applies, and the methods for finding failure modes exhaustively rather than relying on whoever happens to be in the room. It closes with a real D F M E A worksheet, reproduced from Bertsche's VDA 4.2 worked example for an automotive adapting transmission, read line by line."}, {"s": 1, "t": "The chapter stops before risk assessment. Severity, occurrence, and detection ratings, the RPN, and the order in which they should drive action are the subjects of Chapters 11 and 12. Here the concern is the part of the F M E A that Bertsche calls the most important and most difficult step: finding everything that can go wrong, and organizing it so that nothing found is lost."}, {"s": 2, "t": "Section 10.1. The Tree Underneath the Worksheet."}, {"s": 2, "t": "Chapter 3 introduced the F M E A's underlying shape when it built the system structure: a system decomposes into elements, each element has functions, each function has failure modes, each failure mode has effects and causes. Bertsche's Figure 4.10 shows this as the tree structure that a completed form sheet represents, a certain component has one or more functions and normally several failure modes, and each failure mode has again various failure effects and different failure causes. The worksheet's columns are the tree laid flat."}, {"s": 2, "t": "The VDA 4.2 System F M E A, which this chapter follows because it makes the tree explicit rather than implicit, builds it in five steps."}, {"s": 2, "t": "Step 1, System elements and system structure. Define the system to be analyzed, including its boundary and interfaces, the P-diagram work of Chapter 4 is exactly this. Divide the system into elements (assemblies, function groups, or components) and arrange them hierarchically in a structure tree. Bertsche gives three rules: the number of hierarchical levels is arbitrary; each system element may appear only once (uniqueness); and purely organizational dummy elements may be used for structure without being analyzed. The resources are drawings, parts lists, and the design engineer."}, {"s": 2, "t": "Step 2, Functions and function structure. For each system element, determine its functions. Two routes are available: top-down, starting from the complete system's top functions and asking which subordinate-element functions contribute to each; or element-by-element, which requires good knowledge of the application conditions, load, heat, cold, dust, spray water, salt, ice, vibration, electrical disturbance. The functions can be joined into a function network showing which lower-level functions serve which higher-level ones."}, {"s": 2, "t": "Step 3, Failure analysis. For each system element, determine all potential failure functions, the ways its functions can go unfulfilled or be only partly fulfilled. This is where the tree's three failure-related columns acquire their precise meaning, and the precision matters:"}, {"s": 2, "t": "The potential failure mode of a system element is a failure function of that element, derived from its own functions, fails to fulfil the function or fulfils it only partly."}, {"s": 2, "t": "The potential failure effects are the failure functions of the superordinate elements that the failure mode propagates up to, what goes wrong at the next level and ultimately at the top of the system."}, {"s": 2, "t": "The potential failure causes are the failure functions of the subordinate elements in the structure and of the elements assigned by the interfaces, what has to go wrong below or alongside to produce the failure mode."}, {"s": 2, "t": "Read that last clause again against Chapter 3's interface statistic. Bertsche's definition of a cause includes interface-assigned elements by construction. A D F M E A built on a proper system structure cannot omit interface causes without violating its own definition of the cause column. That is the structural reason Chapter 3 insisted the boxes be drawn carefully before any failure mode was written."}, {"s": 2, "t": "Because effects live one level up and causes one level down, the same failure function appears in different columns depending on which element the worksheet is currently analyzing: a subsystem's failure mode is a cause on its parent's sheet and an effect on its children's sheets. Bertsche's failure networks (his Figure 4.37 and 4.38) draw this explicitly, the fracture of a sleeve, for instance, has causes (wrong material choice, unforeseen stress, reversed installation) below it and an effect (axial displacement of the constructional elements) above it, and the network is the same whichever sheet you open."}, {"s": 2, "t": "Interactive figure. Three stacked levels of the spacer example. At the top, the drive adaptation assembly, whose failure is gear scuffing so the automobile does not drive. In the middle, the pre-assembly of the spacer, whose failure is a friction torque above 10 newton metres. At the bottom, the assembly operation, whose failure is that the wrong disk is chosen. A switch chooses which element's worksheet is open. Open the middle element's sheet and the three failures are labelled, from top to bottom, effect, mode and cause. Open the top element's sheet instead, and the very same friction-torque failure is now labelled a cause. Open the bottom element's sheet and it becomes an effect. The failures do not change; only the column they are written in does."}, {"s": 2, "t": "Step 4, Risk assessment and Step 5, Optimization follow, and are the subject of the next two chapters. The point for this chapter is that Steps 1 through 3 are the tree, and the quality of the D F M E A is decided there. Bertsche is categorical: the search for all conceivable failure modes is the fundamental step and should be executed most carefully, because each failure mode not found can lead to dangerous failure effects and, later, drastic reliability problems."}, {"s": 3, "t": "Section 10.2. Hardware-Based and Functional F M E A, and Why a Good D F M E A Uses Both."}, {"s": 3, "t": "O'Connor and Kleyner describe two approaches to the analysis. In the hardware approach, actual hardware failure modes are considered, their examples are a resistor going open circuit or a bearing seizing. In the functional approach, function failures are considered, their examples are no feedback or memory lost, and this approach is used when hardware items cannot be uniquely identified, or in early design stages when the hardware is not yet fully defined. An F M E A can also combine the two."}, {"s": 3, "t": "The RMS handbook's FMECA guidance adds the directional detail. The hardware approach is normally bottom-up: it starts from items that can be uniquely identified from schematics, drawings, and other design data, and proceeds through increasing indenture levels. The functional approach is normally top-down: it starts from the system's outputs, every item is designed to perform functions that can be classified as outputs, and the outputs' failure modes are analyzed, and proceeds downward through indenture levels. Either approach can in fact be started at any level and run in either direction, and for complex systems a combination is explicitly recommended."}, {"s": 3, "t": "O'Connor and Kleyner make one further observation that is easy to pass over and is the key to using both approaches well: a functional failure mode can become a hardware failure effect in a hardware-approach FMECA. No feedback is a failure mode in a functional analysis of a control loop. In a hardware analysis of the same loop, no feedback is the effect of a specific sensor's open-circuit failure mode. The two approaches are not alternatives; they are the same tree analyzed from opposite ends, and they meet in the middle."}, {"s": 3, "t": "This is exactly what Chapter 9's timeline showed without naming it. The concept-stage infusion-pump D F M E A, delivers less than prescribed, fails to alarm on a true fault, was a functional F M E A, because at concept stage there was no hardware to analyze. As the design acquired parts, the design-iteration D F M E A attached hardware causes to those functional modes: tubing-set creep, stepper step loss, driver fault. The functional modes from month one became the effects column of the hardware analysis in month eight. A team that understands this does not have to choose an approach; it starts functional because that is all it can do, goes hardware as soon as the drawings exist, and keeps the two connected through the tree so that every hardware cause traces to the functional consequence that gives it its severity."}, {"s": 3, "t": "When should each dominate? Functional analysis is the right tool when hardware is undefined, when the system is complex enough that the top-level outputs are the only tractable starting point, and when the most severe consequences are functional, a safety function not performed, regardless of which part fails to perform it. Hardware analysis is the right tool when the drawings exist, when the failure physics of specific parts is what drives occurrence, and when the test plan needs specific causes to verify against. A D F M E A that does only one of these is either too abstract to test or too granular to prioritize."}, {"s": 3, "t": "Interactive figure. Two columns that meet in the middle. On the left, the functional approach works top-down from the system's outputs: its examples are no feedback, memory lost, and for the infusion pump, delivers less than prescribed. On the right, the hardware approach works bottom-up from the drawings: a resistor going open circuit, a bearing seizing, and for the pump, tubing-set creep. A switch moves between month one of the pump program, when only the functional column can be filled, and month eight, when the hardware causes are attached and the month-one functional mode has become the effect column of the hardware analysis."}, {"s": 4, "t": "Section 10.3. Finding Failure Modes Exhaustively."}, {"s": 4, "t": "The failure mode column is the one that cannot be fixed later. A badly rated failure mode can be re-rated; a missing one is invisible until the field finds it. Bertsche's Figure 4.9 lists five sources for the search, and a thorough D F M E A uses all of them rather than defaulting to the first two."}, {"s": 4, "t": "Damage statistics. What has actually failed on this product's predecessors, on comparable products, and in the field. Bertsche calls the observation of former failures in similar cases an imperative principle, and Carlson's Quality Objective number 5 (Chapter 9) makes it a formal requirement that field failure data seed new F M E As. This is Chapter 7's Rung 1 applied to failure modes instead of duty cycles: the closest analogous product's warranty and field-return history is the single best predictor of what the new design will do."}, {"s": 4, "t": "Experience of the team. The accumulated knowledge of the people in the room, elicited in moderated team meetings. Bertsche notes that positive group dynamics should be deliberately used; Chapter 4's design-review guidance about who must be in the room applies without modification, the service engineer and the manufacturing engineer see failure modes the designer does not."}, {"s": 4, "t": "Checklists and failure-mode libraries. Bertsche says checklists have proven very helpful in the search, and his Table 4.1 is a representative component-level library: fracture, crack, abrasion, wear (including bedding-in and pitting), vibrates, resonates, too loud, contaminated, leaky, corroded, overheated, blocked, bent or deformed, loose or wobbles, clamps or sluggish, friction too high or too low, part missing, wrong part, wrong position, inverted assembly possible, interchanged, entry of dirt and water, false speed, false spring characteristic, poor efficiency, too maintenance-intensive, poorly replaceable, and so on. The RMS handbook's component chapters are libraries of a different kind, for a static seal, for example, the single failure mode leakage is broken down into mechanisms (wear, elastic deformation, surface damage, embrittlement, creep, compression set, installation damage, gas-expansion rupture) and each mechanism into its causes (contaminants, misalignment, extreme temperature, over-torqued bolts, insufficient lead-in chamfer, and so on). A library like that is used by walking every element against every entry and asking can this happen here?, tedious, and the single most effective way to find the mode nobody thought of."}, {"s": 4, "t": "Creativity methods. Brainstorming, the 6-3-5 method (six people, three ideas each, passed five times), and Delphi, the structured, anonymous, iterated elicitation Chapter 7 used for duty-cycle estimates. Bertsche reserves these for particularly dangerous cases where completeness matters most and the team's experience and the checklists may still have gaps."}, {"s": 4, "t": "Systematic analysis via functions and failure functions, or fault trees. The most rigorous method and the one the VDA 4.2 structure is built to support: for every function of every element, derive the failure functions, Bertsche's Figure 4.35 gives the three rules: often it is simply the negation of the function; there are frequently several failure functions for one function (not fulfilled, partly fulfilled, fulfilled at the wrong time, fulfilled with the wrong magnitude); and all operating conditions must be considered, so a function that is fulfilled in normal operation but not at cold start or under vibration has a failure function for each condition. The failure functions are then connected into a fault tree or failure network, which is both a completeness check and the structure the risk assessment will run on."}, {"s": 4, "t": "Porter's middle-out technique from Chapter 9 is a sixth method in practice, complementary to Bertsche's five: because mechanisms of failure are a small, repetitive set (temperature, vibration, humidity, contamination, wear, electrical transient), starting from the mechanism list and asking which elements does this mechanism threaten? finds modes that element-by-element analysis misses, especially the common-cause modes where one mechanism degrades several elements at once."}, {"s": 4, "t": "No single method is complete. Damage statistics miss what is new in the design. Team experience misses what the team has never seen. Checklists miss what the checklist author never saw. Creativity methods are unstructured. Systematic function analysis is only as complete as the function list. Used together, their blind spots do not overlap much, which is the argument for using all of them on the elements that matter."}, {"s": 4, "t": "Interactive figure. Six cards, one for each way of finding failure modes: damage statistics, team experience, checklists and libraries, creativity methods, systematic function analysis, and the mechanism-first sweep. Each card can be switched on or off. Below them, a panel lists the blind spots that remain with the methods currently in use. With only the first two switched on, the usual default, the panel shows that everything new in the design is still unseen. A second part of the figure applies the function-negation rules to one function, adjust axial play, and generates its failure functions: not fulfilled, partly fulfilled, wrong magnitude in each direction, and not fulfilled under a particular operating condition."}, {"s": 5, "t": "Real-World Example: Automotive, The Spacer Pre-Assembly of an Adapting Transmission."}, {"s": 5, "t": "The system element, functions, failure effects, severity ratings, failure modes, and failure causes below are reproduced from Bertsche's VDA 4.2 worked example (Figure 4.42 to 4.46, 4.49 to 4.50, section 4.5), used here as the teaching case with attribution. The preventive and detection action entries and the O and D ratings in the second table are this book's illustrative completion of the worksheet, Bertsche's figures present the columns but the extracted text does not reproduce their entries, and are built from the categories of actions his Figure 4.44 and 4.45 describe. They are labeled as such."}, {"s": 5, "t": "The system and the element."}, {"s": 5, "t": "Bertsche's example product is an adapting transmission, a drive-adaptation assembly in a vehicle drivetrain. Its system structure, built in Step 1, places a spacer at item code 1.3, and the spacer's design function (from the VDA 4.2 form-sheet comparison, Figure 4.18) is to adjust axial play: it sets the axial position, and therefore the preload and running friction, of the differential bevel gears it sits between. The element analyzed on the worksheet is the spacer's pre-assembly, the sub-assembly step in which the spacer housing is populated and fastened."}, {"s": 5, "t": "That choice of element is itself instructive. A System F M E A Product can and should include the assembly of a product where the assembly determines whether the product's function is achieved; the pre-assembly is where the spacer's axial-play function is physically realized, so it is where that function can fail."}, {"s": 5, "t": "The worksheet as Bertsche presents it."}, {"s": 5, "t": "The worksheet has four rows for one system element, the pre-assembly of the spacer, item 1.3. The first function is, insert parts into spacer housing. Its first failure mode is, part is falsely inserted with friction torque above 10 newton metres. The effect, at the drive adaptation assembly, is scuffing of gears so the automobile does not drive, severity 8. The causes are four human assembly errors: wrong disk chosen, wrong disk inserted, two discs in one differential bevel gear, and ball disc falsely inserted in the differential bevel gear. Its second failure mode is, part is falsely inserted with friction torque below 5 newton metres. The effect is loud whistling sounds, severity 6, with the same family of causes. The second function is, pin and screw in spacer housing, and it has the same two failure modes, the same two effects, and the same severities of 8 and 6."}, {"s": 5, "t": "Reading the tree in the worksheet."}, {"s": 5, "t": "Every concept from Sections 10.1 through 10.3 is visible in these four rows."}, {"s": 5, "t": "The element has two functions, and the failure modes are their failure functions. Insert parts into spacer housing and pin and screw in spacer housing are the two functions of the pre-assembly element. Each failure mode is a failure function of the element, the function is fulfilled wrongly, and the wrongness is stated in a measurable quantity: the friction torque of the assembled unit, which is the physical manifestation of the axial-play function the spacer exists to deliver. A failure mode written as part inserted wrong would be a failure function but not a testable one; friction torque greater than 10 newton metres is both."}, {"s": 5, "t": "One function has several failure functions, in opposite directions. Bertsche's Figure 4.35 rule, several failure functions for one function, appears as the two modes bracketing a 5 to 10 newton metres acceptable window. Too much friction and too little are different failures with different effects, and a team that wrote only incorrect friction torque would have merged two modes with different severities and, as the next chapters show, different corrective actions."}, {"s": 5, "t": "The effects are the failure functions of the superordinate element. The pre-assembly's failure modes propagate up to the drive-adaptation assembly, hence the bracketed [Drive adaptation assembly] prefix on each effect, which is Bertsche's notation for the level at which the effect manifests. Excess friction scuffs the gears and the automobile does not drive; insufficient friction produces loud whistling. The severity of each effect is assessed from the final user's standpoint (Bertsche's rule for S): a vehicle that will not drive rates 8; an audible but functional defect rates 6. Note what the severity attaches to, the effect, not the mode or the cause. That distinction is the whole argument of Chapter 11."}, {"s": 5, "t": "The causes are the failure functions of subordinate and interface elements, tagged with their origin. The four causes are all tagged [man], in the System F M E A vocabulary, the 4M origin categories are man, machine, material, and method, plus environment. Every cause of a falsely inserted part in this pre-assembly is a human assembly error: the wrong disk selected from stock, the right disk inserted in the wrong place, two discs where one belongs, the ball disc misoriented in the bevel gear. This tagging does two things. It identifies the cause's origin, which determines what kind of preventive action can address it (a [man] cause is addressed by error-proofing or by a design that makes the error impossible; a [material] cause by specification or supplier control). And it marks the point where the product F M E A hands off to the process F M E A, Chapter 9's Porter quotation that the D F M E A should lead into the PFMEA is literally visible here, because these causes belong to both."}, {"s": 5, "t": "This is a hardware-approach analysis that inherited functional effects. The modes and causes are concrete and physical, a specific disk, a specific torque, which is the hardware approach. But the effects (automobile does not drive) are functional failures of the vehicle, defined before anyone looked at the spacer. The two approaches met in the middle, exactly as Section 10.2 described."}, {"s": 5, "t": "Completing the controls columns, an illustrative completion."}, {"s": 5, "t": "Bertsche's Figure 4.44 and 4.45 describe the two kinds of control that fill the remaining columns. Preventive actions reduce the occurrence of failure causes: his examples are system-level (redundancy, experience with comparable systems) and constructive (principle experiments, simulations, calculations, matured and qualified design). Detection actions detect the failure before the part reaches the customer, assuming the cause has occurred: his examples are endurance testing, drawing examination, laboratory tests, and test drives. Applying those categories to the [man] causes above, a complete worksheet row for the highest-severity mode would read as follows. (The entries and ratings below are this book's illustration, not Bertsche's.)"}, {"s": 5, "t": "The illustrative completion, for the severity 8 mode. Every row uses the same detection action: a one hundred percent friction-torque measurement at the end of pre-assembly, accepting 5 to 10 newton metres, rated detection 2. For the cause, wrong disk chosen, the preventive action is colour-coded disk thickness classes, kitted per unit from the measured axial play, with a work instruction: occurrence 4, so the risk priority number is 8 times 4 times 2, which is 64. For wrong disk inserted, the same kitting plus housing pockets dimensioned so adjacent classes do not seat: occurrence 3, giving 8 times 3 times 2, which is 48. For two discs in one bevel gear, a kit with exactly one disk per position and a pocket depth that prevents stacking: occurrence 2, giving 32. For ball disc falsely inserted, an asymmetric ball-disc geometry that cannot seat inverted, with a visual check of the orientation feature added: occurrence 2, giving 32."}, {"s": 5, "t": "Interactive figure. The completed worksheet as a live table. Each of the four causes has its occurrence and detection ratings in drop-down boxes, and the risk priority number, severity times occurrence times detection, recalculates as you change them. Severity is locked at 8 in every row, with a note explaining why: it belongs to the effect, and no control can change it. The first preloaded state reproduces the chapter's table, with values of 64, 48, 32 and 32. A second removes the end-of-line torque measurement, so detection is poor in every row and all four numbers quadruple at once, showing how much one measurement was carrying. A third removes the kitting and error-proofing instead, raising occurrence cause by cause. The ratings in the second and third states are illustrative."}, {"s": 5, "t": "Three features of this completion are worth drawing out, because they preview the next chapters. First, the end-of-line friction-torque measurement is a single detection action that covers every cause of both failure modes, because the failure modes were written as a measurable quantity, one measurement detects all of them, and D can be rated low across the board. Second, the preventive actions differ by cause even though the detection action does not: kitting addresses selection errors, pocket geometry addresses placement errors, asymmetric design addresses orientation errors. The O ratings differ accordingly. Third, severity is 8 in every row because severity belongs to the effect and the effect is the same; nothing in the preventive or detection columns can change it. Only a concept change, a design in which a wrongly inserted disk cannot produce excess friction, would lower S, and Bertsche's optimization hierarchy (Chapter 11) puts exactly that change first."}, {"s": 5, "t": "What the example teaches about building the D F M E A."}, {"s": 5, "t": "The spacer worksheet is four rows long, and it took a system structure, a function structure, a failure-function derivation, and a cause analysis that reached into the assembly process to produce it. That is the right ratio. A D F M E A's value is not in its row count but in whether each row is a correctly placed node of the tree: a failure function of this element, with effects one level up and causes one level down, stated in terms that can be measured and tested. Bertsche's example has every row in the right place. The 800-page end-game-scramble spreadsheet of Chapter 9 typically has none."}, {"s": 6, "t": "Common Pitfalls."}, {"s": 6, "t": "Writing failure modes as causes, or causes as failure modes. The most common structural error in a D F M E A is a column confusion: operator inserts wrong disk entered as the failure mode of the pre-assembly, when it is a cause; or gears scuff entered as the failure mode, when it is an effect. The test is Bertsche's definition, a failure mode is a failure function of this element's own functions, stated at this element's level. If the entry describes something a subordinate element or a person did, it is a cause. If it describes something that happens to a superordinate element or the customer, it is an effect. Getting this wrong does not just untidy the worksheet; it misplaces the severity rating (which belongs to effects) and the occurrence rating (which belongs to causes), and Chapter 11's entire logic depends on those being in the right columns."}, {"s": 6, "t": "Writing failure modes that cannot be measured. Part inserted incorrectly and friction torque greater than 10 newton metres describe the same failure, but only the second can be the acceptance criterion of a test. A failure mode that is not stated as a measurable departure from the function cannot be detected by a detection action, cannot be verified by a D V P and R line item, and cannot be rated for D with any honesty. Bertsche's example states every mode as a quantity with a limit; that is the standard."}, {"s": 6, "t": "Stopping the search after the first two methods. Damage statistics and team experience are the fastest sources of failure modes and the ones every team uses. They are also the two that systematically miss whatever is new in the design, because neither has seen it. Bertsche lists five methods and Porter adds a sixth for a reason: the mode that the field eventually finds is almost always one that a checklist walk, a function-negation pass, or a mechanism-first sweep would have surfaced and that nobody's memory contained."}, {"s": 6, "t": "Analyzing elements without analyzing their interfaces. Bertsche's definition of a cause includes the failure functions of elements assigned by the interfaces, and Chapter 3's statistic, at least half of field problems occur at interfaces, says why. A D F M E A whose causes column contains only the subordinate elements of the structure tree, and never the adjacent elements across an interface, has implemented the tree but not the definition. The spacer example's causes reach across the product–process interface into the assembly step; a D F M E A for the gearbox of Chapter 4 would have to reach across the mechanical interface to the driven load's torque spikes."}, {"s": 7, "t": "Where We're Headed."}, {"s": 7, "t": "The spacer worksheet carried severity ratings on its effects, and the illustrative completion carried occurrence and detection ratings on its causes and controls. Chapter 11 takes up the question those three ratings pose: in what order should they drive action? Its argument, drawn from Bertsche's optimization hierarchy, is that severity and occurrence are properties of the design and its duty cycle, while detection is a property of the inspection and test system, the last line of defense, not the first, and that a team which leads with detection can hide a high-severity, high-occurrence design flaw all the way to the customer. The spacer's end-of-line torque measurement, which rated D equals 2 across every cause, is exactly the kind of strong detection action that makes this argument urgent."}];</script>
+<script>/* Shared helpers: DOM, formatting, charts, controls. No dependencies. */
+const W = {};
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+function S(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sci(v, d) {
+  if (!isFinite(v) || v === 0) return String(v);
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  let m = (v / Math.pow(10, e)).toFixed(d == null ? 2 : d), ex = e;
+  if (+m >= 10) { m = (+m / 10).toFixed(d == null ? 2 : d); ex++; }
+  const s = String(Math.abs(ex)).split('').map(c => SUPS[+c]).join('');
+  return m + ' × 10' + (ex < 0 ? '⁻' : '') + s;
+}
+function num(v, p) {
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  if (a >= 1000) return Math.round(v).toLocaleString('en-US');
+  if (a === 0) return '0';
+  if (a < 0.001) return sci(v);
+  return String(+v.toPrecision(p || 3));
+}
+function head(root, title, hint) { root.append(el('div', { class: 'wt' }, title), el('div', { class: 'wh' }, hint || '')); }
+function slider(label, min, max, step, val, fmt, cb) {
+  const b = el('b', {}, ''), inp = el('input', { type: 'range', min, max, step, value: val, 'aria-label': label });
+  const root = el('label', { class: 'sl' }, el('span', {}, label), inp, b);
+  const show = () => { b.textContent = (fmt || num)(+inp.value); };
+  inp.addEventListener('input', () => { show(); cb && cb(+inp.value); });
+  show();
+  return { el: root, get v() { return +inp.value; }, set(v) { inp.value = v; show(); } };
+}
+function presetBar(list, label) {
+  const row = el('div', { class: 'row' }, el('span', { style: 'color:var(--mute);font-size:.85em' }, label || 'Worked examples:'));
+  const btns = list.map(([name, fn]) => {
+    const b = el('button', { class: 'btn', onclick: () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); fn(); } }, name);
+    row.append(b); return b;
+  });
+  row.pick = i => btns[i].click();
+  row.clear = () => btns.forEach(x => x.classList.remove('on'));
+  return row;
+}
+function stats(items) { return el('div', { class: 'stats' }, items.map(([v, l, c]) => el('div', { class: 'stat ' + (c || '') }, el('b', {}, v), el('span', {}, l)))); }
+function setStats(host, items) { host.replaceChildren(...stats(items).children); }
+function barChart(host, items, o) {
+  o = o || {};
+  const max = o.max || Math.max(...items.map(i => i.value), 1e-300);
+  host.classList.add('bars');
+  host.replaceChildren(...items.map(i => el('div', { class: 'br', title: i.note || '' },
+    el('span', {}, i.label),
+    el('div', { class: 'trk' }, el('div', { class: 'fill', style: `width:${Math.max(1, 100 * i.value / max)}%;background:${i.color || 'var(--teal)'}` })),
+    el('span', { class: 'v' }, i.text != null ? i.text : (o.fmt || num)(i.value)))));
+}
+function dotGrid(n, cols, cls) {
+  const g = el('div', { class: 'dots', style: `grid-template-columns:repeat(${cols},1fr)` });
+  for (let i = 0; i < n; i++) g.append(el('i', { class: cls(i) || '' }));
+  return g;
+}
+/* Interactive SVG line chart with hover read-out. draw({series,x:[a,b],y:[a,b],bands,marks,vlines,xticks}) */
+function lineChart(host, o) {
+  o = o || {};
+  const Wd = o.w || 680, H = o.h || 320, m = { l: 62, r: 18, t: 18, b: 46 };
+  host.classList.add('chartbox');
+  const svg = S('svg', { viewBox: `0 0 ${Wd} ${H}`, role: 'img', 'aria-label': o.aria || 'chart' });
+  const tip = el('div', { class: 'tip' });
+  host.append(svg, tip);
+  let d = null, cursor = null;
+  const fx = v => o.xlog ? Math.log10(v) : v, fy = v => o.ylog ? Math.log10(v) : v;
+  const X = v => m.l + (fx(v) - fx(d.x[0])) / (fx(d.x[1]) - fx(d.x[0])) * (Wd - m.l - m.r);
+  const Y = v => { v = Math.min(Math.max(v, d.y[0]), d.y[1]); return H - m.b - (fy(v) - fy(d.y[0])) / (fy(d.y[1]) - fy(d.y[0])) * (H - m.t - m.b); };
+  const invX = px => { const f = (px - m.l) / (Wd - m.l - m.r), v = fx(d.x[0]) + f * (fx(d.x[1]) - fx(d.x[0])); return o.xlog ? Math.pow(10, v) : v; };
+  function ticks(a, b, log) {
+    const r = [];
+    if (log) { for (let e = Math.ceil(Math.log10(a) - 1e-9); e <= Math.log10(b) + 1e-9; e++) r.push(Math.pow(10, e)); return r; }
+    const span = b - a, st = Math.pow(10, Math.floor(Math.log10(span / 5))), k = [1, 2, 5, 10].find(q => span / (st * q) <= 6) || 10, s = st * k;
+    for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + 1e-9; v += s) r.push(+v.toPrecision(10));
+    return r;
+  }
+  function yAt(s, xv) {
+    const p = s.pts; if (xv < p[0][0] || xv > p[p.length - 1][0]) return null;
+    for (let i = 1; i < p.length; i++) if (xv <= p[i][0]) { const f = (xv - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1); return p[i - 1][1] + f * (p[i][1] - p[i - 1][1]); }
+    return null;
+  }
+  function draw(nd) {
+    d = nd; svg.replaceChildren();
+    (d.bands || []).forEach(b => {
+      svg.append(S('rect', { x: X(b.x0), y: m.t, width: Math.max(0, X(b.x1) - X(b.x0)), height: H - m.t - m.b, fill: b.color, opacity: .12 }));
+      if (b.label) svg.append(S('text', { x: (X(b.x0) + X(b.x1)) / 2, y: m.t + 14, 'text-anchor': 'middle', class: 'bandl', fill: b.color }, b.label));
+    });
+    const xt = d.xticks || ticks(d.x[0], d.x[1], o.xlog).map(v => [v, (o.xfmt || num)(v)]);
+    xt.forEach(([v, l]) => svg.append(S('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: 'grid' }), S('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tick' }, l)));
+    ticks(d.y[0], d.y[1], o.ylog).forEach(v => svg.append(S('line', { x1: m.l, x2: Wd - m.r, y1: Y(v), y2: Y(v), class: 'grid' }), S('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, (o.yfmt || num)(v))));
+    if (o.xlab) svg.append(S('text', { x: (m.l + Wd - m.r) / 2, y: H - 8, 'text-anchor': 'middle', class: 'axl' }, o.xlab));
+    if (o.ylab) svg.append(S('text', { x: 14, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', class: 'axl', transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, o.ylab));
+    d.series.forEach(s => {
+      const path = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+      if (s.fill) svg.append(S('path', { d: path + `L${X(s.pts[s.pts.length - 1][0])} ${H - m.b}L${X(s.pts[0][0])} ${H - m.b}Z`, fill: s.color, opacity: .15 }));
+      svg.append(S('path', { d: path, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2.5, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }));
+      if (s.dots) s.pts.forEach(p => svg.append(S('circle', { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: s.color })));
+    });
+    (d.vlines || []).forEach(v => { svg.append(S('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b, stroke: v.color || 'var(--amber)', 'stroke-width': 2, 'stroke-dasharray': '5 4' })); if (v.label) svg.append(S('text', { x: X(v.x) + 5, y: m.t + 28, class: 'bandl', fill: v.color || 'var(--amber)' }, v.label)); });
+    (d.marks || []).forEach(k => { svg.append(S('circle', { cx: X(k.x), cy: Y(k.y), r: 6, fill: k.color || 'var(--amber)', stroke: 'var(--bg)', 'stroke-width': 2 })); if (k.label) svg.append(S('text', { x: X(k.x) + 9, y: Y(k.y) - 8, class: 'bandl', fill: k.color || 'var(--amber)' }, k.label)); });
+    cursor = S('line', { y1: m.t, y2: H - m.b, stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0 }); svg.append(cursor);
+  }
+  function move(e) {
+    if (!d) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * Wd;
+    if (px < m.l || px > Wd - m.r) return leave();
+    let xv = invX(px); if (o.snap) xv = Math.round(xv);
+    cursor.setAttribute('x1', X(xv)); cursor.setAttribute('x2', X(xv)); cursor.setAttribute('opacity', .5);
+    let h = '<b>' + (o.tipHead ? o.tipHead(xv) : (o.xlab || 'x') + ': ' + (o.xfmt || num)(xv)) + '</b>';
+    d.series.forEach(s => { if (s.noTip) return; const y = yAt(s, xv); if (y != null) h += `<br><span style="color:${s.color}">●</span> ${s.name}: ${(o.yfmt || num)(y)}`; });
+    if (o.tipExtra) h += o.tipExtra(xv);
+    tip.innerHTML = h; tip.style.display = 'block';
+    const lx = e.clientX - r.left;
+    tip.style.left = (lx > r.width * .6 ? lx - tip.offsetWidth - 12 : lx + 12) + 'px'; tip.style.top = '10px';
+  }
+  function leave() { tip.style.display = 'none'; if (cursor) cursor.setAttribute('opacity', 0); }
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', leave);
+  return { draw };
+}
+/* Reliability-budget apportionment (series system, exponential): used in chapters 2 and 3 */
+function apportion(root, cfg) {
+  const LN = -Math.log(0.9);
+  const out = el('div', {}), bars = el('div', {}), sls = el('div', {});
+  let items = [];
+  function render() {
+    const tot = items.reduce((a, i) => a + i.s.v, 0);
+    barChart(bars, items.map(i => { const lam = cfg.total * i.s.v / 100; return { label: i.name, value: i.s.v, color: i.hot ? 'var(--amber)' : 'var(--teal)', text: i.s.v > 0 ? `λ ${sci(lam)} · B10 ≈ ${num(Math.round(LN / lam / 10) * 10)} h` : 'no budget' }; }), { max: 40 });
+    const ok = Math.abs(tot - 100) < 0.05;
+    out.innerHTML = `Shares total <b class="${ok ? 'good' : 'warn'}">${tot.toFixed(1)}%</b> of the system budget λ = <b>${sci(cfg.total)}</b> failures per operating hour (system B10 ≈ ${num(Math.round(LN / cfg.total / 10) * 10)} h). ` +
+      (ok ? 'In a series system the block failure rates add up to the system rate, so every share given to one block is taken from the others.' : `<span class="warn">${tot > 100 ? 'The blocks together are allowed more failures than the system target permits — the system would miss its B10.' : 'Part of the budget is unallocated — some block could be given an easier target.'}</span>`);
+  }
+  function load(list) {
+    items = list.map(([name, share, hot]) => ({ name, hot, s: slider(name, 0, 50, 0.1, share, v => v.toFixed(1) + '%', render) }));
+    sls.replaceChildren(...items.map(i => i.s.el)); render();
+  }
+  const pb = presetBar(cfg.presets.map(p => [p.name, () => { load(p.items); p.on && p.on(); }]));
+  root.append(pb, sls, bars, el('div', { class: 'out' }, out));
+  pb.pick(cfg.start || 0);
+}
+/* inverse standard normal (Acklam) */
+function invNorm(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239],
+    b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    dd = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  let q, r;
+  if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((dd[0] * q + dd[1]) * q + dd[2]) * q + dd[3]) * q + 1); }
+  if (p > 1 - 0.02425) return -invNorm(1 - p);
+  q = p - 0.5; r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/* Chapter 10 interactive elements */
+W.levels = r => {
+  head(r, 'Mode, effect or cause? It depends on whose worksheet is open', 'Three levels of the spacer example. Choose the element being analysed.');
+  const L = [['Drive adaptation assembly', 'Scuffing of gears — automobile does not drive'], ['Pre-assembly of spacer (1.3)', 'Part falsely inserted — friction torque > 10 Nm'], ['Assembly operation [man]', 'Wrong disk chosen']];
+  const box = el('div', { style: 'display:grid;gap:8px' }), out = el('div', { class: 'out' });
+  const show = k => () => {
+    box.replaceChildren(...L.map((l, i) => { const role = i === k ? 'Failure mode' : i < k ? 'Effect' : 'Cause', col = i === k ? 'var(--amber)' : i < k ? 'var(--rose)' : 'var(--teal)'; return el('div', { class: 'card' + (i === k ? ' on' : ''), style: `cursor:default;margin-left:${i * 22}px;border-left:5px solid ${col};opacity:${Math.abs(i - k) > 1 ? .45 : 1}` }, el('div', { class: 'n', style: 'color:' + col }, (Math.abs(i - k) > 1 ? 'Two levels away — ' : '') + role + (i === k ? ' — this element\'s own failure function' : i < k ? ' — failure function of a superordinate element' : ' — failure function of a subordinate or interface element')), el('h4', {}, l[1]), el('div', { style: 'color:var(--mute)' }, l[0])); }));
+    out.innerHTML = k === 1 ? 'The worksheet in this chapter: the friction-torque failure is the <b>mode</b>, gear scuffing is its <b>effect</b>, and the assembly error is its <b>cause</b>.' : k === 0 ? 'On the parent\'s sheet, the same friction-torque failure has moved one column to the right: it is now a <b>cause</b> of the assembly\'s own failure mode.' : 'On the child\'s sheet, the same friction-torque failure has moved one column to the left: it is now the <b>effect</b> of the assembly error.';
+  };
+  const pb = presetBar([['Sheet for the drive adaptation assembly', show(0)], ['Sheet for the spacer pre-assembly', show(1)], ['Sheet for the assembly operation', show(2)]], 'Open:');
+  r.append(pb, box, out); pb.pick(1);
+};
+W.approaches = r => {
+  head(r, 'Functional and hardware FMEA — the same tree from opposite ends', 'Switch between two points in the infusion-pump program.');
+  const grid = el('div', { class: 'pd', style: 'grid-template-columns:1fr 1fr' }), out = el('div', { class: 'out' });
+  const show = late => () => {
+    const col = (h, sub, items, c) => el('div', { class: 'bx', style: 'border-top:3px solid ' + c }, el('h5', {}, h), el('div', { style: 'color:var(--mute);font-size:.85em;margin-bottom:6px' }, sub), el('div', { class: 'chips' }, items.map(([t, cls]) => el('span', { class: 'chip ' + cls, style: 'cursor:default' }, t))));
+    grid.replaceChildren(
+      col('Functional approach — top-down', 'Starts from the system\'s outputs. Used when hardware is not yet defined.', [['"No feedback"', ''], ['"Memory lost"', ''], ['Pump: delivers less than prescribed', late ? 'on' : 'ok'], ['Pump: fails to alarm on a true fault', late ? 'on' : 'ok']], 'var(--amber)'),
+      col('Hardware approach — bottom-up', 'Starts from items identified on drawings and schematics.', [['Resistor open circuit', ''], ['Bearing seizes', ''], ['Pump: tubing-set creep', late ? 'ok' : 'off'], ['Pump: stepper step loss', late ? 'ok' : 'off'], ['Pump: driver fault', late ? 'ok' : 'off']], 'var(--teal)'));
+    out.innerHTML = late ? '<b>Month eight.</b> The drawings exist, so hardware causes are attached. The month-one functional modes (amber) are now the <b>effects</b> column of the hardware analysis — and they carry their severity down to every cause.' : '<b>Month one.</b> No hardware to analyse, so the DFMEA is functional: only the left column can be filled. It is enough to rank severity and outline the test plan.';
+  };
+  const pb = presetBar([['Month 1 — concept', show(false)], ['Month 8 — design iteration', show(true)]], 'Program:');
+  r.append(pb, grid, out); pb.pick(0);
+};
+W.methods = r => {
+  head(r, 'Six ways to find failure modes — and what stays unseen', 'Switch methods on and off. The lower panel applies the function-negation rules to one function.');
+  const M = [['Damage statistics', 'modes that have already failed on predecessors and comparable products', 'what is new in the design'], ['Team experience', 'modes the people in the room have personally seen', 'what the team has never seen'], ['Checklists and libraries', 'generic component modes nobody happened to remember', 'what the checklist author never saw'], ['Creativity methods', 'unexpected modes in particularly dangerous cases (brainstorming, 6-3-5, Delphi)', 'structure — coverage is not systematic'], ['Systematic function analysis', 'every negated function, under every operating condition', 'anything missing from the function list'], ['Mechanism-first sweep', 'common-cause modes where one mechanism degrades several elements at once', 'modes with no shared mechanism']];
+  const on = [true, true, false, false, false, false], found = el('div', { class: 'chips' }), out = el('div', { class: 'out' }), cards = [];
+  const up = () => {
+    cards.forEach((c, i) => c.classList.toggle('on', on[i]));
+    found.replaceChildren(...M.map((m, i) => el('span', { class: 'chip ' + (on[i] ? 'ok' : 'bad'), style: 'cursor:default' }, (on[i] ? 'Found: ' : 'Not searched: ') + m[1])));
+    const n = on.filter(Boolean).length;
+    out.innerHTML = n === 6 ? 'All six in use. Each still has a blind spot, but the blind spots do not overlap much — the argument for using all of them on the elements that matter.' : on[0] && on[1] && n === 2 ? '<b class="warn">The usual default.</b> Both methods rely on memory, and both systematically miss whatever is new in this design, because neither has seen it.' : n === 0 ? 'No search at all.' : `In use: ${n} of 6. Remaining blind spots of the methods in use: ${M.filter((_, i) => on[i]).map(m => m[2]).join('; ')}.`;
+  };
+  M.forEach((m, i) => cards.push(el('div', { class: 'card', onclick: () => { on[i] = !on[i]; pb.clear(); up(); } }, el('div', { class: 'n' }, i < 5 ? 'Bertsche ' + (i + 1) : 'Porter'), el('h4', {}, m[0]))));
+  const pb = presetBar([['First two only', () => { on.fill(false); on[0] = on[1] = true; up(); }], ['Add checklists and function analysis', () => { on.fill(true); on[3] = on[5] = false; up(); }], ['All six', () => { on.fill(true); up(); }]]);
+  const FF = [['Not fulfilled', 'Axial play is not adjusted at all', ''], ['Partly fulfilled', 'Axial play adjusted, but outside tolerance', ''], ['Wrong magnitude — too tight', 'Friction torque > 10 Nm', 'on the worksheet, S = 8'], ['Wrong magnitude — too loose', 'Friction torque < 5 Nm', 'on the worksheet, S = 6'], ['Wrong time', 'Setting drifts after assembly', ''], ['Under an operating condition', 'Correct at room temperature, wrong at cold start or under vibration', '']];
+  r.append(pb, el('div', { class: 'cards', style: 'grid-template-columns:repeat(auto-fit,minmax(150px,1fr))' }, cards), found, out,
+    el('div', { class: 'wt', style: 'margin-top:14px' }, 'Function → failure functions: "adjust axial play"'), el('div', { class: 'wh' }, 'Bertsche\'s rules: negate the function; expect several failure functions per function; consider every operating condition. The two marked rows are the modes on the spacer worksheet; the others show the rule applied.'),
+    el('div', { class: 'cards' }, FF.map(f => el('div', { class: 'card' + (f[2] ? ' on' : ''), style: 'cursor:default' }, el('div', { class: 'n' }, f[0]), f[1], f[2] ? el('div', { style: 'color:var(--amber);margin-top:4px' }, f[2]) : null))));
+  pb.pick(0);
+};
+W.worksheet = r => {
+  head(r, 'The spacer worksheet, live — severity 8 mode (friction torque > 10 Nm)', 'Change occurrence and detection. Severity is locked: it belongs to the effect, and no control can change it. O and D values are this book\'s illustration.');
+  const C = ['Wrong disk chosen [man]', 'Wrong disk inserted [man]', '2 discs in 1 bevel gear [man]', 'Ball disc falsely inserted [man]'], PA = ['Colour-coded, kitted disk classes; work instruction', 'Kitting; pockets that reject adjacent classes', 'One disk per kit position; pocket depth prevents stacking', 'Asymmetric ball disc cannot seat inverted'];
+  let O = [], D = [], note = '';
+  const tw = el('div', { class: 'tw' }), bars = el('div', {}), out = el('div', { class: 'out' });
+  const sel = (arr, i) => el('select', { onchange: e => { arr[i] = +e.target.value; pb.clear(); note = 'Your own ratings.'; up(); } }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => el('option', Object.assign({ value: v }, v === arr[i] ? { selected: '' } : {}), v)));
+  const up = () => {
+    const rpn = C.map((_, i) => 8 * O[i] * D[i]);
+    tw.replaceChildren(el('table', { class: 'hoq' }, el('tr', {}, ['Cause', 'Preventive action', 'S', 'O', 'D', 'RPN'].map(h => el('th', {}, h))), C.map((c, i) => el('tr', {}, el('td', {}, c), el('td', { style: 'text-align:left' }, PA[i]), el('td', { title: 'Severity belongs to the effect' }, '8 🔒'), el('td', {}, sel(O, i)), el('td', {}, sel(D, i)), el('td', { style: 'font-weight:700;color:var(--amber)' }, rpn[i])))));
+    barChart(bars, C.map((c, i) => ({ label: c, value: rpn[i], color: O[i] > 8 || D[i] > 8 ? 'var(--rose)' : 'var(--teal)', text: `8 × ${O[i]} × ${D[i]} = ${rpn[i]}` })), { max: Math.max(400, ...rpn) });
+    out.innerHTML = note + ' <span style="color:var(--mute)">Only a concept change — a design in which a wrongly inserted disk cannot produce excess friction — would lower S.</span>';
+  };
+  const set = (o, d, t) => () => { O = o.slice(); D = d.slice(); note = t; up(); };
+  const pb = presetBar([['Chapter completion', set([4, 3, 2, 2], [2, 2, 2, 2], '<b>As in the chapter:</b> 64, 48, 32, 32. One end-of-line friction-torque measurement gives D = 2 for every cause, because the failure mode was written as a measurable quantity.')], ['No end-of-line torque check', set([4, 3, 2, 2], [8, 8, 8, 8], '<b>Detection removed (illustrative D = 8):</b> every RPN quadruples at once. One measurement was carrying all four rows — the kind of strong detection action Chapter 11 warns against leaning on.')], ['No kitting or error-proofing', set([8, 7, 5, 6], [2, 2, 2, 2], '<b>Prevention removed (illustrative O values):</b> occurrence rises cause by cause, because each preventive action addressed a different kind of error.')]]);
+  r.append(pb, tw, bars, out); pb.pick(0);
+};
+
+/* Reader shell: table of contents, progress, theme, and hybrid narration (MP3 if present, browser voice otherwise). */
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const LS = { get(k, d) { try { const v = localStorage.getItem('alt.' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('alt.' + k, v); } catch (e) { } } };
+
+  // widgets
+  $$('.widget[data-w]').forEach(r => { try { W[r.dataset.w](r); } catch (e) { r.append('Interactive element failed to load: ' + e.message); console.error(e); } });
+
+  // theme + font size
+  const setTheme = t => { document.documentElement.classList.toggle('light', t === 'light'); LS.set('theme', t); };
+  setTheme(LS.get('theme', 'dark'));
+  $('#theme').onclick = () => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  let fs = +LS.get('fs', 18);
+  const setFs = v => { fs = Math.min(24, Math.max(14, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); LS.set('fs', fs); };
+  setFs(fs); $('#fminus').onclick = () => setFs(fs - 1); $('#fplus').onclick = () => setFs(fs + 1);
+  $('#menu').onclick = () => $('.toc').classList.toggle('open');
+
+  // table of contents + scroll progress
+  const secs = $$('main section'), toc = $('.toc');
+  secs.forEach((s, i) => { const h = s.querySelector('h2'); const a = el('a', { href: '#' + s.id, onclick: () => toc.classList.remove('open') }, h ? h.textContent : 'Opening'); toc.append(a); s._a = a; });
+  function onScroll() {
+    const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    $('#bar').style.width = (100 * p) + '%'; LS.set('pct.' + CH.id, Math.round(100 * p));
+    let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top < 140) c = s; });
+    secs.forEach(s => s._a.classList.toggle('cur', s === c));
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------- narration ----------
+  const segs = $$('.seg'), N = NARR.length, synth = window.speechSynthesis;
+  const bPlay = $('#pp'), lbl = $('#plbl'), badge = $('#pbadge'), selV = $('#pvoice'), selR = $('#prate');
+  let cur = -1, playing = false, token = 0, mode = 'tts', audio = null, chunks = [], ci = 0, rate = +LS.get('rate', 1);
+  selR.value = String(rate); selR.onchange = () => { rate = +selR.value; LS.set('rate', rate); if (audio) audio.playbackRate = rate; if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  const secSegs = {}; NARR.forEach((n, i) => (secSegs[n.s] = secSegs[n.s] || []).push(i));
+  const mp3 = {};
+  function probe(sec) {
+    if (mp3[sec] !== undefined) return Promise.resolve(mp3[sec]);
+    return new Promise(res => {
+      const a = new Audio(); let done = false;
+      const fin = ok => { if (done) return; done = true; mp3[sec] = ok ? a : false; res(mp3[sec]); };
+      a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => fin(true)); a.addEventListener('error', () => fin(false)); setTimeout(() => fin(false), 2500);
+      a.src = 'audio/' + CH.id + '/s' + String(sec).padStart(2, '0') + '.mp3';
+    });
+  }
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|princess)\b/i;
+  const tier = v => /natural|neural|online/i.test(v.name) ? 4 : /premium/i.test(v.name) ? 3 : /enhanced|google/i.test(v.name) ? 2 : 1;
+  const TIER = { 4: 'Natural', 3: 'Premium', 2: 'Enhanced', 1: 'Basic' };
+  let best = 0;
+  function voices() {
+    if (!synth) return;
+    const vs = synth.getVoices().filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+    const score = v => tier(v) * 10 + (/samantha|ava|zoe|evan|nathan|allison|daniel|serena|aria|jenny|guy|andrew|emma|brian/i.test(v.name) ? 4 : 0) + (/en[-_](US|GB)/i.test(v.lang) ? 2 : 0) + (v.default ? 1 : 0);
+    vs.sort((a, b) => score(b) - score(a));
+    best = vs.length ? tier(vs[0]) : 0;
+    const saved = LS.get('voice', '');
+    selV.replaceChildren(...vs.map(v => el('option', { value: v.name }, (tier(v) > 1 ? '★ ' : '') + v.name.replace(/Microsoft |Online |\(Natural\) ?|- English.*$|\((Premium|Enhanced)\)/g, '').trim() + ' · ' + TIER[tier(v)] + ' · ' + v.lang.replace('_', '-'))));
+    if (vs.some(v => v.name === saved)) selV.value = saved;
+    const tb = $('#ptips'); if (tb) tb.classList.toggle('amber', best < 2);
+  }
+  if (synth) { voices(); synth.onvoiceschanged = voices; }
+  selV.onchange = () => { LS.set('voice', selV.value); if (playing && mode === 'tts') { token++; synth.cancel(); playing = true; speakChunk(); } };
+  function split(t) {
+    const out = [];
+    t.replace(/([.!?]["')\]]*)\s+(?=[A-Z0-9(])/g, '$1\u0001').split('\u0001').forEach(sn => {
+      if (sn.length <= 240) return out.push(sn);
+      let b = ''; sn.replace(/([,;:])\s/g, '$1\u0001').split('\u0001').forEach(p => { if ((b + ' ' + p).length > 200 && b) { out.push(b); b = p; } else b = b ? b + ' ' + p : p; }); if (b) out.push(b);
+    });
+    const m = []; out.forEach(x => { if (m.length && (m[m.length - 1] + ' ' + x).length < 60) m[m.length - 1] += ' ' + x; else m.push(x); });
+    return m.filter(x => x.trim());
+  }
+  function mark(scroll) {
+    segs.forEach((s, i) => s.classList.toggle('now', i === cur));
+    if (cur < 0) return;
+    const sec = secs[NARR[cur].s], h = sec && sec.querySelector('h2');
+    lbl.textContent = (h ? h.textContent : 'Opening') + ' · ' + (cur + 1) + ' / ' + N;
+    if (scroll !== false) segs[cur].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    LS.set('seg.' + CH.id, cur);
+  }
+  function ui() { bPlay.textContent = playing ? '❚❚' : '▶'; bPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play'); badge.textContent = mode === 'mp3' ? 'Studio audio' : 'Browser voice'; badge.classList.toggle('s', mode === 'mp3'); selV.style.display = mode === 'mp3' ? 'none' : ''; }
+  function halt() { token++; if (audio) { audio.pause(); audio.ontimeupdate = audio.onended = null; } if (synth) synth.cancel(); }
+  function stop() { halt(); playing = false; ui(); }
+  function playFrom(i) {
+    if (i < 0 || i >= N) return stop();
+    halt(); cur = i; playing = true; mark(); const my = token, sec = NARR[i].s;
+    probe(sec).then(a => {
+      if (my !== token) return;
+      if (a) {
+        mode = 'mp3'; audio = a; ui();
+        const idx = secSegs[sec], len = idx.map(k => NARR[k].t.length), tot = len.reduce((x, y) => x + y, 0);
+        let before = 0; for (const k of idx) { if (k === i) break; before += NARR[k].t.length; }
+        a.playbackRate = rate; a.currentTime = a.duration * before / tot;
+        a.ontimeupdate = () => { let f = a.currentTime / a.duration * tot, k = 0; while (k < idx.length - 1 && f > len[k]) { f -= len[k]; k++; } if (idx[k] !== cur) { cur = idx[k]; mark(); } };
+        a.onended = () => { const nx = idx[idx.length - 1] + 1; nx < N ? playFrom(nx) : stop(); };
+        a.play().catch(() => { mp3[sec] = false; playFrom(i); });
+      } else {
+        mode = 'tts'; ui();
+        if (!synth) { lbl.textContent = 'This browser has no built-in voice. Add MP3 files to the audio folder to enable narration.'; playing = false; ui(); return; }
+        chunks = split(NARR[i].t); ci = 0; speakChunk();
+      }
+    });
+  }
+  function speakChunk() {
+    if (ci >= chunks.length) { const my2 = token, hd = /^H\d$/.test(segs[cur].tagName); return setTimeout(() => { if (my2 === token && playing) playFrom(cur + 1); }, hd ? 650 : 380); }
+    const u = new SpeechSynthesisUtterance(chunks[ci]), my = token;
+    const v = synth.getVoices().find(x => x.name === selV.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = rate; u.pitch = 1;
+    const t0 = Date.now(), fail = () => { stop(); lbl.textContent = 'The browser voice is not available here. Try another voice, or add MP3 files to the audio folder.'; };
+    u.onend = () => { if (my !== token || !playing) return; if (Date.now() - t0 < 80 && chunks[ci].length > 40) return fail(); ci++; speakChunk(); };
+    u.onerror = e => { if (my !== token) return; if (e.error === 'interrupted' || e.error === 'canceled') return; fail(); };
+    window._u = u; synth.speak(u);
+  }
+  function firstVisible() { const i = segs.findIndex(s => s.getBoundingClientRect().top > 60); return i < 0 ? 0 : i; }
+  bPlay.onclick = () => {
+    if (playing) { halt(); playing = false; ui(); return; }
+    if (cur < 0) return playFrom(firstVisible());
+    if (mode === 'mp3' || !chunks.length) return playFrom(cur);
+    playing = true; ui(); speakChunk();
+  };
+  $('#pprev').onclick = () => playFrom(Math.max(0, (cur < 0 ? firstVisible() : cur) - 1));
+  $('#pnext').onclick = () => playFrom(Math.min(N - 1, (cur < 0 ? firstVisible() : cur) + 1));
+  const tips = $('#tips'); $('#ptips').onclick = () => { tips.style.display = tips.style.display === 'block' ? 'none' : 'block'; }; $('#tipsx').onclick = () => { tips.style.display = 'none'; };
+  $('#phere').onclick = () => playFrom(firstVisible());
+  $('#pscript').onclick = () => {
+    let t = CH.title + ' — narration script\nOne block per audio file. Save each as MP3 with the file name shown and upload to the audio folder.\n';
+    Object.keys(secSegs).forEach(s => { const h = secs[s] && secs[s].querySelector('h2'); t += '\n\n===== audio/' + CH.id + '/s' + String(s).padStart(2, '0') + '.mp3 — ' + (h ? h.textContent : 'Opening') + ' =====\n\n' + secSegs[s].map(k => NARR[k].t).join('\n\n'); });
+    const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/plain' })), download: CH.id + '-narration.txt' }); document.body.append(a); a.click(); a.remove();
+  };
+  // start reading from any paragraph: hover button or double-click
+  const hov = $('#hov'); let hi = -1;
+  segs.forEach((s, i) => {
+    s.addEventListener('mouseenter', () => { hi = i; const r = s.getBoundingClientRect(); hov.style.display = 'block'; hov.style.top = (r.top + scrollY + 2) + 'px'; hov.style.left = Math.max(2, r.left + scrollX - 36) + 'px'; });
+    s.addEventListener('dblclick', e => { if (e.target.closest('.widget')) return; playFrom(i); });
+  });
+  hov.onclick = () => { if (hi >= 0) playFrom(hi); };
+  addEventListener('keydown', e => { if (e.target.matches('input,select,textarea,button')) return; if (e.code === 'Space') { e.preventDefault(); bPlay.click(); } });
+  addEventListener('beforeunload', () => { if (synth) synth.cancel(); });
+  ui();
+})();
+</script></body></html>

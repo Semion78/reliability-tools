@@ -1,0 +1,5 @@
+From Timing to Technique.
+
+Chapter 9 argued that the D F M E A has to exist before the test plan and showed what that looks like across a program's life. It deliberately said nothing about how the worksheet is actually filled in. This chapter does. It covers the structure every well-formed F M E A shares, the tree from system element through function, failure mode, effect, and cause to current controls, the two approaches (hardware-based and functional) and when each applies, and the methods for finding failure modes exhaustively rather than relying on whoever happens to be in the room. It closes with a real D F M E A worksheet, reproduced from Bertsche's VDA 4.2 worked example for an automotive adapting transmission, read line by line.
+
+The chapter stops before risk assessment. Severity, occurrence, and detection ratings, the RPN, and the order in which they should drive action are the subjects of Chapters 11 and 12. Here the concern is the part of the F M E A that Bertsche calls the most important and most difficult step: finding everything that can go wrong, and organizing it so that nothing found is lost.

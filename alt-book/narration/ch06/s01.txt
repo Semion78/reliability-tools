@@ -1,0 +1,5 @@
+From What Data Would Answer This to How Do We Actually Get It.
+
+Chapter 5 established what a duty cycle is and why an unrepresentative one, the washing-machine motor's average load assumption, silently invalidates everything computed downstream of it. What it did not cover is how a design team actually gets the real usage data a defensible duty cycle requires. The washing machine example depended on two data-gathering efforts: a customer usage survey and a set of load-life fatigue tests. This chapter generalizes both into the standard toolkit of duty-cycle data collection: instrumented field campaigns, road-load-style data acquisition, surveys and telematics, and the counting methods that turn raw measured time-history data into a usable load spectrum.
+
+None of these methods is exotic. What matters, and what separates a duty cycle that holds up under scrutiny from one that quietly fails in the field, is knowing which method fits which kind of data, and knowing exactly what simplifying assumption each method smuggles in along the way.

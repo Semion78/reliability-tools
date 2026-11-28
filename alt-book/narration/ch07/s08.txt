@@ -1,0 +1,3 @@
+Where We're Headed.
+
+Part II has now covered what a duty cycle is (Chapter 5), how to collect the data that populates it (Chapter 6), and how to build a defensible provisional one when that data does not yet exist (this chapter). What remains is the step that turns a duty cycle into something a test lab can actually run: compressing a multi-year, multi-mode usage profile into a bounded laboratory specification while preserving the damage the field would have done. Chapter 8 develops that damage-equivalence logic in full, the 3,000 cycles equals 1 service hour and 20 hours of PSD equals 4,000 service hours claims Chapter 6 introduced, along with the simplifications industry routinely makes to get there and what each of those simplifications costs.
