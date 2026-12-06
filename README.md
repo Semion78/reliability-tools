@@ -20,6 +20,6 @@ Free interactive reliability engineering tools by Semion Gengrinovich. Each tool
 
 **Interactive book** — *Designing Accelerated Reliability Tests for New Hardware*, chapters 1–10 with interactive figures and narration: `alt-book/index.html` (sources and build script in `alt-book/src/`).
 
-**Sunday physics** — Sunday LinkedIn posts on figures from an 1869 physics book: `sunday/index.html` (figures in `sunday/img/`).
+**Sunday physics** — every Sunday LinkedIn post on the figures of an 1869 *Elementary Treatise on Physics*, as a searchable grid of cards named by physical property: `sunday/index.html` (figures in `sunday/img/`, thumbnails in `sunday/img/t/`).
 
 Published with GitHub Pages: Settings → Pages → Deploy from branch `main`, folder `/ (root)`.
