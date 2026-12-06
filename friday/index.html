@@ -59,6 +59,17 @@ dialog button{font:500 14px var(--body);background:var(--panel2);color:var(--fg)
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
 footer a{color:var(--amber)}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+.coffee{margin-top:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.coffee .say{flex:1 1 260px;min-width:0}
+.coffee .say b{display:block;font:600 21px/1.2 var(--display);color:var(--fg)}
+.coffee .say span{display:block;color:var(--muted);font-size:14.5px;margin-top:4px}
+.coffee .cups{display:flex;flex-wrap:wrap;gap:10px}
+.coffee .cups a{display:flex;align-items:flex-end;gap:10px;text-decoration:none;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:64px}
+.coffee .cups a:hover{border-color:var(--amber)}
+.coffee .cups svg{color:var(--amber);flex:none}
+.coffee .cups em{font-style:normal;display:block;font:500 14px/1.2 var(--body)}
+.coffee .cups strong{display:block;font:500 17px/1.2 var(--mono);color:var(--amber)}
+.coffee small{flex-basis:100%;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -80,6 +91,12 @@ footer a{color:var(--amber)}
   </div>
 
   <div class="grid" id="grid"></div>
+
+  <section class="coffee" aria-label="Support this site">
+    <div class="say"><b>Buy me a coffee</b><span>Everything here is free. If a tool saved you an hour or a post made a method click, a coffee helps me keep building the next one.</span></div>
+    <div class="cups"><a href="https://buymeacoffee.com/semion.gengrinovich" target="_blank" rel="noopener" aria-label="Small cappuccino, 3 US dollars, on Buy Me a Coffee"><svg width="23" height="26" viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h20l-2 22a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/><path d="M26 16h3a4 4 0 0 1 0 8h-3.6"/><path d="M12 3c-1.5 2 1.5 3 0 5M19 3c-1.5 2 1.5 3 0 5"/></svg><span><em>Small cappuccino</em><strong>$3</strong></span></a><a href="https://buymeacoffee.com/semion.gengrinovich" target="_blank" rel="noopener" aria-label="Latte, 5 US dollars, on Buy Me a Coffee"><svg width="31" height="34" viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h20l-2 22a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/><path d="M26 16h3a4 4 0 0 1 0 8h-3.6"/><path d="M12 3c-1.5 2 1.5 3 0 5M19 3c-1.5 2 1.5 3 0 5"/></svg><span><em>Latte</em><strong>$5</strong></span></a><a href="https://buymeacoffee.com/semion.gengrinovich" target="_blank" rel="noopener" aria-label="XL latte, 7 US dollars, on Buy Me a Coffee"><svg width="38" height="42" viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h20l-2 22a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/><path d="M26 16h3a4 4 0 0 1 0 8h-3.6"/><path d="M12 3c-1.5 2 1.5 3 0 5M19 3c-1.5 2 1.5 3 0 5"/></svg><span><em>XL latte</em><strong>$7</strong></span></a></div>
+    <small>The buttons open my Buy Me a Coffee page, where you choose or type the amount (USD).</small>
+  </section>
 
   <footer>
     <p>New sketch every Friday on <a href="https://www.linkedin.com/in/semion-gengrinovich-19235243/" target="_blank" rel="noopener">LinkedIn</a>. Reaction counts as of November 2026.</p>
