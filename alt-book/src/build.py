@@ -151,7 +151,8 @@ def page(c, body, narr):
 <script>const CH={json.dumps(dict(id=c['id'], title='Chapter %d — %s' % (c['n'], c['title'])))};const NARR={json.dumps(narr, ensure_ascii=False)};</script>
 <script>{read('lib.js')}
 {read('w%d.js' % c['n'])}
-{read('reader.js')}</script></body></html>'''
+{read('reader.js')}</script><script src="../assets/coffee.js" defer></script>
+</body></html>'''
 
 def index():
     cards = ''.join(f'''<a class="card" href="chapter-{c['n']:02d}.html" style="text-decoration:none;color:inherit;padding:18px"><div class="n">{html.escape(c['part'])}</div><h4 style="font-size:1.15em">Chapter {c['n']} — {html.escape(c['title'])}</h4><div style="color:var(--mute)">{html.escape(c['blurb'])}</div><div class="bars" style="margin-top:12px"><div class="trk" style="height:6px"><div class="fill" data-pct="{c['id']}" style="width:0;background:var(--amber)"></div></div></div><div class="v" data-lab="{c['id']}" style="font-size:.8em;color:var(--mute);margin-top:4px">Not started</div></a>''' for c in CH)
@@ -168,7 +169,8 @@ def index():
 <script>(function(){{const g=k=>{{try{{return localStorage.getItem('alt.'+k)}}catch(e){{return null}}}};
 document.querySelectorAll('[data-pct]').forEach(e=>{{const p=+g('pct.'+e.dataset.pct)||0;e.style.width=p+'%';const l=document.querySelector('[data-lab="'+e.dataset.pct+'"]');if(p>0)l.textContent=p>=97?'Finished':p+'% read';}});
 const t=()=>document.documentElement.classList.contains('light');if(g('theme')==='light')document.documentElement.classList.add('light');
-document.getElementById('theme').onclick=()=>{{document.documentElement.classList.toggle('light');try{{localStorage.setItem('alt.theme',t()?'light':'dark')}}catch(e){{}}}};}})();</script></body></html>'''
+document.getElementById('theme').onclick=()=>{{document.documentElement.classList.toggle('light');try{{localStorage.setItem('alt.theme',t()?'light':'dark')}}catch(e){{}}}};}})();</script><script src="../assets/coffee.js" defer></script>
+</body></html>'''
 
 os.makedirs(os.path.join(OUT, 'narration'), exist_ok=True)
 for c in CH:

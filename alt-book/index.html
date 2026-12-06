@@ -86,4 +86,5 @@ details.tree{margin:4px 0 4px 16px;border-left:2px solid var(--line);padding-lef
 <script>(function(){const g=k=>{try{return localStorage.getItem('alt.'+k)}catch(e){return null}};
 document.querySelectorAll('[data-pct]').forEach(e=>{const p=+g('pct.'+e.dataset.pct)||0;e.style.width=p+'%';const l=document.querySelector('[data-lab="'+e.dataset.pct+'"]');if(p>0)l.textContent=p>=97?'Finished':p+'% read';});
 const t=()=>document.documentElement.classList.contains('light');if(g('theme')==='light')document.documentElement.classList.add('light');
-document.getElementById('theme').onclick=()=>{document.documentElement.classList.toggle('light');try{localStorage.setItem('alt.theme',t()?'light':'dark')}catch(e){}};})();</script></body></html>
+document.getElementById('theme').onclick=()=>{document.documentElement.classList.toggle('light');try{localStorage.setItem('alt.theme',t()?'light':'dark')}catch(e){}};})();</script><script src="../assets/coffee.js" defer></script>
+</body></html>
