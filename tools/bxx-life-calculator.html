@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bxx Life Calculator</title>
+<style>
+/* Plan: dark navy surface, amber = the Bx answer, teal = reference curves, gray = guides. Five tabs, inputs left, results right. */
+:root{--bg:#0a1428;--card:#111f3c;--card2:#16284b;--line:#263a63;--text:#e9eefa;--mute:#94a5c6;--amber:#f5b041;--teal:#2ec4b6;--red:#f07171;--gray:#7f8db0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1,h2,h3{margin:0;line-height:1.25}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+input,select,button{font:inherit;color:inherit}
+input[type=number],input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+button{cursor:pointer}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.top h1{font-size:26px}.top h1 span{color:var(--amber)}
+.top p{margin:4px 0 0;max-width:620px}
+.bx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bx label{font-weight:600}
+.bx input{width:84px;font-weight:700;color:var(--amber)}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px}
+.chip:hover{border-color:var(--teal)}
+.chip.on{background:var(--amber);color:#1a1300;border-color:var(--amber);font-weight:700}
+</style>
+<header class="top">
+  <div>
+    <h1><span>B<i>xx</i></span> Life Calculator</h1>
+    <p class="mute">The age by which <i>x</i> percent of a population is expected to fail. Companion tool to the article "B10 Life: The Number Behind 90 Percent Will Survive".</p>
+  </div>
+  <div class="bx card">
+    <label for="gx">Percent failed, x</label>
+    <input id="gx" type="number" min="0.01" max="99" step="any" value="10">
+    <span id="xchips"></span>
+  </div>
+</header>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 14px;color:var(--mute);font-weight:600}
+.tab.on{background:var(--card2);color:var(--text);border-color:var(--teal)}
+.panel{display:none}.panel.on{display:block}
+.ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ex b{font-size:13px;color:var(--mute);font-weight:600;margin-right:2px}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{margin-bottom:11px}.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h3{font-size:15px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.kpi .l{font-size:12.5px;color:var(--mute)}.kpi .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12.5px;color:var(--mute)}
+.kpi.hero{border-color:var(--amber)}.kpi.hero .v{color:var(--amber)}
+.plot{position:relative;height:340px}
+.note{font-size:13.5px;color:var(--mute);margin-top:10px}
+.note b{color:var(--text)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+th{font-size:12.5px;color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.tot td{font-weight:700;border-bottom:none;color:var(--amber)}
+.tw{overflow-x:auto}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.btn:hover{border-color:var(--teal)}
+.x{background:transparent;border:none;color:var(--mute);font-size:16px;padding:2px 6px}.x:hover{color:var(--red)}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px;color:var(--mute);overflow-wrap:anywhere}
+</style>
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-t="p1">1. Single distribution</button>
+  <button class="tab" data-t="p2">2. Series system</button>
+  <button class="tab" data-t="p3">3. Duty cycle and fleet</button>
+  <button class="tab" data-t="p4">4. Random floor plus wear out</button>
+  <button class="tab" data-t="p5">5. Test data and demonstration</button>
+</nav>
+
+<!-- 1 -->
+<section class="panel on" id="p1">
+  <div class="ex" id="ex1"><b>Worked examples:</b></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Life model</h3>
+      <div class="f"><label for="d1">Distribution</label>
+        <select id="d1"><option value="exp">Exponential (constant failure rate)</option><option value="wei">Weibull (2 parameter)</option></select></div>
+      <div id="expIn">
+        <div class="f"><label for="mode1">Enter the rate as</label>
+          <select id="mode1"><option value="mttf">MTTF, hours</option><option value="fit">FIT, failures per 10⁹ hours</option></select></div>
+        <div class="f"><label for="v1" id="v1l">MTTF, hours</label><input id="v1" type="number" min="0" step="any" value="1298701"></div>
+      </div>
+      <div id="weiIn" hidden>
+        <div class="two">
+          <div class="f"><label for="b1">Shape β</label><input id="b1" type="number" min="0.1" step="any" value="3"></div>
+          <div class="f"><label for="e1">Scale η, hours</label><input id="e1" type="number" min="0" step="any" value="300000"></div>
+        </div>
+      </div>
+      <div class="formula" id="f1"></div>
+      <div class="tw" style="margin-top:12px"><table id="t1"></table></div>
+    </div>
+    <div class="card">
+      <div class="kpis" id="k1"></div>
+      <div class="plot"><canvas id="c1"></canvas></div>
+      <p class="note" id="n1"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="panel" id="p2">
+  <div class="ex" id="ex2"><b>Worked examples (illustrative catalog values):</b></div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>Bill of materials, series model: any failed part fails the assembly</h3>
+    <div class="tw"><table id="t2"></table></div>
+    <button class="btn" id="add2" style="margin-top:10px">+ Add part</button>
+  </div>
+  <div class="card">
+    <div class="kpis" id="k2"></div>
+    <div class="plot" id="c2w"><canvas id="c2"></canvas></div>
+    <p class="note" id="n2"></p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="panel" id="p3">
+  <div class="ex" id="ex3"><b>Worked examples:</b></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Usage and fleet</h3>
+      <div class="f"><label for="l3">Assembly failure rate, FIT</label><input id="l3" type="number" min="0" step="any" value="770">
+        <button class="btn" id="use3" style="margin-top:6px;font-size:13px">Use total from tab 2</button></div>
+      <div class="two">
+        <div class="f"><label for="h3">Hours per day</label><input id="h3" type="number" min="0" max="24" step="any" value="8"></div>
+        <div class="f"><label for="dy3">Days per year</label><input id="dy3" type="number" min="0" max="365" step="any" value="250"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="y3">Target life, years</label><input id="y3" type="number" min="0" step="any" value="10"></div>
+        <div class="f"><label for="n3">Fleet size, units</label><input id="n3" type="number" min="1" step="1" value="50000"></div>
+      </div>
+      <div class="formula">F(t) = N · (1 − exp(−λ · h · years))</div>
+    </div>
+    <div class="card">
+      <div class="kpis" id="k3"></div>
+      <div class="plot"><canvas id="c3"></canvas></div>
+      <p class="note" id="n3n"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="panel" id="p4">
+  <div class="ex" id="ex4"><b>Worked examples (assumed Weibull parameters):</b></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Random floor</h3>
+      <div class="f"><label for="l4">Constant failure rate, FIT</label><input id="l4" type="number" min="0" step="any" value="770">
+        <button class="btn" id="use4" style="margin-top:6px;font-size:13px">Use total from tab 2</button></div>
+      <h3 style="margin-top:14px">Wear out part</h3>
+      <div class="f"><label for="nm4">Name</label><input id="nm4" type="text" value="Electrolytic capacitor"></div>
+      <div class="two">
+        <div class="f"><label for="b4">Shape β</label><input id="b4" type="number" min="0.1" step="any" value="3"></div>
+        <div class="f"><label for="e4">Scale η, hours</label><input id="e4" type="number" min="0" step="any" value="300000"></div>
+      </div>
+      <div class="formula">R(t) = exp(−λt − (t/η)^β)</div>
+    </div>
+    <div class="card">
+      <div class="kpis" id="k4"></div>
+      <div class="plot"><canvas id="c4"></canvas></div>
+      <p class="note" id="n4"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="panel" id="p5">
+  <div class="ex" id="ex5"><b>Worked examples:</b></div>
+  <div class="grid">
+    <div class="card">
+      <h3>From accelerated test to FIT (HTOL style)</h3>
+      <div class="two">
+        <div class="f"><label for="u5">Units on test</label><input id="u5" type="number" min="1" step="1" value="231"></div>
+        <div class="f"><label for="t5">Hours each</label><input id="t5" type="number" min="0" step="any" value="1000"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="r5">Failures observed</label><input id="r5" type="number" min="0" step="1" value="0"></div>
+        <div class="f"><label for="c5">Confidence, %</label><input id="c5" type="number" min="1" max="99.9" step="any" value="60"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="ts5">Test temperature, °C</label><input id="ts5" type="number" step="any" value="125"></div>
+        <div class="f"><label for="tu5">Use temperature, °C</label><input id="tu5" type="number" step="any" value="55"></div>
+      </div>
+      <div class="f"><label for="ea5">Activation energy, eV</label><input id="ea5" type="number" min="0" step="any" value="0.7"></div>
+      <div class="formula">λ = χ²(CL, 2r+2) / (2 · AF · n · t)</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="kpis" id="k5"></div>
+        <p class="note" id="n5"></p>
+      </div>
+      <div class="card">
+        <h3>Zero failure demonstration test</h3>
+        <div class="two" style="max-width:420px">
+          <div class="f"><label for="rd5">Reliability to demonstrate, %</label><input id="rd5" type="number" min="1" max="99.9999" step="any" value="98.47"></div>
+          <div class="f"><label for="cd5">Confidence, %</label><input id="cd5" type="number" min="1" max="99.9" step="any" value="90"></div>
+        </div>
+        <div class="kpis" id="k5b"></div>
+        <div class="formula">n = ln(1 − CL) / ln(R)</div>
+        <p class="note" id="n5b"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="note" style="margin-top:18px">Exponential and Weibull results are point estimates from the inputs. A Bx value is only as trustworthy as the failure data, the model, and the operating conditions behind it.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script id="math">
+// ---------- pure math ----------
+var M = (function(){
+  function L(x){ return -Math.log(1 - x/100); }               // -ln(1-x)
+  function gln(z){ var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.001208650973866179,-0.000005395239384953];
+    var x=z,y=z,t=x+5.5; t-=(x+0.5)*Math.log(t); var s=1.000000000190015; for(var j=0;j<6;j++) s+=c[j]/++y; return -t+Math.log(2.5066282746310005*s/x); }
+  function gamma(z){ return Math.exp(gln(z)); }
+  function gammaP(a,x){ if(x<=0) return 0;
+    if(x<a+1){ var ap=a,sum=1/a,del=sum; for(var n=0;n<500;n++){ ap++; del*=x/ap; sum+=del; if(Math.abs(del)<Math.abs(sum)*1e-14) break; } return sum*Math.exp(-x+a*Math.log(x)-gln(a)); }
+    var b=x+1-a,c=1e300,d=1/b,h=d; for(var i=1;i<500;i++){ var an=-i*(i-a); b+=2; d=an*d+b; if(Math.abs(d)<1e-300)d=1e-300; c=b+an/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d; var dl=d*c; h*=dl; if(Math.abs(dl-1)<1e-14) break; }
+    return 1-Math.exp(-x+a*Math.log(x)-gln(a))*h; }
+  function chi2inv(p,df){ var lo=0,hi=Math.max(10,df*10+200); for(var i=0;i<200;i++){ var m=(lo+hi)/2; if(gammaP(df/2,m/2)<p) lo=m; else hi=m; } return (lo+hi)/2; }
+  function bxExp(x,mttf){ return L(x)*mttf; }
+  function bxWei(x,b,e){ return e*Math.pow(L(x),1/b); }
+  function meanWei(b,e){ return e*gamma(1+1/b); }
+  function bxMix(x,lam,b,e){ var T=L(x); var hi=Math.min(lam>0?T/lam:Infinity, e*Math.pow(T,1/b)), lo=0;
+    for(var i=0;i<200;i++){ var m=(lo+hi)/2; if(lam*m+Math.pow(m/e,b)<T) lo=m; else hi=m; } return (lo+hi)/2; }
+  function af(ea,tu,ts){ return Math.exp(ea/8.617333e-5*(1/(tu+273.15)-1/(ts+273.15))); }
+  return {L:L,gamma:gamma,gammaP:gammaP,chi2inv:chi2inv,bxExp:bxExp,bxWei:bxWei,meanWei:meanWei,bxMix:bxMix,af:af};
+})();
+if (typeof module !== 'undefined') module.exports = M;
+</script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var C={amber:'#f5b041',teal:'#2ec4b6',red:'#f07171',gray:'#7f8db0',text:'#e9eefa',mute:'#94a5c6',grid:'rgba(148,165,198,.14)',dim:'#3a5184'};
+var hasChart = typeof Chart!=='undefined';
+if(hasChart){ Chart.defaults.color=C.mute; Chart.defaults.font.family=getComputedStyle(document.body).fontFamily; Chart.defaults.font.size=12.5; Chart.defaults.animation=false; }
+var charts={};
+function num(id){ var v=parseFloat($(id).value); return isFinite(v)?v:NaN; }
+function f(v,d){ if(!isFinite(v)) return '–'; var a=Math.abs(v); if(d==null){ if(a>=1e5) v=Math.round(v/1000)*1000; else if(a>=100) v=Math.round(v); else return (+v.toPrecision(3)).toLocaleString('en-US'); return v.toLocaleString('en-US'); } return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function X(){ var x=num('gx'); return (x>0&&x<100)?x:10; }
+function BX(){ return 'B'+(+X().toPrecision(4)); }
+function kpi(l,v,s,hero){ return '<div class="kpi'+(hero?' hero':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+function draw(id,cfg){ if(!hasChart) return; if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id),cfg); }
+function lineCfg(ds,xl,yl,yfmt,ymax){ return {type:'line',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,parsing:false,interaction:{mode:'nearest',axis:'x',intersect:false},
+  plugins:{legend:{labels:{boxWidth:22,boxHeight:2,filter:function(i,d){return !d.datasets[i.datasetIndex].hide}}},tooltip:{filter:function(i){return !i.dataset.hide},callbacks:{title:function(i){return i.length?xl+': '+f(i[0].parsed.x):''},label:function(i){return i.dataset.label+': '+(yfmt?yfmt(i.parsed.y):f(i.parsed.y))}}}},
+  scales:{x:{type:'linear',title:{display:true,text:xl},grid:{color:C.grid},ticks:{callback:function(v){return f(v)}}},y:{min:0,max:ymax,title:{display:true,text:yl},grid:{color:C.grid},ticks:{callback:function(v){return yfmt?yfmt(v):f(v)}}}}}}; }
+function curve(lbl,pts,col,w,dash){ return {label:lbl,data:pts,borderColor:col,backgroundColor:col,borderWidth:w||2.2,pointRadius:0,borderDash:dash||[],tension:0}; }
+function guide(pts,col){ return {label:'',hide:true,data:pts,borderColor:col,borderWidth:1.2,borderDash:[4,4],pointRadius:0}; }
+function dot(lbl,x,y,col){ return {label:lbl,data:[{x:x,y:y}],borderColor:'#0a1428',backgroundColor:col,pointRadius:6,pointHoverRadius:7,borderWidth:2,showLine:false}; }
+function sample(fn,tmax,n){ var a=[]; n=n||240; for(var i=0;i<=n;i++){ var t=tmax*i/n; a.push({x:t,y:fn(t)}); } return a; }
+function pct(v){ return (+v.toFixed(1))+'%'; }
+
+// ---------- tab 1 ----------
+function r1(){ var x=X(), dist=$('d1').value, out={}; $('expIn').hidden=dist!=='exp'; $('weiIn').hidden=dist!=='wei';
+  var R, mean, bx, lbl;
+  if(dist==='exp'){ var mode=$('mode1').value, v=num('v1'); $('v1l').textContent=mode==='mttf'?'MTTF, hours':'FIT, failures per 10⁹ hours';
+    mean = mode==='mttf'? v : 1e9/v; bx=function(p){return M.bxExp(p,mean)}; R=function(t){return Math.exp(-t/mean)};
+    $('f1').textContent=BX()+' = MTTF × (−ln '+(1-x/100).toFixed(4).replace(/0+$/,'')+') = '+(+M.L(x).toPrecision(4))+' × MTTF'; lbl='MTTF';
+  } else { var b=num('b1'), e=num('e1'); mean=M.meanWei(b,e); bx=function(p){return M.bxWei(p,b,e)}; R=function(t){return Math.exp(-Math.pow(t/e,b))};
+    $('f1').textContent=BX()+' = η × (−ln '+(1-x/100).toFixed(4).replace(/0+$/,'')+')^(1/β)'; lbl='Mean life'; }
+  var B=bx(x), Rm=R(mean);
+  $('k1').innerHTML=kpi(BX()+' life',f(B)+' h',pct(100-x)+' still working',true)+kpi(lbl,f(mean)+' h',pct(100*Rm)+' still working at this age')+kpi(lbl+' ÷ '+BX(),f(mean/B,1)+' ×','how far the average overstates early life')+(dist==='exp'?kpi('Failure rate',f(1e9/mean)+' FIT','constant'):kpi('Characteristic life η',f(num('e1'))+' h','63.2% failed'));
+  var rows='<tr><th>Percent failed</th><th>Life, hours</th><th>Years at 24 h/day</th></tr>', list=[1,5,10,50]; if(list.indexOf(x)<0) list.push(x); list.sort(function(a,b){return a-b});
+  list.forEach(function(p){ rows+='<tr'+(p===x?' class="tot"':'')+'><td>B'+(+p.toPrecision(4))+'</td><td>'+f(bx(p))+'</td><td>'+f(bx(p)/8760,1)+'</td></tr>'; });
+  $('t1').innerHTML=rows;
+  var tmax=Math.max(mean*2.3,B*1.5);
+  draw('c1',lineCfg([curve('Reliability R(t)',sample(function(t){return 100*R(t)},tmax),C.teal,2.6),
+    guide([{x:0,y:100-x},{x:B,y:100-x},{x:B,y:0}],C.amber),guide([{x:0,y:100*Rm},{x:mean,y:100*Rm},{x:mean,y:0}],C.gray),
+    dot(BX()+' = '+f(B)+' h',B,100-x,C.amber),dot(lbl+' = '+f(mean)+' h',mean,100*Rm,C.gray)],'Operating hours','Reliability, %',function(v){return (+v.toFixed(1))+'%'},100));
+  $('n1').innerHTML = dist==='exp' ? 'With a constant failure rate, <b>'+BX()+' is '+pct(100*M.L(x))+' of the MTTF</b>. By the MTTF itself about 63% of the population has already failed.'
+    : (num('b1')>1?'Shape β above 1 means a rising failure rate (wear out).':num('b1')<1?'Shape β below 1 means a falling failure rate (early failures).':'Shape β = 1 is the exponential case.')+' <b>'+pct(100*(1-Rm))+' of units have failed by the mean life.</b>';
+}
+
+// ---------- tab 2 ----------
+var parts=[];
+function sysFit(){ return parts.reduce(function(s,p){return s+(p.q||0)*(p.f||0)},0); }
+function build2(){ var h='<tr><th>Component</th><th>Qty</th><th>FIT each</th><th>FIT total</th><th>Share</th><th>MTTF, hours</th><th class="bxh"></th><th></th></tr>';
+  parts.forEach(function(p,i){ h+='<tr><td><input type="text" data-i="'+i+'" data-k="n" value="'+esc(p.n)+'" aria-label="Component name" style="min-width:180px"></td><td><input type="number" min="0" step="1" data-i="'+i+'" data-k="q" value="'+p.q+'" aria-label="Quantity" style="width:72px"></td><td><input type="number" min="0" step="any" data-i="'+i+'" data-k="f" value="'+p.f+'" aria-label="FIT each" style="width:90px"></td><td id="pt'+i+'"></td><td id="ps'+i+'"></td><td id="pm'+i+'"></td><td id="pb'+i+'"></td><td><button class="x" data-del="'+i+'" aria-label="Remove part">×</button></td></tr>'; });
+  h+='<tr class="tot"><td>Assembly</td><td></td><td></td><td id="st"></td><td>100%</td><td id="sm"></td><td id="sb"></td><td></td></tr>'; $('t2').innerHTML=h; r2(); }
+function r2(){ var x=X(), tot=sysFit(); document.querySelector('.bxh').textContent=BX()+', hours';
+  parts.forEach(function(p,i){ var t=(p.q||0)*(p.f||0); $('pt'+i).textContent=f(t); $('ps'+i).textContent=tot?pct(100*t/tot):'–'; $('pm'+i).textContent=t?f(1e9/t):'–'; $('pb'+i).textContent=t?f(M.bxExp(x,1e9/t)):'–'; });
+  $('st').textContent=f(tot); $('sm').textContent=tot?f(1e9/tot):'–'; $('sb').textContent=tot?f(M.bxExp(x,1e9/tot)):'–';
+  var s=parts.map(function(p){return {n:p.n+(p.q>1?' ('+p.q+')':''),t:(p.q||0)*(p.f||0)}}).sort(function(a,b){return b.t-a.t});
+  var best=Math.min.apply(null,s.filter(function(p){return p.t>0}).map(function(p){return M.bxExp(x,1e9/p.t)}));
+  var top3=s.slice(0,3).reduce(function(a,p){return a+p.t},0);
+  $('k2').innerHTML=kpi('Assembly '+BX(),tot?f(M.bxExp(x,1e9/tot))+' h':'–',tot?f(M.bxExp(x,1e9/tot)/8760,1)+' years at 24 h/day':'',true)+kpi('Assembly failure rate',f(tot)+' FIT','sum of all parts')+kpi('Assembly MTTF',tot?f(1e9/tot)+' h':'–','')+kpi('Weakest single part '+BX(),isFinite(best)?f(best)+' h':'–',s[0]?esc(s[0].n):'')+kpi('Top three parts',tot?pct(100*top3/tot):'–','of the failure budget');
+  $('c2w').style.height=Math.max(220,s.length*34+70)+'px';
+  draw('c2',{type:'bar',data:{labels:s.map(function(p){return p.n}),datasets:[{label:'FIT',data:s.map(function(p){return p.t}),backgroundColor:s.map(function(p,i){return i<3?C.amber:C.dim}),borderRadius:4,barPercentage:.72}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(i){return f(i.parsed.x)+' FIT, '+(tot?pct(100*i.parsed.x/tot):'')}}}},scales:{x:{title:{display:true,text:'Failure rate, FIT'},grid:{color:C.grid}},y:{grid:{display:false},ticks:{color:C.text}}}}});
+  $('n2').innerHTML = (tot&&isFinite(best)) ? 'Every single part has a '+BX()+' of at least <b>'+f(best)+' hours</b>, but the assembly reaches '+BX()+' at <b>'+f(M.bxExp(x,1e9/tot))+' hours</b>. In a series system many good parts add up to a weaker assembly.' : '';
+}
+$('t2').addEventListener('input',function(e){ var t=e.target,i=t.dataset.i; if(i==null) return; parts[i][t.dataset.k]= t.dataset.k==='n'?t.value:(parseFloat(t.value)||0); r2(); });
+$('t2').addEventListener('click',function(e){ var d=e.target.dataset.del; if(d!=null){ parts.splice(+d,1); build2(); } });
+$('add2').addEventListener('click',function(){ parts.push({n:'New part',q:1,f:10}); build2(); });
+
+// ---------- tab 3 ----------
+function r3(){ var x=X(), lam=num('l3')*1e-9, h=num('h3')*num('dy3'), y=num('y3'), N=num('n3'), hrs=h*y, R=Math.exp(-lam*hrs), B=M.bxExp(x,1/lam), by=B/h, ok=by>=y;
+  var Rc=Math.exp(-lam*8760*y);
+  $('k3').innerHTML=kpi(BX()+' in calendar time',f(by,1)+' years',f(B)+' operating hours',true)+kpi('Operating hours at target',f(hrs)+' h',f(h)+' h per year')+kpi('Reliability at target',(100*R).toFixed(1)+'%','after '+f(y)+' years')+kpi('Expected failures',f(Math.round(N*(1-R))),'of '+f(N)+' units')+kpi('Target versus '+BX(),ok?'Met':'Not met',ok?'margin '+f(by/y,1)+' ×':BX()+' arrives '+f(y-by,1)+' years early');
+  var own=sample(function(t){return N*(1-Math.exp(-lam*h*t))},y,120), cont=sample(function(t){return N*(1-Math.exp(-lam*8760*t))},y,120), lvl=N*x/100;
+  var ds=[curve('Your duty cycle ('+f(h)+' h/yr)',own,C.amber,2.6)]; if(Math.abs(h-8760)>1) ds.push(curve('Continuous, 24 h/day',cont,C.teal,2.2));
+  var top=Math.max(own[120].y,cont[120].y); if(lvl<=top*2.2) ds.push(curve(BX()+' level, '+f(lvl)+' units',[{x:0,y:lvl},{x:y,y:lvl}],C.gray,1.4,[6,5]));
+  draw('c3',lineCfg(ds,'Calendar years in service','Cumulative failures',function(v){return f(Math.round(v))}));
+  $('n3n').innerHTML='The same assembly run 24 hours a day would see about <b>'+f(Math.round(N*(1-Rc)))+' failures</b> in '+f(y)+' years, <b>'+f((1-Rc)/(1-R),1)+' times</b> your duty cycle. A life requirement has to state which duty cycle it means.';
+}
+$('use3').addEventListener('click',function(){ $('l3').value=+sysFit().toFixed(3); r3(); });
+
+// ---------- tab 4 ----------
+function r4(){ var x=X(), lam=num('l4')*1e-9, b=num('b4'), e=num('e4'), nm=$('nm4').value||'Wear out part';
+  var Be=lam>0?M.bxExp(x,1/lam):Infinity, Bw=M.bxWei(x,b,e), Bm=M.bxMix(x,lam,b,e), fl0=num('l4'), hwB=b/e*Math.pow(Bm/e,b-1)*1e9, cut=isFinite(Be)?1-Bm/Be:1;
+  $('k4').innerHTML=kpi('Real '+BX()+', both mechanisms',f(Bm)+' h',isFinite(Be)?pct(100*(1-Bm/Be))+' earlier than the exponential estimate':'',true)+kpi(BX()+', exponential only',f(Be)+' h',f(num('l4'))+' FIT floor')+kpi(BX()+', wear out part alone',f(Bw)+' h','β = '+f(b)+', η = '+f(e)+' h')+kpi('Wear out share of hazard',pct(100*hwB/(hwB+fl0)),'at the real '+BX());
+  var tmax=Math.min(Math.max(isFinite(Be)?Be:0,Bm)*1.2,e*1.5)||Bm*1.5;
+  var hw=function(t){return t<=0?(b<1?NaN:(b===1?1e9/e:0)):b/e*Math.pow(t/e,b-1)*1e9}, fl=num('l4');
+  var tot=sample(function(t){return fl+hw(t)},tmax), ymax=Math.max.apply(null,tot.map(function(p){return isFinite(p.y)?p.y:0}))*1.0;
+  var ds=[curve('Total hazard rate',tot,C.text,2.8),curve(nm+' wear out',sample(hw,tmax),C.red,2.2),curve('Random floor',[{x:0,y:fl},{x:tmax,y:fl}],C.gray,2.2),
+    curve('Real '+BX()+' = '+f(Bm)+' h',[{x:Bm,y:0},{x:Bm,y:ymax}],C.amber,1.6,[5,4])];
+  if(isFinite(Be)&&Be<=tmax) ds.push(curve(BX()+' exponential only = '+f(Be)+' h',[{x:Be,y:0},{x:Be,y:ymax}],C.teal,1.4,[2,4]));
+  draw('c4',lineCfg(ds,'Operating hours','Hazard rate, FIT'));
+  $('n4').innerHTML='At the real '+BX()+' the wear out part contributes <b>'+f(hw(Bm))+' FIT</b> against a floor of '+f(fl)+' FIT. '+(cut>=0.1?'One wear out part pulls the real '+BX()+' well ahead of the exponential estimate.':'The random floor still dominates at this age; wear out shortens '+BX()+' only slightly.');
+}
+$('use4').addEventListener('click',function(){ $('l4').value=+sysFit().toFixed(3); r4(); });
+
+// ---------- tab 5 ----------
+function r5(){ var x=X(), n=num('u5'), t=num('t5'), r=Math.max(0,Math.round(num('r5'))), cl=num('c5')/100, AF=M.af(num('ea5'),num('tu5'),num('ts5'));
+  var th=n*t, eq=th*AF, chi=M.chi2inv(cl,2*r+2), lam=chi/(2*eq);
+  $('k5').innerHTML=kpi('Failure rate at use',f(lam*1e9)+' FIT','upper bound at '+f(cl*100)+'% confidence',true)+kpi('Acceleration factor',f(AF,1),'Arrhenius, '+f(num('ts5'))+'°C to '+f(num('tu5'))+'°C')+kpi('Equivalent use hours',f(eq)+' h',f(th)+' test hours')+kpi('Chi square value',chi.toFixed(3),(2*r+2)+' degrees of freedom')+kpi('MTTF',f(1/lam)+' h','')+kpi(BX()+' life',f(M.bxExp(x,1/lam))+' h','exponential model');
+  $('n5').innerHTML='With <b>'+r+' failure'+(r===1?'':'s')+'</b> the rate is a statistical bound, not a measurement: more unit hours or a higher acceleration factor lower it even if the part itself is unchanged.';
+  var R=num('rd5')/100, cd=num('cd5')/100, nd=Math.log(1-cd)/Math.log(R);
+  $('k5b').innerHTML=kpi('Units required',f(Math.ceil(nd)),'zero failures allowed',true)+kpi('Exact value',f(nd,1),'before rounding up');
+  $('n5b').innerHTML='Each unit has to run the <b>full life</b> at which the reliability is claimed. That is rarely practical, which is why predictions, accelerated tests, and field data have to work together.';
+}
+
+// ---------- examples ----------
+function set(o){ Object.keys(o).forEach(function(k){ $(k).value=o[k]; }); }
+var PCB=[['Microcontroller',1,50],['DC/DC converter module',1,200],['Aluminum electrolytic capacitor',1,300],['Power MOSFET',1,20],['Board connector',1,100],['Crystal oscillator',1,30],['Ceramic capacitors',40,1],['Thick film resistors',60,0.5]];
+function bom(a){ parts=a.map(function(p){return {n:p[0],q:p[1],f:p[2]}}); build2(); }
+var EX={
+ ex1:[['Article board, MTTF 1,299,000 h',function(){set({d1:'exp',mode1:'mttf',v1:1298701})}],['Microcontroller, 50 FIT',function(){set({d1:'exp',mode1:'fit',v1:50})}],['Capacitor wear out, β 3, η 300,000 h',function(){set({d1:'wei',b1:3,e1:300000})}],['Early failures, β 0.7, η 500,000 h',function(){set({d1:'wei',b1:0.7,e1:500000})}]],
+ ex2:[['Controller PCB from the article',function(){bom(PCB)}],['Same board, lower rate capacitor and converter',function(){var a=PCB.map(function(p){return p.slice()}); a[1][2]=80; a[2][2]=60; bom(a)}],['Sensor node, small BOM',function(){bom([['Microcontroller',1,50],['Pressure sensor',1,120],['LDO regulator',1,25],['Board connector',2,50],['Ceramic capacitors',18,1],['Thick film resistors',22,0.5]])}]],
+ ex3:[['Office duty, 8 h × 250 days',function(){set({l3:770,h3:8,dy3:250,y3:10,n3:50000})}],['Continuous, 24 h × 365 days',function(){set({l3:770,h3:24,dy3:365,y3:10,n3:50000})}],['Vehicle, 1.5 h × 365 days, 15 years',function(){set({l3:770,h3:1.5,dy3:365,y3:15,n3:200000})}]],
+ ex4:[['Capacitor sketch, β 3, η 300,000 h',function(){set({l4:770,nm4:'Electrolytic capacitor',b4:3,e4:300000})}],['Hot ambient, η 150,000 h',function(){set({l4:770,nm4:'Electrolytic capacitor',b4:3,e4:150000})}],['Connector fretting, β 2, η 900,000 h',function(){set({l4:770,nm4:'Board connector',b4:2,e4:900000})}]],
+ ex5:[['Article HTOL, 3 lots of 77, zero failures',function(){set({u5:231,t5:1000,r5:0,c5:60,ts5:125,tu5:55,ea5:0.7,rd5:98.47,cd5:90})}],['Same test, one failure',function(){set({u5:231,t5:1000,r5:1,c5:60,ts5:125,tu5:55,ea5:0.7})}],['Hotter use, 70°C, 90% confidence',function(){set({u5:231,t5:1000,r5:0,c5:90,ts5:125,tu5:70,ea5:0.7})}]]
+};
+Object.keys(EX).forEach(function(k){ EX[k].forEach(function(e){ var b=document.createElement('button'); b.className='chip'; b.textContent=e[0]; b.addEventListener('click',function(){ e[1](); all(); }); $(k).appendChild(b); }); });
+
+// ---------- wiring ----------
+function all(){ [r1,r2,r3,r4,r5].forEach(function(fn){ try{fn()}catch(err){ if(window.console) console.error(err); } });
+  Array.prototype.forEach.call($('xchips').children,function(c){ c.classList.toggle('on',+c.dataset.x===X()); }); }
+[1,5,10,50].forEach(function(p){ var b=document.createElement('button'); b.className='chip'; b.dataset.x=p; b.textContent='B'+p; b.style.marginLeft='4px'; b.addEventListener('click',function(){ $('gx').value=p; all(); }); $('xchips').appendChild(b); });
+document.addEventListener('input',function(e){ if(e.target.closest('#t2')) return; all(); });
+document.addEventListener('change',function(e){ if(e.target.tagName==='SELECT') all(); });
+$('tabs').addEventListener('click',function(e){ var t=e.target.dataset.t; if(!t) return;
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.classList.toggle('on',b===e.target); });
+  Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){ p.classList.toggle('on',p.id===t); });
+  all(); });
+bom(PCB); all();
+})();
+</script>
+</body>
+</html>
