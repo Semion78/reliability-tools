@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sunday Physics · Figures from an 1869 Physics Book</title>
+<meta name="description" content="Sunday posts by Semion Gengrinovich: one figure at a time from an 1869 physics book, and what the instrument in it was built to measure.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,600;1,400&display=swap">
+<style>
+/* Layout: header, then one article per Sunday post, newest first. A figure appears when img/<post-id>.jpg exists. */
+:root{
+  --bg:#0f1a2b; --panel:#162540; --panel2:#1c2e4d; --line:#2b4166;
+  --fg:#e8edf5; --muted:#93a3bf; --amber:#e7b04a; --teal:#2ec4a6;
+  --display:"Source Serif 4",Georgia,serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root{--bg:#f3f5f9;--panel:#ffffff;--panel2:#eef2f8;--line:#d3dbe8;--fg:#13213a;--muted:#5a6a86;--amber:#9c6c10;--teal:#11806c;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding-block:36px 56px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+nav.crumb{font-size:14px;margin-bottom:18px}
+nav.crumb a{color:var(--teal);text-decoration:none}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font:600 clamp(30px,4.6vw,44px)/1.1 var(--display);margin:0;text-wrap:balance}
+.lede{font-size:17px;color:var(--muted);max-width:66ch;margin:12px 0 0}
+.posts{margin-top:28px;border-top:1px solid var(--line);padding-top:24px;display:grid;gap:24px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+article figure{margin:0;background:#fff;border-bottom:1px solid var(--line)}
+article figure img{display:block;max-width:100%;max-height:640px;margin:0 auto}
+.body{padding:20px 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fig{font:500 13px var(--mono);color:var(--amber)}
+.date{font:400 12.5px var(--mono);color:var(--muted)}
+h2{font:600 clamp(22px,3vw,28px)/1.2 var(--display);margin:8px 0 14px;text-wrap:balance}
+.body p{margin:0 0 14px;max-width:68ch}
+.more{display:inline-block;margin-top:4px;color:var(--teal);text-decoration:none}
+.more:hover{text-decoration:underline}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
+footer a{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumb"><a href="../">← Reliability engineering tools</a></nav>
+  <p class="eyebrow">Continuing my dive into an 1869 physics book</p>
+  <h1>Sunday Physics</h1>
+  <p class="lede">One figure every Sunday from an 1869 physics book: what the instrument was built to show, how it worked, and what the experimenters had to correct for.</p>
+
+  <div class="posts" id="posts"></div>
+
+  <footer>
+    <p>By Semion Gengrinovich. A new figure every Sunday on <a href="https://www.linkedin.com/in/semion-gengrinovich-19235243/" target="_blank" rel="noopener">LinkedIn</a>.</p>
+  </footer>
+</div>
+
+<script>
+/* One entry per Sunday post, newest first. Put the figure at img/<urn>.jpg and it shows above the text. */
+const DATA = [
+  {
+    date: "2026-12-06",
+    urn: "7535392605103362048",
+    fig: "Fig. 47",
+    title: "The piezometer: measuring how little water shrinks",
+    text: [
+      "Water can be compressed. The difficult part is measuring how little it shrinks without mistaking the behaviour of its container for the behaviour of the water. Continuing my dive into this 1869 physics book, Fig. 47 shows a piezometer designed to make that tiny change visible. The book describes Oersted’s instrument with improvements by Despretz and Saigey.",
+      "A thick glass cylinder forms the pressure chamber. Water enters through funnel R, and a screw P drives a tightly fitted piston downwards to increase the pressure inside.",
+      "Within that chamber, glass vessel A holds the liquid being tested. Its neck becomes a narrow, calibrated capillary tube whose open end dips into mercury. Alongside it, a separate tube B contains trapped air and serves as a manometer.",
+      "These two tubes answer different questions: how much pressure has been applied, and how much has the sample’s volume changed?",
+      "As the piston advances, pressure passes through the surrounding water to the mercury. Mercury rises inside B and compresses its trapped air. The reduction in air volume provides a measure of the pressure.",
+      "At the same time, mercury enters the capillary connected to A as the sample contracts. The narrow bore turns a minute volume change into a visible movement. Because the capillary and reservoir have been calibrated, that movement can be expressed as a fraction of the sample’s original volume.",
+      "But there is a catch.",
+      "Oersted initially assumed that vessel A retained the same capacity because pressure acted both inside and outside it. The book explains why that assumption needed correcting: the glass itself compresses, so the vessel’s internal capacity also decreases.",
+      "The capillary therefore shows the liquid’s contraction relative to its changing container, not the liquid’s full contraction on its own. Accurate measurement requires accounting for both.",
+      "The book credits Colladon and Sturm with experiments allowing for this effect. For an added pressure equal to one atmosphere, it reports fractional volume reductions of approximately 0.000005 for mercury, 0.00005 for water, and 0.000133 for ether.",
+      "For water, that is just 0.005% of its original volume. Small enough to justify treating it as almost incompressible in many situations, but not zero.",
+      "The text also reports that, within certain limits, the contraction of water and mercury is proportional to the applied pressure. When that pressure is removed, the liquid recovers its original volume, demonstrating an elastic response."
+    ]
+  }
+];
+
+const fdate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+const postUrl = u => 'https://www.linkedin.com/feed/update/urn:li:activity:' + u + '/';
+const box = document.getElementById('posts');
+DATA.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(d => {
+  const art = document.createElement('article');
+  const figure = document.createElement('figure');
+  const img = document.createElement('img');
+  img.alt = d.fig + ' from the 1869 physics book: ' + d.title;
+  img.loading = 'lazy';
+  img.onerror = () => figure.remove();
+  img.src = 'img/' + d.urn + '.jpg';
+  figure.append(img);
+  const body = document.createElement('div'); body.className = 'body';
+  const top = document.createElement('div'); top.className = 'top';
+  const fig = document.createElement('span'); fig.className = 'fig'; fig.textContent = d.fig;
+  const dt = document.createElement('span'); dt.className = 'date'; dt.textContent = fdate(d.date);
+  top.append(fig, dt);
+  const h = document.createElement('h2'); h.textContent = d.title;
+  body.append(top, h);
+  d.text.forEach(t => { const p = document.createElement('p'); p.textContent = t; body.append(p); });
+  const a = document.createElement('a'); a.className = 'more'; a.href = postUrl(d.urn); a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = 'View the post and figure on LinkedIn →';
+  body.append(a);
+  art.append(figure, body);
+  box.append(art);
+});
+</script>
+</body>
+</html>
