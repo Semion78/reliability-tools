@@ -17,6 +17,7 @@ Free interactive reliability engineering tools by Semion Gengrinovich. Each tool
 | Fault Tree Lab | tools/fault-tree-lab.html |
 | ANOVA Workbench | tools/anova-workbench.html |
 | Model Training Lab | tools/model-training-lab.html |
+| SPC Explorer: Control Charts | tools/spc-explorer.html |
 
 **Interactive book** — *Designing Accelerated Reliability Tests for New Hardware*, chapters 1–10 with interactive figures and narration: `alt-book/index.html` (sources and build script in `alt-book/src/`).
 

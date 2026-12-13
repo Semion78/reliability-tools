@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPC Explorer: Control Charts</title>
+<meta name="description" content="Free interactive SPC tool: X-bar and R, X-bar and S and individuals control charts with a histogram and normal fit, Anderson-Darling test, run rules, capability indices and best-practice checks. Runs in the browser with worked examples; no data is uploaded.">
+<style>
+:root{--bg:#0d1b2a;--panel:#14263a;--panel2:#1b3149;--line:#2a4562;--ink:#e8eef5;--mut:#93a7bd;--teal:#2ec4b6;--amber:#ffb703;--red:#ff6b6b;--pt:#8ecae6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:1.55rem;margin:0}h2{font-size:1.02rem;margin:0 0 10px;color:var(--amber);font-weight:600}
+.lead{color:var(--mut);margin:4px 0 18px;max-width:72ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;gap:14px}.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+button,.btn{font:600 13px system-ui,sans-serif;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px 12px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--teal)}button.on{background:var(--teal);color:#06202a;border-color:var(--teal)}
+button.pri{background:var(--amber);color:#201a00;border-color:var(--amber)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.end{align-items:flex-end;gap:16px}
+label{color:var(--mut);font-size:13px}input[type=number],input[type=text],textarea,select{background:#0b1724;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px ui-monospace,Menlo,Consolas,monospace}
+input[type=number]{width:104px}textarea{width:100%;height:150px;resize:vertical}input[type=range]{width:150px;accent-color:var(--teal)}
+.fld{display:flex;flex-direction:column;gap:3px}.sep{border-top:1px solid var(--line);margin:12px 0 10px}
+.drop{border:1.5px dashed var(--line);border-radius:8px;padding:12px;text-align:center;color:var(--mut);font-size:13px}.drop.hot{border-color:var(--teal);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel2);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12px}
+.verdict{padding:10px 12px;border-radius:8px;font-weight:600;margin-bottom:10px}.ok{background:#12372f;color:#7be3d6}.bad{background:#40202a;color:#ff9c9c}.warn{background:#3d3312;color:#ffd166}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font:11px system-ui,sans-serif}svg .lab{fill:var(--ink)}svg .hit{cursor:pointer}
+.note{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{color:var(--mut);font-weight:500}
+#tip{position:fixed;pointer-events:none;background:#06111c;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;display:none;z-index:9;white-space:pre}
+.calc math{font-size:1.08em}.calc .step{margin:10px 0 2px;color:var(--teal);font-weight:600;font-size:13px}.calc p{margin:4px 0}
+.err{color:var(--red);font-size:13px;margin-top:6px}.chk{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px}
+.tag{font-size:11px;color:#201a00;background:var(--amber);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:middle}
+.cl{list-style:none;margin:0;padding:0}.cl li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.cl li:last-child{border:0}.cl i{font-style:normal;font-weight:700;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.cl .ok{background:#12372f;color:#7be3d6}.cl .warn{background:#3d3312;color:#ffd166}.cl .bad{background:#40202a;color:#ff9c9c}.cl .info{background:var(--panel2);color:var(--mut)}
+.cl b{display:block}.cl span{color:var(--mut)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:8px}
+</style></head><body><main>
+<h1>SPC Explorer <span style="color:var(--teal)">control charts</span></h1>
+<p class="lead">Load an example or your own data. The tool sets the center line and limits from historical data or from a mean and standard deviation you define, tests every point against the run rules, checks the normal fit, and audits the chart against common SPC practice. Companion to “What the Center Line Really Assumes”.</p>
+
+<div class="card"><h2>1 · Data</h2>
+<div class="row" id="exbtns"></div>
+<p class="note" id="exnote"></p>
+<div class="grid two" style="margin-top:10px">
+<div><div class="drop" id="drop">Drop an Excel (.xlsx), CSV or text file here, or <label class="btn" style="color:var(--ink)">choose file<input type="file" id="file" accept=".csv,.txt,.tsv,.xlsx,.xlsm" hidden></label><br>One subgroup per row, one measurement per column. A single column is grouped by the subgroup size; size 1 gives an individuals chart. Excel: first sheet, header row ignored. <a href="samples/spc-example-upload.xlsx" style="color:var(--teal)">Sample Excel file</a></div>
+<div class="row" style="margin-top:10px">
+<div class="fld"><label>Subgroup size (single column)</label><input type="number" id="nsub" min="1" max="25" value="5"></div>
+<div class="fld"><label>Unit</label><input type="text" id="unit" value="mm" style="width:70px"></div>
+<label class="chk"><input type="checkbox" id="skip1"> first column is an ID</label></div></div>
+<div><textarea id="raw" spellcheck="false" aria-label="Data, one subgroup per row"></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" id="apply">Apply edited data</button><span class="note" id="shape" style="margin:0"></span></div><div class="err" id="err"></div></div>
+</div></div>
+
+<div class="card"><h2>2 · Settings</h2>
+<div class="row end">
+<div class="fld"><label>Center line and limits from</label><div class="row"><button id="bh" class="on">Historical data (Phase I)</button><button id="bd">Defined mean and st. dev.</button></div></div>
+<div class="fld" id="fp1"><label>Phase I subgroups: <b id="p1v" style="color:var(--ink)"></b></label><div class="row"><input type="range" id="p1r" min="2"><input type="number" id="p1" min="2" style="width:70px"></div></div>
+<div class="fld" id="fmu" hidden><label>Defined mean μ₀</label><input type="number" id="mu0" step="any"></div>
+<div class="fld" id="fsd" hidden><label>Defined st. dev. σ₀ (individual parts)</label><input type="number" id="sd0" step="any" min="0"></div>
+<button id="fill" hidden>Fill from data</button>
+<button id="rex" hidden>Restore excluded points</button>
+</div>
+<div class="sep"></div>
+<div class="row end">
+<div class="fld"><label>LSL (optional)</label><input type="number" id="lsl" step="any"></div>
+<div class="fld"><label>USL (optional)</label><input type="number" id="usl" step="any"></div>
+<div class="fld"><label>Spread chart</label><select id="dsel"><option value="auto">Auto</option><option value="R">Range (R)</option><option value="S">Std. dev. (S)</option></select></div>
+<label class="chk"><input type="checkbox" id="vind" checked> show individual parts and spec limits</label>
+<label class="chk"><input type="checkbox" id="vzone" checked> show 1σ and 2σ zones</label>
+</div>
+<div class="sep"></div>
+<div class="fld"><label>Run rules on the location chart</label><div class="row">
+<label class="chk"><input type="checkbox" class="rule" value="1" checked> 1 beyond 3σ</label>
+<label class="chk"><input type="checkbox" class="rule" value="2"> 2 of 3 beyond 2σ</label>
+<label class="chk"><input type="checkbox" class="rule" value="3"> 4 of 5 beyond 1σ</label>
+<label class="chk"><input type="checkbox" class="rule" value="4" checked> 8 in a row one side</label>
+<label class="chk"><input type="checkbox" class="rule" value="5"> 15 in a row within 1σ</label></div></div>
+<div class="err" id="serr"></div></div>
+
+<div class="card"><h2>3 · Result</h2><div id="verdict"></div><div class="kpis" id="kpis"></div></div>
+<div class="card"><h2 id="t4">4 · X-bar chart</h2><svg id="cx" viewBox="0 0 1000 430"></svg>
+<p class="note" id="n4"></p></div>
+<div class="card"><h2 id="t5">5 · R chart</h2><svg id="cr" viewBox="0 0 1000 240"></svg>
+<p class="note">Teal: center line. Amber: control limits. Red dashed: specification limits. Dotted: 1σ and 2σ zones. Red rings: signals. Hollow grey points: excluded from the limits.</p></div>
+<div class="grid two">
+<div class="card"><h2>6 · Normal fit: Anderson-Darling test</h2><div id="ad"></div><svg id="cq" viewBox="0 0 520 290"></svg><p class="note">Normal probability plot. Points on the line follow the fitted normal distribution; curved tails mean skew or heavy tails.</p></div>
+<div class="card"><h2>7 · Best-practice checks</h2><ul class="cl" id="checks"></ul></div></div>
+<div class="card"><h2>8 · Signals</h2><div id="sig"></div></div>
+<div class="card calc"><h2>9 · Calculation sheet</h2><div class="row"><button id="cp">Copy as text</button><span class="note" id="cpm" style="margin:0">Plain Unicode text for OneNote or notes.</span></div><div id="calc"></div></div>
+<p class="note">Built-in examples are simulated for illustration, not measured data. Control chart constants are the standard Shewhart tables. Anderson-Darling p-values use the D'Agostino and Stephens approximation.</p>
+</main><div id="tip"></div>
+<script>const DATA={"stable":[[25.0006,24.9993,25.0032,25.0005,24.9973],[25.0018,25.0065,25.0047,24.9965,24.9937],[24.9969,25.0002,24.9884,24.9989,24.9938],[24.9963,24.9973,24.9984,25.0021,25.0052],[24.9994,25.0068,24.9967,25.0018,25.0045],[25.0005,24.9963,24.9954,24.9977,25.0011],[24.995,24.999,24.9992,25.0027,25.0011],[25.0018,24.9967,24.9994,25.0039,25.0075],[24.9937,25.0076,25.0067,25.0039,25.0013],[24.9984,25.0073,25.0098,25.009,25.0066],[25.0018,24.994,25.0,25.0033,24.9936],[25.002,25.0021,25.0035,24.9941,24.9967],[24.9978,24.9942,25.0087,24.9975,25.0016],[24.9987,25.0079,25.0066,25.0032,24.989],[25.0003,25.0034,25.005,24.9969,25.0091],[24.9934,24.9967,25.0047,25.0002,25.01],[25.0009,24.9968,24.9981,24.9945,24.9936],[25.0032,25.0029,25.0065,24.9962,25.0084],[24.9986,25.0079,24.9978,24.9963,25.0012],[25.0052,25.0008,24.9971,24.9933,24.993],[25.0025,25.0049,24.9992,24.9946,25.0044],[24.9936,24.9964,25.0031,24.9887,25.0019],[24.9971,25.0005,24.9996,25.001,25.0035],[24.9962,25.0071,25.0036,25.0042,25.0058],[25.0039,25.0042,25.0004,24.9929,24.9993],[24.9962,24.9929,25.0013,24.9972,24.9949],[24.9948,25.0013,25.0018,25.0066,24.9999],[25.0052,25.007,25.0058,24.9882,25.0061],[25.0017,25.0021,25.0019,25.0019,25.0016],[24.9982,24.9905,24.9995,24.996,25.0054],[24.9986,25.0004,24.9958,24.9974,24.9999],[24.9926,25.0015,24.9995,24.9941,24.988],[25.0026,24.9985,24.9973,24.9988,25.0091],[24.9998,25.0004,24.9926,25.0082,25.0046],[25.0053,25.0002,25.0046,25.0019,25.0031],[24.9992,24.9926,25.0051,24.9903,24.9988],[24.999,24.9948,25.0031,24.999,24.9978],[25.0026,24.9976,25.0069,25.0018,24.9976],[24.9903,24.9935,25.0054,24.9997,24.9986],[25.0082,24.9936,24.9971,24.9976,25.0029]],"wear":[[24.9965,24.9936,24.9996,25.0033,25.0073],[25.0014,24.9977,24.9964,25.0049,25.0098],[25.0024,24.9941,24.9956,25.0098,25.002],[24.9918,25.0009,24.9949,24.9979,24.9986],[24.997,25.004,25.0006,24.9977,25.0032],[25.0057,24.992,24.9997,24.9957,25.0002],[24.994,25.0013,25.001,24.9995,24.9954],[24.9991,24.9953,24.9938,25.0025,24.9952],[25.0075,25.005,24.9899,25.0025,24.9949],[25.0013,25.0014,24.9901,24.9999,24.9997],[25.0063,24.9945,25.0051,24.9949,24.9992],[24.9958,25.0084,25.0036,25.0139,25.004],[25.0053,25.0053,24.9973,25.0002,25.0081],[24.9987,25.0019,25.0008,25.0043,24.9989],[25.0,25.0022,25.0014,24.9961,25.0058],[24.9941,24.9946,24.9941,25.0066,24.9992],[24.996,24.995,25.0037,24.9955,24.9943],[25.0044,24.9944,24.9993,25.001,24.9986],[25.0008,25.0086,24.9983,24.9942,24.991],[24.9999,24.9991,25.0025,24.9985,24.9984],[24.997,24.9982,25.0019,24.9989,25.0016],[25.0111,25.0032,24.9918,25.0102,25.0025],[24.9958,25.0061,25.0011,24.9976,24.9975],[24.9954,25.0011,25.0068,24.9991,25.0032],[25.0113,24.9942,25.0024,24.9992,24.9951],[24.9965,25.0015,25.0038,24.9989,25.0019],[25.0058,25.0036,25.0065,25.0045,25.0046],[25.0118,25.0058,25.0033,25.0062,24.9981],[25.0016,25.0072,25.0064,25.011,25.0033],[24.9965,25.0135,25.0093,24.9985,25.0107],[25.0045,24.9953,25.0023,25.0018,25.0123],[25.0009,25.0036,25.0035,25.003,25.0003],[25.0065,25.0108,25.0086,25.0008,24.9997],[25.0066,25.0025,25.0029,24.9976,25.0157],[25.0111,25.0017,25.0111,25.0132,24.9946],[25.0044,25.0052,25.0103,25.0065,25.006],[25.0074,25.0169,25.0184,25.005,25.003],[25.0216,25.0033,25.0053,25.0084,25.0106],[25.0139,25.0107,25.0044,25.0113,25.01],[25.0187,25.0092,25.0026,25.0041,25.0165]],"shift":[[500.2,499.8,500.8,500.1],[499.4,500.4,501.6,501.1],[499.2,498.5,499.3,500.0],[497.2,499.7,498.5,499.1],[499.3,499.6,500.5,501.3],[499.8,501.6,499.2,500.4],[501.1,500.1,499.1,498.9],[499.5,500.3,498.8,499.7],[499.8,500.6,500.3,500.4],[499.2,499.8,500.9,501.8],[498.5,501.8,501.6,500.9],[500.3,499.6,501.7,502.4],[502.2,501.6,500.4,498.6],[500.0,500.8,498.5,500.5],[500.5,500.8,498.6,499.2],[499.5,498.6,502.1,499.4],[500.4,499.7,501.9,501.6],[500.8,497.4,500.1,500.8],[501.2,499.3,502.2,498.4],[499.2,501.1,500.1,502.4],[502.4,501.4,501.7,500.9],[500.7,503.0,502.9,503.8],[501.3,504.2,501.9,504.1],[501.7,501.3,502.5,503.4],[502.4,501.5,500.6,500.5],[502.8,503.4,502.0,500.9],[503.2,500.7,501.3,502.9],[499.5,502.7,501.5,502.3],[502.1,502.4,503.0,501.3],[503.9,503.1,503.2,503.6]],"fixture":[[25.0006,24.9993,25.0032,25.0005,24.9973],[25.0018,25.0065,25.0047,24.9965,24.9937],[24.9969,25.0002,24.9884,24.9989,24.9938],[24.9963,24.9973,24.9984,25.0021,25.0052],[24.9994,25.0068,24.9967,25.0018,25.0045],[25.0005,24.9963,24.9954,24.9977,25.0011],[24.995,24.999,24.9992,25.0027,25.0011],[25.0018,24.9967,24.9994,25.0039,25.0075],[24.9937,25.0076,25.0067,25.0039,25.0013],[24.9984,25.0073,25.0098,25.009,25.0066],[25.0018,24.994,25.0,25.0033,24.9936],[25.002,25.0021,25.0035,24.9941,24.9967],[24.9978,24.9942,25.0087,24.9975,25.0016],[24.9987,25.0079,25.0066,25.0032,24.989],[25.0003,25.0034,25.005,24.9969,25.0091],[24.9934,24.9967,25.0047,25.0002,25.01],[25.0009,24.9968,24.9981,24.9945,24.9936],[25.0032,25.0029,25.0065,24.9962,25.0084],[24.9986,25.0079,24.9978,24.9963,25.0012],[25.0052,25.0008,24.9971,24.9933,24.993],[25.0025,25.0049,24.9992,24.9946,25.0044],[24.9936,24.9964,25.0031,24.9887,25.0019],[24.9971,25.0005,24.9996,25.001,25.0035],[24.9962,25.0071,25.0036,25.0042,25.0058],[25.0039,25.0042,25.0004,24.9929,24.9993],[24.9962,24.9929,25.0013,24.9972,24.9949],[24.9948,25.0013,25.0018,25.0066,24.9999],[25.0052,25.007,25.0058,24.9882,25.0061],[25.0036,25.0044,25.0039,25.004,25.0034],[24.9962,24.98,24.9989,24.9916,25.0113],[24.997,25.0009,24.9911,24.9946,24.9999],[24.9844,25.0032,24.9989,24.9875,24.9748],[25.0054,24.9969,24.9944,24.9975,25.0191],[24.9995,25.0009,24.9844,25.0173,25.0096],[25.0112,25.0005,25.0096,25.0039,25.0064],[24.9984,24.9845,25.0108,24.9797,24.9975],[24.9979,24.989,25.0064,24.9979,24.9954],[25.0055,24.995,25.0146,25.0037,24.995],[24.9796,24.9863,25.0114,24.9995,24.997],[25.0173,24.9865,24.9939,24.995,25.0062]],"mixed":[[25.0021,24.9883,24.9973,25.0031,25.0036],[24.9943,24.9946,24.9954,25.0061,25.0079],[24.9899,24.9953,24.9934,25.0121,25.0054],[25.006,24.9967,24.9949,25.0083,25.0065],[24.9952,24.994,24.9928,25.0113,25.0082],[24.9948,24.9974,24.9953,25.0101,25.0028],[24.9989,24.9954,24.9961,25.0054,25.0036],[25.0006,24.9976,24.9945,25.0105,25.008],[24.9955,24.9976,25.0018,25.0051,25.0046],[24.9952,24.9953,24.999,25.0075,25.0039],[24.9933,24.9951,24.9986,25.0032,25.0074],[24.9977,24.9963,24.998,25.0134,25.0053],[24.9875,24.9991,24.9931,25.0043,25.0025],[24.991,24.9968,24.9981,25.002,25.0076],[24.9947,24.9928,24.9961,25.0086,25.006],[24.9958,25.0002,24.9982,25.007,25.0063],[24.9966,24.9993,24.9954,25.0064,25.0014],[24.9932,24.9978,24.9977,25.0046,25.0063],[24.9954,24.9937,24.9967,25.0037,25.0046],[24.9885,24.9981,24.9975,25.0035,25.005],[24.9911,24.9962,24.9931,25.0086,25.0048],[24.9983,24.9899,24.9933,25.0055,25.0084],[24.9981,24.9995,24.9895,25.0079,25.0111],[24.9945,24.997,24.9942,24.9997,25.0086],[25.0008,24.9924,24.9971,25.0046,25.0064],[24.9929,25.0002,24.9959,25.0085,25.0092],[24.9949,24.9908,25.001,25.0091,25.0065],[24.9983,24.9983,24.9994,25.0108,25.0052],[24.997,24.9941,24.9936,25.0056,25.0084],[24.9936,25.0001,24.9916,25.0043,25.0125],[24.9942,24.995,24.9967,25.0091,25.0125],[24.9977,24.9923,24.9908,25.0059,25.0049],[24.996,24.9996,24.9983,25.0065,25.0082],[24.9966,24.995,24.9969,25.0042,25.0071],[24.9953,24.9985,24.9936,25.0059,25.0108],[24.9964,24.9957,24.9976,25.004,25.0091],[24.9967,25.0037,25.0005,25.0041,25.0031],[25.0005,24.9899,24.995,25.0039,25.0024],[24.9942,24.9976,24.9892,25.0064,25.0091],[24.9995,24.9992,24.9921,25.0065,25.0079]],"rough":[[0.59],[0.88],[0.43],[1.03],[1.24],[0.67],[0.94],[0.88],[0.69],[0.58],[0.37],[1.37],[0.79],[2.09],[1.1],[0.89],[0.62],[1.36],[0.66],[1.45],[0.69],[0.86],[0.45],[1.95],[0.77],[0.69],[1.09],[0.57],[1.07],[0.51],[0.98],[0.54],[0.4],[0.64],[0.46],[0.99],[0.81],[0.97],[0.83],[0.7],[0.81],[1.19],[0.75],[0.6],[0.55],[0.74],[0.6],[1.63],[0.51],[0.53],[0.71],[1.02],[0.72],[0.56],[0.59],[0.7],[1.16],[0.55],[0.77],[0.63]]};
+const D2={2:1.128,3:1.693,4:2.059,5:2.326,6:2.534,7:2.704,8:2.847,9:2.970,10:3.078},D3C={2:0.853,3:0.888,4:0.880,5:0.864,6:0.848,7:0.833,8:0.820,9:0.808,10:0.797},
+A2T={2:1.880,3:1.023,4:0.729,5:0.577,6:0.483,7:0.419,8:0.373,9:0.337,10:0.308},D3T={2:0,3:0,4:0,5:0,6:0,7:0.076,8:0.136,9:0.184,10:0.223},D4T={2:3.267,3:2.574,4:2.282,5:2.114,6:2.004,7:1.924,8:1.864,9:1.816,10:1.777};
+const EXS=[
+{id:"stable",name:"Stable process",unit:"mm",p1:25,lsl:24.975,usl:25.025,note:"Bore diameter, 40 subgroups of 5. Nothing changes: no signals expected."},
+{id:"wear",name:"Tool wear drift",unit:"mm",p1:25,lsl:24.975,usl:25.025,note:"The article example. After Phase I the mean creeps upward while the R chart stays flat."},
+{id:"shift",name:"Sudden shift (fill weight)",unit:"g",p1:20,lsl:495,usl:505,note:"Fill weight, 30 subgroups of 4. The mean steps up after subgroup 20, for example after a material lot change."},
+{id:"fixture",name:"Loose fixture",unit:"mm",p1:25,lsl:24.975,usl:25.025,note:"Spread doubles from subgroup 29. The R chart signals; the mean hardly moves."},
+{id:"mixed",name:"Two machines mixed",unit:"mm",p1:40,lsl:24.975,usl:25.025,note:"Each subgroup holds parts from two machines with different means. Limits come out too wide, points hug the center line, and the histogram is two-humped. Turn on the 15-in-a-row rule."},
+{id:"rough",name:"Individuals, skewed (I-MR)",unit:"µm",nsub:1,p1:60,usl:2.0,note:"Surface roughness, one reading per part. The data are skewed, so the Anderson-Darling test rejects the normal fit and the individuals chart gives false alarms on the high side."},
+{id:"wear",name:"Defined mean and st. dev.",unit:"mm",p1:40,lsl:24.975,usl:25.025,basis:"def",mu:25,sd:0.005,note:"The tool wear data judged against a defined target of 25.000 mm and a known standard deviation of 0.005 mm. No Phase I is needed: every subgroup is tested from the start."}];
+const $=id=>document.getElementById(id), S={rows:[],unit:"mm",dec:4,excl:new Set(),basis:"hist",last:null};
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const f=(v,d)=>v.toFixed(d===undefined?S.dec+1:d), r3=v=>Math.round(v*1e3)/1e3;
+const gam=x=>x===0.5?Math.sqrt(Math.PI):x===1?1:(x-1)*gam(x-1), c4f=n=>Math.sqrt(2/(n-1))*gam(n/2)/gam((n-1)/2);
+// normal distribution
+function cnd(x){const a=Math.abs(x);let c;if(a>37)c=0;else{const e=Math.exp(-a*a/2);if(a<7.07106781186547){let b=3.52624965998911e-2*a+0.700383064443688;b=b*a+6.37396220353165;b=b*a+33.912866078383;b=b*a+112.079291497871;b=b*a+221.213596169931;b=b*a+220.206867912376;c=e*b;b=8.83883476483184e-2*a+1.75566716318264;b=b*a+16.064177579207;b=b*a+86.7807322029461;b=b*a+296.564248779674;b=b*a+637.333633378831;b=b*a+793.826512519948;b=b*a+440.413735824752;c=c/b}else{let b=a+0.65;b=a+4/b;b=a+3/b;b=a+2/b;b=a+1/b;c=e/b/2.506628274631}}return x>0?1-c:c}
+function qnorm(p){const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00],b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01],c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00],d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  if(p<0.02425){const q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-0.02425)return -qnorm(1-p);const q=p-0.5,r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const pdf=(v,m,s)=>Math.exp(-(((v-m)/s)**2)/2)/(s*2.506628274631);
+// Anderson-Darling
+function adStat(sorted,m,s){const N=sorted.length;let t=0;for(let i=0;i<N;i++){const lo=Math.max(cnd((sorted[i]-m)/s),1e-300),hi=Math.max(cnd(-(sorted[N-1-i]-m)/s),1e-300);t+=(2*i+1)*(Math.log(lo)+Math.log(hi))}return -N-t/N}
+function adP(A2,N){const a=A2*(1+0.75/N+2.25/(N*N));let p;if(a>=0.6)p=Math.exp(1.2937-5.709*a+0.0186*a*a);else if(a>0.34)p=Math.exp(0.9177-4.279*a-1.38*a*a);else if(a>0.2)p=1-Math.exp(-8.318+42.796*a-59.938*a*a);else p=1-Math.exp(-13.436+101.14*a-223.73*a*a);return{a,p:Math.min(1,Math.max(0,p))}}
+function adP0(z){if(z<=0)return 1;const F=z<2?Math.exp(-1.2337141/z)/Math.sqrt(z)*(2.00012+(0.247105-(0.0649821-(0.0347962-(0.011672-0.00168691*z)*z)*z)*z)*z):Math.exp(-Math.exp(1.0776-(2.30695-(0.43424-(0.082433-(0.008056-0.0003146*z)*z)*z)*z)*z));return Math.min(1,Math.max(0,1-F))}
+const pf=p=>p<0.005?"< 0.005":p.toFixed(3);
+
+function parse(txt){
+  const skip=$("skip1").checked; let rows=[];
+  for(const ln of txt.split(/\r?\n/)){
+    let t=ln.trim().split(/[,;\t ]+/).filter(x=>x!=="");
+    if(skip) t=t.slice(1);
+    const nums=t.map(Number).filter((v,i)=>t[i]!==""&&isFinite(v));
+    if(nums.length) rows.push(nums);
+  }
+  if(!rows.length) throw "No numbers found in the data.";
+  if(rows.every(r=>r.length===1)){
+    const n=Math.round(+$("nsub").value); if(!(n>=1&&n<=25)) throw "Subgroup size must be 1 to 25.";
+    if(n>1){const flat=rows.map(r=>r[0]), g=[]; for(let i=0;i+n<=flat.length;i+=n) g.push(flat.slice(i,i+n)); rows=g;}
+  }
+  const n=rows[0].length;
+  if(n>25) throw "Subgroup size must be at most 25 measurements per row (found "+n+").";
+  const bad=rows.findIndex(r=>r.length!==n); if(bad>=0) throw "Row "+(bad+1)+" has "+rows[bad].length+" values; the first row has "+n+". All subgroups must be the same size.";
+  if(rows.length<(n===1?8:4)) throw n===1?"Need at least 8 individual readings.":"Need at least 4 subgroups.";
+  return rows;
+}
+function decimals(txt){let d=0;for(const m of txt.matchAll(/\d\.(\d+)/g)) d=Math.max(d,m[1].length);return Math.min(d,6)}
+function setBasis(b){S.basis=b;$("bh").classList.toggle("on",b==="hist");$("bd").classList.toggle("on",b==="def");$("fp1").hidden=b==="def";["fmu","fsd","fill"].forEach(i=>$(i).hidden=b!=="def")}
+function setData(txt,o){
+  $("err").textContent="";
+  try{ if(o&&o.unit!==undefined) $("unit").value=o.unit;
+    const rows=parse(txt); S.rows=rows; S.dec=decimals(txt); S.excl.clear(); $("raw").value=txt;
+    const p=o&&o.p1?Math.min(o.p1,rows.length):rows.length; ["p1","p1r"].forEach(i=>{$(i).max=rows.length;$(i).value=p});
+    $("lsl").value=o&&o.lsl!==undefined?o.lsl:""; $("usl").value=o&&o.usl!==undefined?o.usl:"";
+    $("mu0").value=o&&o.mu!==undefined?o.mu:""; $("sd0").value=o&&o.sd!==undefined?o.sd:""; $("mu0").step=10**-S.dec; $("sd0").step=10**-(S.dec+1);
+    setBasis(o&&o.basis||"hist");
+    $("shape").textContent=rows[0].length===1?rows.length+" individual readings":rows.length+" subgroups × "+rows[0].length+" parts"; run();
+  }catch(e){$("err").textContent=String(e.message||e)}
+}
+function loadEx(i){const e=EXS[i]; $("skip1").checked=false; $("nsub").value=e.nsub||5; document.querySelectorAll("#exbtns button").forEach((b,j)=>b.classList.toggle("on",j===i));
+  $("exnote").innerHTML=e.note+' <span class="tag">simulated</span>';
+  setData(DATA[e.id].map(r=>r.join(", ")).join("\n"),e);}
+
+function compute(){
+  const rows=S.rows,n=rows[0].length,k=rows.length; $("serr").textContent="";
+  let p1=Math.round(+$("p1").value); if(!(p1>=2)) p1=k; p1=Math.min(p1,k);
+  const sel=$("dsel").value, type=n===1?"imr":((sel==="S"||n>10||(sel==="auto"&&n>8))?"xs":"xr");
+  const loc=n===1?rows.map(r=>r[0]):rows.map(mean);
+  const disp=type==="imr"?loc.map((v,i)=>i?Math.abs(v-loc[i-1]):null):type==="xr"?rows.map(r=>Math.max(...r)-Math.min(...r)):rows.map(sd);
+  let basis=S.basis; const mu0=parseFloat($("mu0").value),sd0=parseFloat($("sd0").value);
+  if(basis==="def"&&!(isFinite(mu0)&&sd0>0)){basis="hist";$("serr").textContent="Enter a mean and a positive standard deviation, or press Fill from data. Limits from the data are shown meanwhile."}
+  const def=basis==="def", all=[...Array(k).keys()];
+  let inP=i=>def?true:(i>=0&&i<p1&&!S.excl.has(i)), idx=all.filter(inP);
+  if(idx.length<3){S.excl.clear();idx=all.filter(inP)}
+  const dv=idx.filter(i=>disp[i]!==null&&(type!=="imr"||inP(i-1))).map(i=>disp[i]);
+  const K=type==="imr"?{dc:1.128,dd:0.853,Ak:2.660,Bu:3.267,Bl:0}:type==="xr"?{dc:D2[n],dd:D3C[n],Ak:A2T[n],Bu:D4T[n],Bl:D3T[n]}:(()=>{const c=Math.round(c4f(n)*1e4)/1e4,dd=Math.sqrt(1-c*c);return{dc:c,dd,Ak:r3(3/(c*Math.sqrt(n))),Bu:r3(1+3*dd/c),Bl:r3(Math.max(0,1-3*dd/c))}})();
+  const xbbE=mean(idx.map(i=>loc[i])), dbarE=mean(dv), sigE=dbarE/K.dc;
+  const c={n,k,p1:def?0:p1,type,def,loc,disp,K,xbbE,dbarE,sigE,idx,inP,mu0,sd0};
+  if(def){c.xbb=mu0;c.sig=sd0;c.se=sd0/Math.sqrt(n);c.ucl=mu0+3*c.se;c.lcl=mu0-3*c.se;c.dbar=K.dc*sd0;c.uclD=(K.dc+3*K.dd)*sd0;c.lclD=K.dc-3*K.dd>1e-9?(K.dc-3*K.dd)*sd0:null}
+  else{c.xbb=xbbE;c.sig=sigE;c.dbar=dbarE;c.ucl=xbbE+K.Ak*dbarE;c.lcl=xbbE-K.Ak*dbarE;c.se=K.Ak*dbarE/3;c.uclD=K.Bu*dbarE;c.lclD=K.Bl>0?K.Bl*dbarE:null}
+  const on=new Set([...document.querySelectorAll(".rule:checked")].map(x=>+x.value)), sg=[]; c.nrules=on.size;
+  const z=loc.map(v=>(v-c.xbb)/c.se), LN=type==="imr"?"I":"X-bar", DN=type==="imr"?"MR":type==="xr"?"R":"S"; c.LN=LN;c.DN=DN;
+  const names={1:"Beyond a 3σ control limit",2:"2 of 3 beyond 2σ, same side",3:"4 of 5 beyond 1σ, same side",4:"8 in a row on one side of the center line",5:"15 in a row within 1σ (limits too wide?)"};
+  z.forEach((v,i)=>{ if(!def&&S.excl.has(i)) return;
+    const w=q=>z.slice(Math.max(0,i-q+1),i+1);
+    if(on.has(1)&&Math.abs(v)>3) sg.push({i,ch:LN,r:names[1]});
+    for(const s of [1,-1]){
+      if(on.has(2)&&s*v>2&&w(3).filter(q=>s*q>2).length>=2) sg.push({i,ch:LN,r:names[2]});
+      if(on.has(3)&&s*v>1&&w(5).filter(q=>s*q>1).length>=4) sg.push({i,ch:LN,r:names[3]});
+      if(on.has(4)&&i>=7&&w(8).every(q=>s*q>0)) sg.push({i,ch:LN,r:names[4]});
+    }
+    if(on.has(5)&&i>=14&&w(15).every(q=>Math.abs(q)<1)) sg.push({i,ch:LN,r:names[5]});
+  });
+  disp.forEach((v,i)=>{if(v===null||(!def&&S.excl.has(i)))return; if(v>c.uclD) sg.push({i,ch:DN,r:"Spread above the upper limit",d:1}); else if(c.lclD!==null&&v<c.lclD) sg.push({i,ch:DN,r:"Spread below the lower limit",d:1})});
+  sg.sort((a,b)=>a.i-b.i); c.sg=sg;
+  c.all=rows.flat(); c.base=idx.flatMap(i=>rows[i]); c.s=sd(c.all); c.fm=mean(c.base); c.fs=sd(c.base);
+  const srt=[...c.base].sort((a,b)=>a-b); c.srt=srt; c.A2=adStat(srt,c.fm,c.fs); c.ad=adP(c.A2,srt.length);
+  if(def){c.A20=adStat(srt,mu0,sd0);c.p0=adP0(c.A20)}
+  const L=idx.map(i=>loc[i]); c.ratio=n>1?sd(L)/c.se:null;
+  const lm=mean(L); let nu=0,de=0; L.forEach((v,j)=>{de+=(v-lm)**2; if(j) nu+=(v-lm)*(L[j-1]-lm)}); c.r1=de>0?nu/de:0; c.r1lim=2/Math.sqrt(L.length);
+  const u=[...new Set(c.all.map(v=>+v.toFixed(8)))].sort((a,b)=>a-b); let res=Infinity; for(let j=1;j<u.length;j++) res=Math.min(res,u[j]-u[j-1]); c.res=isFinite(res)?res:null;
+  const Lv=parseFloat($("lsl").value),Uv=parseFloat($("usl").value); c.lsl=isFinite(Lv)?Lv:null; c.usl=isFinite(Uv)?Uv:null;
+  const cap=(mu,s)=>{const a=[];if(c.usl!==null)a.push((c.usl-mu)/(3*s));if(c.lsl!==null)a.push((mu-c.lsl)/(3*s));return a.length?Math.min(...a):null};
+  c.cpk=cap(c.xbb,c.sig); c.ppk=cap(mean(c.all),c.s); c.cp=(c.lsl!==null&&c.usl!==null)?(c.usl-c.lsl)/(6*c.sig):null;
+  return c;
+}
+function ticks(a,b,k){const st=(b-a)/k,p=10**Math.floor(Math.log10(st)),q=st/p,s=(q<1.5?1:q<3.5?2:q<7.5?5:10)*p,o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)o.push(v);return{o,d:Math.max(0,-Math.floor(Math.log10(s)+1e-9))}}
+const E=(t,a,txt)=>{let s="<"+t;for(const k in a)s+=" "+k+'="'+String(a[k]).replace(/"/g,"&quot;")+'"';return s+">"+(txt===undefined?"":txt)+"</"+t+">"};
+function chart(el,o){
+  const vals=o.vals,W=1000,H=+el.getAttribute("viewBox").split(" ")[3],hx0=58,hx1=228,ml=240,mr=118,mt=16,mb=36,x2=W-mr,nv=vals.filter(v=>v!==null);
+  const ext=[...nv,o.cl,o.ucl]; if(o.lcl!==null)ext.push(o.lcl); if(o.pts)o.pts.forEach(r=>ext.push(...r)); (o.specs||[]).forEach(s=>ext.push(s[0])); if(o.hist.curve)ext.push(o.hist.curve.m-3.2*o.hist.curve.s,o.hist.curve.m+3.2*o.hist.curve.s);
+  let lo=Math.min(...ext),hi=Math.max(...ext); const pad=(hi-lo||1)*.08; lo=o.zero?0:lo-pad; hi+=pad;
+  const X=i=>ml+(x2-ml)*(i+.5)/vals.length, Y=v=>mt+(H-mt-mb)*(1-(v-lo)/(hi-lo)), bwX=(x2-ml)/vals.length; let h="";
+  const tk=ticks(lo,hi,6); tk.o.forEach(v=>{h+=E("line",{x1:hx0,x2,y1:Y(v),y2:Y(v),stroke:"#1f3852"})+E("text",{x:hx0-6,y:Y(v)+4,"text-anchor":"end"},v.toFixed(tk.d))});
+  // marginal histogram
+  const hd=o.hist, mn=Math.min(...hd.all), mx=Math.max(...hd.all), nb=Math.max(8,Math.min(28,Math.round(Math.sqrt(hd.base.length)*1.2))), bw=(mx-mn)/nb||1;
+  const cnt=a=>{const c=Array(nb).fill(0);a.forEach(v=>{const j=Math.min(nb-1,Math.max(0,Math.floor((v-mn)/bw)));c[j]++});return c}, cA=cnt(hd.all), cB=cnt(hd.base);
+  let cm=Math.max(...cA); if(hd.curve)cm=Math.max(cm,hd.base.length*bw*pdf(hd.curve.m,hd.curve.m,hd.curve.s)); const len=q=>q/cm*(hx1-hx0-8);
+  for(let j=0;j<nb;j++){const y1=Y(mn+(j+1)*bw),hh=Math.max(1,Y(mn+j*bw)-y1-1),tp=f(mn+j*bw,S.dec)+" to "+f(mn+(j+1)*bw,S.dec)+" "+S.unit+"\n"+cB[j]+" "+hd.bname+(cA[j]!==cB[j]?"\n"+cA[j]+" in all data":"");
+    if(cA[j]>cB[j])h+=E("rect",{x:hx1-len(cA[j]),y:y1,width:len(cA[j]),height:hh,fill:"#8ecae6","fill-opacity":.22,"data-tip":tp});
+    if(cB[j])h+=E("rect",{x:hx1-len(cB[j]),y:y1,width:len(cB[j]),height:hh,fill:"#8ecae6",rx:1.5,"data-tip":tp})}
+  if(hd.curve){let p="";for(let q=0;q<=90;q++){const v=lo+(hi-lo)*q/90;p+=(hx1-len(hd.base.length*bw*pdf(v,hd.curve.m,hd.curve.s))).toFixed(1)+","+Y(v).toFixed(1)+" "}h+=E("polyline",{points:p,fill:"none",stroke:"#f4f1de","stroke-width":2})}
+  h+=E("line",{x1:hx1+4,x2:hx1+4,y1:mt,y2:H-mb,stroke:"#4d6a88"})+E("text",{x:(hx0+hx1)/2,y:H-mb+16,"text-anchor":"middle"},hd.title);
+  const step=Math.ceil(vals.length/20); vals.forEach((_,i)=>{if((i+1)%step===0||(i===0&&step>2))h+=E("text",{x:X(i),y:H-mb+16,"text-anchor":"middle"},i+1)});
+  h+=E("text",{x:(ml+x2)/2,y:H-4,"text-anchor":"middle"},o.xl);
+  (o.zones||[]).forEach(v=>h+=E("line",{x1:ml,x2,y1:Y(v),y2:Y(v),stroke:"#4d6a88","stroke-dasharray":"2 5"}));
+  const labs=[],hl=(v,c,t,dash)=>{h+=E("line",{x1:hx0,x2,y1:Y(v),y2:Y(v),stroke:c,"stroke-width":2,"stroke-dasharray":dash||"none"});labs.push({y:Y(v)+4,t})};
+  (o.specs||[]).forEach(s=>hl(s[0],"#ff6b6b",s[1]+" "+f(s[0],S.dec),"7 5"));
+  hl(o.cl,"#2ec4b6",o.cln+" "+f(o.cl)); hl(o.ucl,"#ffb703","UCL "+f(o.ucl)); if(o.lcl!==null) hl(o.lcl,"#ffb703","LCL "+f(o.lcl));
+  labs.sort((a,b)=>a.y-b.y);for(let q=1;q<labs.length;q++)if(labs[q].y-labs[q-1].y<13)labs[q].y=labs[q-1].y+13;for(let q=labs.length-2;q>=0;q--)if(labs[q+1].y>H-mb+4){labs[q+1].y=Math.min(labs[q+1].y,H-mb+4);if(labs[q+1].y-labs[q].y<13)labs[q].y=labs[q+1].y-13}
+  labs.forEach(l=>h+=E("text",{x:x2+8,y:l.y,class:"lab"},l.t));
+  if(o.p1&&o.p1<vals.length){const x=(X(o.p1-1)+X(o.p1))/2;h+=E("line",{x1:x,x2:x,y1:mt,y2:H-mb,stroke:"#93a7bd","stroke-dasharray":"6 5"})+E("text",{x:x-6,y:mt+10,"text-anchor":"end"},"Phase I")+E("text",{x:x+6,y:mt+10},"Phase II")}
+  if(o.pts)o.pts.forEach((r,i)=>r.forEach(v=>h+=E("circle",{cx:X(i),cy:Y(v),r:2,fill:"#8ecae6","fill-opacity":.38})));
+  let seg=[];const flush=()=>{if(seg.length>1)h+=E("polyline",{points:seg.join(" "),fill:"none",stroke:"#8ecae6","stroke-width":1.8});seg=[]};
+  vals.forEach((v,i)=>{if(v===null)flush();else seg.push(X(i).toFixed(1)+","+Y(v).toFixed(1))});flush();
+  vals.forEach((v,i)=>{if(v===null)return;const fl=o.flags[i],ex=o.excl&&o.excl.has(i);
+    if(fl)h+=E("circle",{cx:X(i),cy:Y(v),r:9,fill:"none",stroke:"#ff6b6b","stroke-width":2.2});
+    h+=ex?E("circle",{cx:X(i),cy:Y(v),r:4.5,fill:"#0d1b2a",stroke:"#93a7bd","stroke-width":1.6}):E("circle",{cx:X(i),cy:Y(v),r:4,fill:fl?"#ff6b6b":"#8ecae6",stroke:"#0d1b2a","stroke-width":1.2});
+    const can=o.click&&i<o.p1;
+    h+=E("rect",{x:X(i)-bwX/2,y:mt,width:bwX,height:H-mt-mb,fill:"transparent",class:can?"hit":"","data-i":can?i:"","data-tip":o.sn+" "+(i+1)+"\n"+o.vn+": "+f(v)+" "+S.unit+(o.parts&&o.parts[i].length>1&&o.parts[i].length<=10?"\nParts: "+o.parts[i].map(q=>f(q,S.dec)).join(", "):"")+(fl?"\n⚠ "+fl.join("\n⚠ "):"")+(ex?"\nExcluded from the limits. Click to restore.":can?"\nClick to exclude from the limits":"")})});
+  el.innerHTML=h;
+}
+function qq(el,c){
+  const W=520,H=290,ml=44,mr=14,mt=12,mb=38,s=c.srt,N=s.length; let lo=Math.min(s[0],c.fm-3.2*c.fs),hi=Math.max(s[N-1],c.fm+3.2*c.fs); const pd=(hi-lo)*.04;lo-=pd;hi+=pd;
+  const zm=Math.max(3.3,Math.abs(qnorm(0.625/(N+0.25)))+.3),X=v=>ml+(W-ml-mr)*(v-lo)/(hi-lo),Y=z=>mt+(H-mt-mb)*(1-(z+zm)/(2*zm)); let h="";
+  [[-3,"0.1%"],[-2,"2%"],[-1,"16%"],[0,"50%"],[1,"84%"],[2,"98%"],[3,"99.9%"]].forEach(q=>h+=E("line",{x1:ml,x2:W-mr,y1:Y(q[0]),y2:Y(q[0]),stroke:"#1f3852"})+E("text",{x:ml-6,y:Y(q[0])+4,"text-anchor":"end"},q[1]));
+  const tk=ticks(lo,hi,4);tk.o.forEach(v=>h+=E("text",{x:X(v),y:H-mb+16,"text-anchor":"middle"},v.toFixed(tk.d)));
+  h+=E("text",{x:(ml+W-mr)/2,y:H-4,"text-anchor":"middle"},"Measurement ("+S.unit+")");
+  const ln=(m,sg,col,dash)=>{const z0=Math.max(-zm,(lo-m)/sg),z1=Math.min(zm,(hi-m)/sg);h+=E("line",{x1:X(m+z0*sg),y1:Y(z0),x2:X(m+z1*sg),y2:Y(z1),stroke:col,"stroke-width":2,"stroke-dasharray":dash})};
+  ln(c.fm,c.fs,"#2ec4b6","none"); if(c.def)ln(c.mu0,c.sd0,"#ffb703","7 5");
+  const stp=Math.max(1,Math.floor(N/500));for(let i=0;i<N;i+=stp){const p=(i+1-0.375)/(N+0.25);h+=E("circle",{cx:X(s[i]),cy:Y(qnorm(p)),r:2.8,fill:"#8ecae6","fill-opacity":.85,"data-tip":f(s[i],S.dec)+" "+S.unit+"\n"+(p*100).toFixed(1)+"% of readings at or below"})}
+  el.innerHTML=h;
+}
+// MathML helpers
+const mi=s=>"<mi>"+s+"</mi>",mn=s=>"<mn>"+s+"</mn>",mo=s=>"<mo>"+s+"</mo>",mr=(...a)=>"<mrow>"+a.join("")+"</mrow>",fr=(a,b)=>"<mfrac>"+mr(a)+mr(b)+"</mfrac>",
+ ov=(a,ch)=>'<mover accent="true">'+mr(a)+"<mo>"+(ch||"¯")+"</mo></mover>",sub=(a,b)=>"<msub>"+mr(a)+mr(b)+"</msub>",sup=(a,b)=>"<msup>"+mr(a)+mr(b)+"</msup>",sq=a=>"<msqrt>"+a+"</msqrt>",M=(...a)=>'<p><math display="block">'+a.join("")+"</math></p>",
+ SH=ov(mi("σ"),"^"),eq=mo("="),U=()=>"<mtext>&nbsp;"+S.unit+"</mtext>",sp="<mspace width='2em'/>";
+function calc(c){
+  const d=S.dec+1,v=x=>f(x,d),g=x=>String(x),K=c.K,n=c.n; let h="",t=[];
+  const st=s=>{h+='<div class="step">'+s+"</div>";t.push("",s.toUpperCase())}, P=(html,txt)=>{h+="<p>"+html+"</p>";t.push("   "+(txt||html.replace(/<[^>]+>/g,"")))}, L=(m,txt)=>{h+=m;t.push("   "+txt)};
+  const T=c.type,XB=T==="imr"?ov(mi("x")):ov(ov(mi("x"))),xt=T==="imr"?"x̄":"x̿",DB=T==="imr"?ov(mi("MR")):T==="xr"?ov(mi("R")):ov(mi("s")),dt=T==="imr"?"MR̄":T==="xr"?"R̄":"s̄",
+   cn=T==="xs"?["c₄","A₃","B₄","B₃"]:T==="xr"?["d₂","A₂","D₄","D₃"]:["d₂","E₂","D₄","D₃"],cm=T==="xs"?[sub(mi("c"),mn(4)),sub(mi("A"),mn(3)),sub(mi("B"),mn(4)),sub(mi("B"),mn(3))]:T==="xr"?[sub(mi("d"),mn(2)),sub(mi("A"),mn(2)),sub(mi("D"),mn(4)),sub(mi("D"),mn(3))]:[sub(mi("d"),mn(2)),sub(mi("E"),mn(2)),sub(mi("D"),mn(4)),sub(mi("D"),mn(3))],
+   cname=T==="imr"?"Individuals and moving range (I-MR)":T==="xr"?"X-bar and R":"X-bar and S",DS=sub(mi("UCL"),mi(c.DN)),DL=sub(mi("LCL"),mi(c.DN)),DC=sub(mi("CL"),mi(c.DN));
+  let stepN=1; const hd=s=>st((stepN++)+". "+s);
+  hd("Given");
+  if(c.def){P("Chart: "+cname+". Defined mean μ₀ = "+g(c.mu0)+" "+S.unit+", defined standard deviation σ₀ = "+g(c.sd0)+" "+S.unit+", n = "+n+". Constants: "+cn[0]+" = "+K.dc+", d₃ = "+r3(K.dd)+".");
+    hd("Location chart limits"); 
+    L(M(mi("UCL"),mo(","),mi("LCL"),eq,sub(mi("μ"),mn(0)),mo("±"),mn(3),fr(sub(mi("σ"),mn(0)),sq(mi("n"))),eq,mn(g(c.mu0)),mo("±"),mn(3),mo("×"),fr(mn(g(c.sd0)),sq(mn(n)))),"UCL, LCL = μ₀ ± 3·σ₀/√n = "+c.mu0+" ± 3 × "+c.sd0+"/√"+n);
+    L(M(mi("UCL"),eq,mn(v(c.ucl)),U(),sp,mi("CL"),eq,mn(v(c.xbb)),U(),sp,mi("LCL"),eq,mn(v(c.lcl)),U()),"UCL = "+v(c.ucl)+",  CL = "+v(c.xbb)+",  LCL = "+v(c.lcl)+" "+S.unit);
+    hd("Spread chart limits");
+    L(M(DC,eq,cm[0],sub(mi("σ"),mn(0)),eq,mn(g(K.dc)),mo("×"),mn(g(c.sd0)),eq,mn(v(c.dbar)),U()),"CL_"+c.DN+" = "+cn[0]+"·σ₀ = "+K.dc+" × "+c.sd0+" = "+v(c.dbar)+" "+S.unit);
+    L(M(DS,eq,mo("("),cm[0],mo("+"),mn(3),sub(mi("d"),mn(3)),mo(")"),sub(mi("σ"),mn(0)),eq,mn(v(c.uclD)),U()),"UCL_"+c.DN+" = ("+cn[0]+" + 3·d₃)·σ₀ = "+v(c.uclD)+" "+S.unit);
+    L(M(DL,eq,mo("("),cm[0],mo("−"),mn(3),sub(mi("d"),mn(3)),mo(")"),sub(mi("σ"),mn(0)),eq,mn(c.lclD===null?"0":v(c.lclD)),U()),"LCL_"+c.DN+" = ("+cn[0]+" − 3·d₃)·σ₀ = "+(c.lclD===null?"0 (no lower limit)":v(c.lclD)+" "+S.unit));
+  }else{
+    const ex=[...S.excl].filter(i=>i<c.p1).sort((a,b)=>a-b).map(i=>i+1);
+    P("Chart: "+cname+". k = "+c.k+(n>1?" subgroups, n = "+n+" parts each":" individual readings")+", Phase I = first "+c.p1+(ex.length?", excluded: "+ex.join(", "):"")+". Constants: "+cn[0]+" = "+K.dc+", "+cn[1]+" = "+K.Ak+", "+cn[3]+" = "+K.Bl+", "+cn[2]+" = "+K.Bu+".");
+    hd("Center lines (Phase I)");
+    L(M(XB,eq,mn(v(c.xbb)),U(),sp,DB,eq,mn(v(c.dbar)),U()),xt+" = "+v(c.xbb)+" "+S.unit+",   "+dt+" = "+v(c.dbar)+" "+S.unit);
+    hd("Process standard deviation (short-term)");
+    L(M(SH,eq,fr(DB,cm[0]),eq,fr(mn(v(c.dbar)),mn(g(K.dc))),eq,mn(v(c.sig)),U()),"σ̂ = "+dt+" / "+cn[0]+" = "+v(c.dbar)+" / "+K.dc+" = "+v(c.sig)+" "+S.unit);
+    if(n>1){hd("Standard error of a subgroup mean");L(M(sub(SH,ov(mi("x"))),eq,fr(SH,sq(mi("n"))),eq,fr(mn(v(c.sig)),sq(mn(n))),eq,mn(v(c.sig/Math.sqrt(n))),U()),"σ̂_x̄ = σ̂ / √n = "+v(c.sig)+" / √"+n+" = "+v(c.sig/Math.sqrt(n))+" "+S.unit)}
+    hd("Location chart limits");
+    L(M(mi("UCL"),mo(","),mi("LCL"),eq,XB,mo("±"),cm[1],DB,eq,mn(v(c.xbb)),mo("±"),mn(g(K.Ak)),mo("×"),mn(v(c.dbar))),"UCL, LCL = "+xt+" ± "+cn[1]+"·"+dt+" = "+v(c.xbb)+" ± "+K.Ak+" × "+v(c.dbar));
+    L(M(mi("UCL"),eq,mn(v(c.ucl)),U(),sp,mi("LCL"),eq,mn(v(c.lcl)),U()),"UCL = "+v(c.ucl)+" "+S.unit+",   LCL = "+v(c.lcl)+" "+S.unit);
+    hd("Spread chart limits");
+    L(M(DS,eq,cm[2],DB,eq,mn(g(K.Bu)),mo("×"),mn(v(c.dbar)),eq,mn(v(c.uclD)),U()),"UCL_"+c.DN+" = "+cn[2]+"·"+dt+" = "+K.Bu+" × "+v(c.dbar)+" = "+v(c.uclD)+" "+S.unit);
+    L(M(DL,eq,cm[3],DB,eq,mn(g(K.Bl)),mo("×"),mn(v(c.dbar)),eq,mn(c.lclD===null?"0":v(c.lclD)),U()),"LCL_"+c.DN+" = "+cn[3]+"·"+dt+" = "+(c.lclD===null?"0 (no lower limit)":v(c.lclD)+" "+S.unit));
+  }
+  hd("Normal fit (Anderson-Darling)"); const N=c.srt.length;
+  P((c.def?"All":"Phase I")+" readings: N = "+N+", mean = "+v(c.fm)+" "+S.unit+", s = "+v(c.fs)+" "+S.unit+".");
+  L(M(sup(mi("A"),mn(2)),eq,mo("−"),mi("N"),mo("−"),fr(mn(1),mi("N")),mo("∑"),mo("("),mn(2),mi("i"),mo("−"),mn(1),mo(")"),mo("["),mi("ln"),sub(mi("F"),mi("i")),mo("+"),mi("ln"),mo("("),mn(1),mo("−"),sub(mi("F"),mr(mi("N"),mo("+"),mn(1),mo("−"),mi("i"))),mo(")"),mo("]"),eq,mn(c.A2.toFixed(3))),"A² = −N − (1/N)·Σ(2i−1)[ln Fᵢ + ln(1 − F_(N+1−i))] = "+c.A2.toFixed(3));
+  L(M(sup(mi("A"),mr(mo("*"),mn(2))),eq,sup(mi("A"),mn(2)),mo("("),mn(1),mo("+"),fr(mn(0.75),mi("N")),mo("+"),fr(mn(2.25),sup(mi("N"),mn(2))),mo(")"),eq,mn(c.ad.a.toFixed(3)),sp,mi("p"),eq,mtextp(c.ad.p)),"A*² = A²(1 + 0.75/N + 2.25/N²) = "+c.ad.a.toFixed(3)+",   p = "+pf(c.ad.p));
+  if(c.def)P("Against the defined distribution N(μ₀, σ₀): A² = "+c.A20.toFixed(3)+", p = "+pf(c.p0)+".");
+  if(c.cpk!==null){hd("Capability against the specification"); const XM=c.def?sub(mi("μ"),mn(0)):XB,SM=c.def?sub(mi("σ"),mn(0)):SH,sg=c.def?"σ₀":"σ̂",xm=c.def?"μ₀":xt;
+    if(c.cp!==null)L(M(sub(mi("C"),mi("p")),eq,fr(mr(mi("USL"),mo("−"),mi("LSL")),mr(mn(6),SM)),eq,fr(mr(mn(g(c.usl)),mo("−"),mn(g(c.lsl))),mr(mn(6),mo("×"),mn(v(c.sig)))),eq,mn(c.cp.toFixed(2))),"Cp = (USL − LSL) / 6"+sg+" = ("+c.usl+" − "+c.lsl+") / (6 × "+v(c.sig)+") = "+c.cp.toFixed(2));
+    const both=c.lsl!==null&&c.usl!==null;
+    L(M(sub(mi("C"),mi("pk")),eq,both?mi("min")+mo("("):"",c.usl!==null?fr(mr(mi("USL"),mo("−"),XM),mr(mn(3),SM)):"",both?mo(","):"",c.lsl!==null?fr(mr(XM,mo("−"),mi("LSL")),mr(mn(3),SM)):"",both?mo(")"):"",eq,mn(c.cpk.toFixed(2))),"Cpk = "+(both?"min[(USL − "+xm+")/3"+sg+", ("+xm+" − LSL)/3"+sg+"]":c.usl!==null?"(USL − "+xm+")/3"+sg:"("+xm+" − LSL)/3"+sg)+" = "+c.cpk.toFixed(2));
+    P("Overall standard deviation of all readings s = "+v(c.s)+" "+S.unit+", giving P<sub>pk</sub> = "+c.ppk.toFixed(2)+". Capability indices only mean something when the chart shows a stable process.","Overall s = "+v(c.s)+" "+S.unit+",  Ppk = "+c.ppk.toFixed(2))}
+  $("calc").innerHTML=h; S.txt="SPC CONTROL CHART — CALCULATIONS"+t.join("\n");
+}
+const mtextp=p=>p<0.005?"<mtext>&lt; 0.005</mtext>":mn(p.toFixed(3));
+function checks(c,nx,nd){
+  const o=[],add=(s,t,d)=>o.push([s,t,d]),m=c.idx.length,N=c.srt.length;
+  if(c.def)add("info","Limits are defined, not estimated","Every point is tested against μ₀ and σ₀ from the first one. Make sure these values come from a period when the process was known to be stable, not from the specification.");
+  else if(c.type==="imr")add(m>=30?"ok":"warn","Amount of Phase I data",m+" individual readings set the limits. At least 30 are recommended for an individuals chart"+(m>=30?".":"; treat these limits as tentative."));
+  else add(m>=25?"ok":m>=20?"info":"warn","Amount of Phase I data",m+" subgroups ("+N+" readings) set the limits. The usual recommendation is 20 to 25 subgroups, about 100 readings"+(m>=20?".":"; treat these limits as tentative."));
+  add(nd?"bad":"ok","Read the spread chart first",nd?"The "+c.DN+" chart has "+nd+" signal"+(nd>1?"s":"")+". The location limits are built from the average spread, so resolve these before interpreting the "+c.LN+" chart.":"The "+c.DN+" chart shows no signals, so the location limits rest on a stable spread.");
+  if(!c.def){const inP=c.sg.filter(s=>s.i<c.p1).length,ex=[...S.excl].filter(i=>i<c.p1).length;
+    add(inP?"warn":"ok","Phase I is itself in control",inP?"There are signals inside Phase I. Find the assignable cause, then click the point to exclude it; the limits recompute. Do not exclude points without a known cause.":"No signals inside the period that sets the limits."+(ex?" "+ex+" subgroup"+(ex>1?"s are":" is")+" excluded: record the assignable cause for each.":""))}
+  const adok=c.ad.p>=0.05;
+  add(adok?"ok":c.type==="imr"?"bad":"warn","Normal fit","Anderson-Darling p = "+pf(c.ad.p)+". "+(adok?"No evidence against a normal distribution.":c.type==="imr"?"The readings are not normal. An individuals chart is sensitive to this: expect false alarms, and consider a transformation or subgrouping.":"The individual readings are not normal. Subgroup means are robust to this, but capability indices are not."));
+  const ac=Math.abs(c.r1)>c.r1lim;
+  add(ac?"warn":"ok","Independence between points","Lag-1 autocorrelation of the plotted points is "+c.r1.toFixed(2)+" (noise band ±"+c.r1lim.toFixed(2)+"). "+(ac?"Successive points are related, which makes limits too tight and the chart jumpy. Sample less often or chart the residuals of a time-series model.":"No sign of autocorrelation."));
+  if(c.ratio!==null)add(c.ratio<0.6||c.ratio>1.5?"warn":"ok","Rational subgrouping","Subgroup means vary "+c.ratio.toFixed(2)+" times as much as the within-subgroup spread predicts. "+(c.ratio<0.6?"Limits look too wide: subgroups may mix machines, shifts or streams.":c.ratio>1.5?"There is variation between subgroups that the within-subgroup spread does not capture: drift, batches or setup changes.":"Within-subgroup variation is a fair yardstick for the chart."));
+  if(c.res&&c.type!=="xs"){const steps=Math.floor(c.uclD/c.res+1e-9)+1,zf=c.disp.filter(v=>v===0).length/c.disp.filter(v=>v!==null).length,badr=steps<=3||(steps===4&&zf>0.25);
+    add(badr?"warn":"ok","Measurement resolution","Readings step by "+c.res.toPrecision(2)+" "+S.unit+", giving "+steps+" possible "+(c.type==="imr"?"moving range":"range")+" values inside the limits. "+(badr?"That is too coarse: the gauge cannot see the process variation, so limits are unreliable.":"The gauge resolves the process variation."))}
+  else if(c.res)add(c.res>c.sig?"warn":"ok","Measurement resolution","Readings step by "+c.res.toPrecision(2)+" "+S.unit+" against a process sigma of "+c.sig.toPrecision(3)+" "+S.unit+"."+(c.res>c.sig?" That is too coarse for this process.":""));
+  if(c.cpk!==null)add(nx+nd?"warn":adok?"ok":"warn","Capability is only valid for a stable process",nx+nd?"The chart shows signals, so Cpk = "+c.cpk.toFixed(2)+" does not predict future output. Stabilise first.":"Cpk "+c.cpk.toFixed(2)+" (short-term) against Ppk "+c.ppk.toFixed(2)+" (overall)."+(c.cpk-c.ppk>0.25?" The gap suggests variation between subgroups.":"")+(adok?"":" The normal fit is rejected, so treat both with caution."));
+  add("info","Run rules and false alarms",c.nrules+" rule"+(c.nrules===1?"":"s")+" active. Rule 1 alone gives about one false alarm per 370 points; all four Western Electric rules together give about one per 92. Add rules only when small shifts matter.");
+  if(c.n>1)add("info","Control limits are not specification limits","Specification limits apply to individual parts, never to subgroup means. They are drawn only together with the individual parts.");
+  $("checks").innerHTML=o.map(q=>"<li><i class='"+q[0]+"'>"+({ok:"✓",warn:"!",bad:"✕",info:"i"})[q[0]]+"</i><div><b>"+q[1]+"</b><span>"+q[2]+"</span></div></li>").join("");
+}
+function run(){
+  if(!S.rows.length)return; S.unit=$("unit").value.trim(); const c=compute(),u=" "+S.unit; S.last=c;
+  const fx={},fd={}; c.sg.forEach(s=>{const o=s.d?fd:fx;(o[s.i]=o[s.i]||[]).push(s.r)});
+  const nx=Object.keys(fx).length,nd=Object.keys(fd).length,pw=c.n>1?"subgroup":"point";
+  $("p1v").textContent=c.def?"":c.p1+" of "+c.k; $("p1r").value=$("p1").value;
+  const ne=[...S.excl].filter(i=>i<c.p1).length; $("rex").hidden=!ne||c.def; $("rex").textContent="Restore "+ne+" excluded point"+(ne>1?"s":"");
+  let vd=nx+nd?'<div class="verdict bad">Out of control: '+(nx?nx+" "+pw+(nx>1?"s":"")+" flagged on the "+c.LN+" chart":"")+(nx&&nd?", ":"")+(nd?nd+" on the "+c.DN+" chart":"")+". First signal at "+pw+" "+(c.sg[0].i+1)+".</div>":'<div class="verdict ok">In control: no signals with the selected rules.</div>';
+  $("verdict").innerHTML=vd;
+  const dl={imr:"Average moving range",xr:"Average range R̄",xs:"Average st. dev. s̄"}[c.type];
+  const kp=[[c.def?"Defined mean μ₀":c.n>1?"Grand mean":"Mean",f(c.xbb)+u],[c.def?"Expected "+dl.toLowerCase().replace("average ",""):dl,f(c.dbar)+u],[c.def?"Defined sigma σ₀":"Sigma, short-term",f(c.sig)+u],[c.LN+" limits",f(c.lcl)+" to "+f(c.ucl)],[c.DN+" upper limit",f(c.uclD)+u],["Overall s (all readings)",f(c.s)+u],["Anderson-Darling p",pf(c.ad.p)]];
+  if(c.cp!==null)kp.push(["Cp",c.cp.toFixed(2)]); if(c.cpk!==null)kp.push(["Cpk / Ppk",c.cpk.toFixed(2)+" / "+c.ppk.toFixed(2)]);
+  $("kpis").innerHTML=kp.map(q=>'<div class="kpi"><b style="font-size:'+(q[1].length>16?".95rem":"1.2rem")+'">'+q[1]+"</b><span>"+q[0]+"</span></div>").join("");
+  const ind=c.n===1||$("vind").checked, zon=$("vzone").checked, specs=[]; if(ind){if(c.usl!==null)specs.push([c.usl,"USL"]);if(c.lsl!==null)specs.push([c.lsl,"LSL"])}
+  const bn=c.def?"readings":"Phase I readings", locB=c.idx.map(i=>c.loc[i]);
+  $("t4").innerHTML="4 · "+(c.n>1?"X-bar chart":"Individuals chart")+' <span class="note">'+(c.n>1?"subgroup means":"one reading per point")+", with histogram and normal fit</span>";
+  $("t5").innerHTML="5 · "+({imr:"Moving range chart",xr:"R chart",xs:"S chart"})[c.type]+' <span class="note">'+({imr:"difference between consecutive readings",xr:"subgroup ranges",xs:"subgroup standard deviations"})[c.type]+"</span>";
+  chart($("cx"),{vals:c.loc,cl:c.xbb,ucl:c.ucl,lcl:c.lcl,cln:"CL",vn:c.n>1?"Mean":"Value",sn:c.n>1?"Subgroup":"Reading",xl:c.n>1?"Subgroup number":"Reading number",p1:c.p1,flags:fx,excl:c.def?null:S.excl,click:!c.def,parts:S.rows,
+    zones:zon?[1,2,-1,-2].map(q=>c.xbb+q*c.se):[],pts:ind&&c.n>1?S.rows:null,specs,
+    hist:ind?{all:c.all,base:c.base,bname:bn,title:"Individual readings",curve:c.def?{m:c.mu0,s:c.sd0}:{m:c.fm,s:c.fs}}:{all:c.loc,base:locB,bname:c.def?"subgroup means":"Phase I means",title:"Subgroup means",curve:{m:c.xbb,s:c.se}}});
+  $("n4").textContent=(ind?"Left: histogram of individual readings (solid: "+(c.def?"all data":"Phase I")+(c.def||c.p1>=c.k?"":", faint: all data")+") with the "+(c.def?"defined normal curve N(μ₀, σ₀)":"fitted normal curve")+". "+(c.n>1?"Small dots are the individual parts; specification limits apply to them, control limits to the subgroup means. ":""):"Left: histogram of subgroup means with the normal curve the limits assume. ")+(c.def?"":"Click a Phase I point to exclude it from the limits once its cause is known.");
+  chart($("cr"),{vals:c.disp,cl:c.dbar,ucl:c.uclD,lcl:c.lclD,cln:c.DN==="MR"?"MR̄":c.DN==="R"?"R̄":"s̄",vn:{imr:"Moving range",xr:"Range",xs:"St. dev."}[c.type],sn:c.n>1?"Subgroup":"Reading",xl:c.n>1?"Subgroup number":"Reading number",p1:c.p1,flags:fd,excl:c.def?null:S.excl,click:!c.def,zero:true,
+    hist:{all:c.disp.filter(v=>v!==null),base:c.idx.map(i=>c.disp[i]).filter(v=>v!==null),bname:"Phase I values",title:"Spread values",curve:null}});
+  const N=c.srt.length;
+  $("ad").innerHTML='<div class="stat">'+[["N",N],["Mean",f(c.fm)],["St. dev.",f(c.fs)],["A²",c.A2.toFixed(3)],["p-value",pf(c.ad.p)]].map(q=>'<div class="kpi"><b style="font-size:1.05rem">'+q[1]+"</b><span>"+q[0]+"</span></div>").join("")+"</div>"+
+    '<div class="verdict '+(c.ad.p>=0.05?"ok":"warn")+'" style="font-weight:500;font-size:13.5px">'+(c.def?"All":"Phase I")+" readings "+(c.ad.p>=0.05?"are consistent with a normal distribution (p ≥ 0.05).":"depart from a normal distribution (p < 0.05).")+(N>500?" With "+N+" readings the test flags even tiny departures; judge by the plot too.":"")+"</div>"+
+    (c.def?'<p class="note" style="margin:0 0 8px">Against the defined N('+c.mu0+", "+c.sd0+"): A² = "+c.A20.toFixed(3)+", p = "+pf(c.p0)+(c.p0<0.05?". The data do not match the defined mean and standard deviation.":". The data are consistent with the defined values.")+" Teal line: fitted. Amber dashed: defined.</p>":"");
+  qq($("cq"),c); checks(c,nx,nd);
+  $("sig").innerHTML=c.sg.length?"<table><tr><th>"+(c.n>1?"Subgroup":"Reading")+"</th><th>Chart</th><th>Rule</th><th>Value</th></tr>"+c.sg.slice(0,60).map(s=>"<tr><td>"+(s.i+1)+"</td><td>"+s.ch+"</td><td>"+s.r+"</td><td>"+f(s.d?c.disp[s.i]:c.loc[s.i])+"</td></tr>").join("")+"</table>"+(c.sg.length>60?'<p class="note">Showing the first 60 of '+c.sg.length+".</p>":""):'<p class="note">No signals. Each signal is a prompt to look for an assignable cause, not a verdict on the parts.</p>';
+  calc(c);
+}
+EXS.forEach((e,i)=>{const b=document.createElement("button");b.textContent=e.name;b.onclick=()=>loadEx(i);$("exbtns").appendChild(b)});
+const clearEx=()=>document.querySelectorAll("#exbtns button").forEach(b=>b.classList.remove("on"));
+$("apply").onclick=()=>{clearEx();$("exnote").textContent="";setData($("raw").value)};
+["lsl","usl","unit","mu0","sd0"].forEach(i=>$(i).addEventListener("input",run)); ["dsel","vind","vzone"].forEach(i=>$(i).addEventListener("change",run)); document.querySelectorAll(".rule").forEach(r=>r.addEventListener("change",run));
+$("p1").addEventListener("input",()=>{$("p1r").value=$("p1").value;run()}); $("p1r").addEventListener("input",()=>{$("p1").value=$("p1r").value;run()});
+function fill(){const c=S.last;if(!c)return;$("mu0").value=+c.xbbE.toFixed(S.dec+1);$("sd0").value=+c.sigE.toPrecision(3)}
+$("bh").onclick=()=>{setBasis("hist");run()}; $("bd").onclick=()=>{if($("mu0").value===""||$("sd0").value==="")fill();setBasis("def");run()};
+$("fill").onclick=()=>{fill();run()}; $("rex").onclick=()=>{S.excl.clear();run()};
+["cx","cr"].forEach(id=>$(id).addEventListener("click",e=>{const i=e.target.getAttribute&&e.target.getAttribute("data-i");if(i===null||i==="")return;const j=+i;S.excl.has(j)?S.excl.delete(j):S.excl.add(j);run()}));
+async function unzip(buf){ // minimal ZIP reader: returns name -> async text()
+  const dv=new DataView(buf),u8=new Uint8Array(buf); let e=buf.byteLength-22; while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--; if(e<0)throw "Not a valid .xlsx file.";
+  let p=dv.getUint32(e+16,true); const n=dv.getUint16(e+10,true),out={},td=new TextDecoder();
+  for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl)),ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+cs);
+    out[name]=async()=>{if(meth===0)return td.decode(raw); if(typeof DecompressionStream==="undefined")throw "This browser cannot read .xlsx here. Save the sheet as CSV and upload that.";
+      return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};
+    p+=46+nl+xl+cl}
+  return out}
+async function xlsxToText(buf){
+  const z=await unzip(buf); let first=null;
+  if(z["xl/workbook.xml"]&&z["xl/_rels/workbook.xml.rels"]){const wbx=new DOMParser().parseFromString(await z["xl/workbook.xml"](),"application/xml"),rl=new DOMParser().parseFromString(await z["xl/_rels/workbook.xml.rels"](),"application/xml");
+    const sh=wbx.getElementsByTagName("sheet")[0],rid=sh&&(sh.getAttribute("r:id")||sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id"));
+    for(const r of rl.getElementsByTagName("Relationship")) if(r.getAttribute("Id")===rid){const t=r.getAttribute("Target");first=t.startsWith("/")?t.slice(1):"xl/"+t}}
+  if(!first||!z[first]) first=Object.keys(z).filter(k=>/^xl\/worksheets\/[^\/]+\.xml$/.test(k)).sort()[0];
+  if(!first)throw "No worksheet found in the Excel file.";
+  const doc=new DOMParser().parseFromString(await z[first](),"application/xml"),lines=[];
+  for(const row of doc.getElementsByTagName("row")){const t=[];for(const c of row.getElementsByTagName("c")){const ty=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];
+      if(ty&&ty!=="n") t.push("_"); else if(v&&v.textContent!=="") t.push(String(+(+v.textContent).toPrecision(12)))}
+    if(t.length)lines.push(t.join(", "))}
+  return lines.join("\n")}
+function readFile(fl){if(!fl)return;const done=txt=>{clearEx();$("exnote").textContent="Loaded "+fl.name;setData(txt)};
+  if(/\.xls[xm]$/i.test(fl.name)) fl.arrayBuffer().then(xlsxToText).then(done).catch(e=>{$("err").textContent=String(e.message||e)});
+  else if(/\.xls$/i.test(fl.name)) $("err").textContent="Old .xls files are not supported. Save as .xlsx or CSV.";
+  else{const r=new FileReader();r.onload=()=>done(String(r.result));r.readAsText(fl)}}
+$("file").onchange=e=>{readFile(e.target.files[0]);e.target.value=""};
+const dz=$("drop");["dragenter","dragover"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add("hot")}));["dragleave","drop"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove("hot")}));dz.addEventListener("drop",e=>readFile(e.dataTransfer.files[0]));
+const tip=$("tip");document.addEventListener("mousemove",e=>{const t=e.target.getAttribute&&e.target.getAttribute("data-tip");if(t){tip.textContent=t;tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-250)+"px";tip.style.top=Math.min(e.clientY+14,innerHeight-110)+"px"}else tip.style.display="none"});
+$("cp").onclick=()=>{const m=$("cpm");navigator.clipboard.writeText(S.txt).then(()=>m.textContent="Copied.").catch(()=>{const r=document.createRange();r.selectNodeContents($("calc"));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent="Copy was blocked: the sheet is selected, press Cmd/Ctrl+C."})};
+loadEx(1);
+</script>
+<script src="../assets/coffee.js" defer></script>
+</body></html>
