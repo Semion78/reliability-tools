@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-N Curve Fatigue Life Explorer</title>
+<meta name="claude:search" content="S-N Curve Fatigue Life Explorer is an interactive fatigue calculator for mechanical and reliability engineers. Pick a worked example or move sliders to see the Wöhler S-N curve, cycles to failure below yield, scatter and design curves, a Basquin fit of your own stress-life test data, and Marin correction factors with Goodman and Soderberg mean stress lines. Dark dashboard with four tabs, tiles and charts. Also known as a stress-life or fatigue limit tool.">
+<style>
+:root{
+  /* layout: header, four tabs; each tab = controls column on the left, tiles + charts on the right */
+  color-scheme: dark;
+  --bg:#0a1424; --panel:#111f36; --panel2:#16284a; --line:#263a5e;
+  --text:#e9eff8; --muted:#94a6c0;
+  --amber:#f5b041; --teal:#2ec4b6;
+  --blue:#5aa9f5; --red:#f0706a; --green:#6fcf7f; --violet:#a78bfa;
+  --sans: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 48px}
+header h1{font-size:26px;margin:0 0 6px;letter-spacing:.2px;text-wrap:balance}
+header h1 span{color:var(--amber)}
+header p{margin:0;color:var(--muted);max-width:70ch}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>S-N Curve <span>Fatigue Life</span> Explorer</h1>
+  <p>Companion tool for the article on why parts break below yield. Every example is preloaded with invented numbers, so each tab opens ready to explore.</p>
+</header>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.tab:hover{color:var(--text);border-color:var(--teal)}
+.tab[aria-selected="true"]{background:var(--teal);color:#06212a;border-color:var(--teal);font-weight:600}
+.view{display:none}
+.view.on{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+@media (max-width:820px){.view.on{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{font-size:15px;margin:0 0 10px;color:var(--amber);font-weight:600}
+.panel h3{font-size:14px;margin:0 0 2px;font-weight:600}
+.panel .sub{color:var(--muted);font-size:13px;margin:0 0 8px}
+.side{display:flex;flex-direction:column;gap:14px;align-self:start}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.presets{display:flex;flex-direction:column;gap:6px}
+.preset{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+.preset small{display:block;color:var(--muted);font-size:12px}
+.preset:hover{border-color:var(--teal)}
+.preset.on{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+.ctl{margin-top:12px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted)}
+.ctl label b{color:var(--text);font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);margin:6px 0 0}
+select,input[type=number]{width:100%;margin-top:6px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn.on{background:var(--teal);border-color:var(--teal);color:#06212a;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .k{color:var(--muted);font-size:12.5px}
+.tile .v{font-family:var(--mono);font-size:21px;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .n{color:var(--muted);font-size:12px}
+.tile.key{border-color:var(--amber)}
+canvas{display:block;width:100%;height:340px}
+canvas.tall{height:400px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0;max-width:75ch}
+.note b{color:var(--text)}
+textarea{width:100%;min-height:210px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:var(--mono);font-size:13px;resize:vertical}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+td{font-family:var(--mono)}
+td:first-child{font-family:var(--sans)}
+.verdict{margin-top:10px;padding:10px 12px;border-left:3px solid var(--amber);background:var(--panel2);border-radius:0 8px 8px 0;font-size:13.5px}
+.err{color:var(--red);font-size:13px;margin-top:6px;min-height:1.2em}
+footer{margin-top:22px;color:var(--muted);font-size:12.5px}
+</style>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-t="sn" aria-selected="true">1 · S-N curve</button>
+  <button class="tab" role="tab" data-t="sc" aria-selected="false">2 · Scatter and design curve</button>
+  <button class="tab" role="tab" data-t="fit" aria-selected="false">3 · Fit your test data</button>
+  <button class="tab" role="tab" data-t="part" aria-selected="false">4 · From lab bar to real part</button>
+</div>
+
+<!-- ============ TAB 1 ============ -->
+<section class="view on" id="v-sn">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="snPresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Material</h2>
+      <div class="ctl"><label for="aSu">Ultimate strength, MPa <b id="aSuv"></b></label><input type="range" id="aSu" min="200" max="1600" step="10"></div>
+      <div class="ctl"><label for="aSy">Yield strength, MPa <b id="aSyv"></b></label><input type="range" id="aSy" min="100" max="1500" step="5"></div>
+      <div class="ctl"><label for="aR">Fatigue strength at reference life, % of ultimate <b id="aRv"></b></label><input type="range" id="aR" min="20" max="65" step="0.5"></div>
+      <div class="ctl"><label for="aK">Reference life, cycles <b id="aKv"></b></label><input type="range" id="aK" min="6" max="9" step="0.1"></div>
+      <div class="row"><button class="btn" id="aKnee">Curve goes flat at reference life</button></div>
+      <h2 style="margin-top:16px">Loading</h2>
+      <div class="ctl"><label for="aS">Stress amplitude, MPa <b id="aSv"></b></label><input type="range" id="aS" min="20" max="1600" step="5"></div>
+      <div class="ctl"><label for="aRpm">Cycles per minute <b id="aRpmv"></b></label><input type="range" id="aRpm" min="10" max="6000" step="10"></div>
+      <p class="note">The curve starts at 90 percent of ultimate strength at 1,000 cycles and runs as a straight Basquin line to the reference life. Loading is fully reversed.</p>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="snTiles"></div>
+    <div class="panel">
+      <h3>Stress amplitude against cycles to failure</h3>
+      <p class="sub" id="snRead">Move the pointer over the chart to read the life at any stress</p>
+      <canvas id="snCv"></canvas>
+      <div class="legend"><span><i style="background:var(--blue)"></i>S-N curve</span><span><i style="background:var(--red)"></i>yield strength</span><span><i style="background:var(--green)"></i>fatigue strength at reference life</span><span><i style="background:var(--amber)"></i>your load</span></div>
+      <div class="verdict" id="snVerdict"></div>
+      <p class="note">The shaded band holds every stress that passes a static yield check and still has a finite fatigue life.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="view" id="v-sc">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="scPresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Parameters</h2>
+      <div class="ctl"><label for="bSig">Scatter, std. dev. of log10(life) <b id="bSigv"></b></label><input type="range" id="bSig" min="0.05" max="0.5" step="0.01"></div>
+      <div class="ctl"><label for="bN">Specimens per stress level <b id="bNv"></b></label><input type="range" id="bN" min="3" max="15" step="1"></div>
+      <div class="ctl"><label for="bK">Design margin, standard deviations <b id="bKv"></b></label><input type="range" id="bK" min="1" max="4" step="0.25"></div>
+      <div class="ctl"><label for="bL">Required life, cycles <b id="bLv"></b></label><input type="range" id="bL" min="4" max="7" step="0.05"></div>
+      <div class="row"><button class="btn" id="bNew">New random specimens</button></div>
+      <p class="note">This tab uses the material from tab 1. Each specimen life is drawn from a lognormal around the median curve.</p>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="scTiles"></div>
+    <div class="panel">
+      <h3>Test specimens, median curve and design curve</h3>
+      <p class="sub" id="scSub"></p>
+      <canvas id="scCv" class="tall"></canvas>
+      <div class="legend"><span><i style="background:var(--text)"></i>median curve</span><span><i style="background:var(--red)"></i>design curve</span><span><i style="background:var(--blue)"></i>failed specimen</span><span><i style="background:var(--green)"></i>run-out, stopped unbroken</span><span><i style="background:var(--amber)"></i>required life</span></div>
+      <div class="verdict" id="scVerdict"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="view" id="v-fit">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="fitPresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Stress-life test results</h2>
+      <label for="cData" class="sub" style="display:block">One specimen per line: stress amplitude in MPa, then cycles to failure. Failures only, no run-outs.</label>
+      <textarea id="cData" spellcheck="false"></textarea>
+      <div class="err" id="cErr"></div>
+      <div class="ctl"><label for="cK">Design margin, standard deviations <b id="cKv"></b></label><input type="range" id="cK" min="1" max="4" step="0.25"></div>
+      <div class="ctl"><label for="cL">Required life, cycles <b id="cLv"></b></label><input type="range" id="cL" min="4" max="7.5" step="0.05"></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="fitTiles"></div>
+    <div class="panel">
+      <h3>Basquin fit on log-log axes</h3>
+      <p class="sub">Least squares of log life on log stress, the usual practice for S-N data</p>
+      <canvas id="cCv" class="tall"></canvas>
+      <div class="legend"><span><i style="background:var(--blue)"></i>your specimens</span><span><i style="background:var(--teal)"></i>fitted median line</span><span><i style="background:var(--red)"></i>design line</span><span><i style="background:var(--amber)"></i>required life</span></div>
+    </div>
+    <div class="panel">
+      <h3>Predicted life at each tested stress</h3>
+      <div class="tablewrap"><table id="cTable"></table></div>
+      <div class="verdict" id="cVerdict"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="view" id="v-part">
+  <div class="side">
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <div class="presets" id="partPresets"></div>
+    </div>
+    <div class="panel">
+      <h2>Part</h2>
+      <div class="ctl"><label for="dSu">Ultimate strength, MPa <b id="dSuv"></b></label><input type="range" id="dSu" min="300" max="1600" step="10"></div>
+      <div class="ctl"><label for="dSy">Yield strength, MPa <b id="dSyv"></b></label><input type="range" id="dSy" min="150" max="1500" step="5"></div>
+      <div class="ctl"><label for="dSurf">Surface finish</label><select id="dSurf"><option value="pol">Mirror polished</option><option value="grd">Ground</option><option value="mach">Machined or cold drawn</option><option value="hot">Hot rolled</option><option value="forg">As forged</option></select></div>
+      <div class="ctl"><label for="dLoad">Load type</label><select id="dLoad"><option value="bend">Rotating bending</option><option value="axial">Axial</option><option value="tors">Torsion</option></select></div>
+      <div class="ctl"><label for="dD">Diameter, mm <b id="dDv"></b></label><input type="range" id="dD" min="3" max="250" step="1"></div>
+      <div class="ctl"><label for="dRel">Reliability</label><select id="dRel"><option value="1">50 %</option><option value="0.897">90 %</option><option value="0.868">95 %</option><option value="0.814">99 %</option><option value="0.753">99.9 %</option></select></div>
+      <div class="ctl"><label for="dKf">Fatigue notch factor Kf <b id="dKfv"></b></label><input type="range" id="dKf" min="1" max="4" step="0.05"></div>
+      <h2 style="margin-top:16px">Loading</h2>
+      <div class="ctl"><label for="dSa">Alternating stress, MPa <b id="dSav"></b></label><input type="range" id="dSa" min="0" max="600" step="5"></div>
+      <div class="ctl"><label for="dSm">Mean stress, MPa <b id="dSmv"></b></label><input type="range" id="dSm" min="0" max="1200" step="5"></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tiles" id="partTiles"></div>
+    <div class="panel">
+      <h3>Mean stress diagram</h3>
+      <p class="sub">A point below a line is predicted to survive by that criterion</p>
+      <canvas id="dCv" class="tall"></canvas>
+      <div class="legend"><span><i style="background:var(--teal)"></i>Goodman</span><span><i style="background:var(--violet)"></i>Soderberg</span><span><i style="background:var(--red)"></i>first-cycle yield</span><span><i style="background:var(--muted)"></i>Goodman for the polished bar</span><span><i style="background:var(--amber)"></i>your load, alternating × Kf</span></div>
+      <div class="verdict" id="partVerdict"></div>
+    </div>
+    <div class="panel">
+      <h3>Where the fatigue limit goes</h3>
+      <div class="tablewrap"><table id="dTable"></table></div>
+      <p class="note">Polished-bar limit is taken as half the ultimate strength, capped at 700 MPa. Surface and size factors follow the Marin form used in Shigley's Mechanical Engineering Design. They are estimates for steel and no substitute for testing the part.</p>
+    </div>
+  </div>
+</section>
+
+<footer>All numbers are illustrative. A handbook S-N curve describes small polished bars in laboratory air. Check any design against test data for the real part, surface and environment.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const C = {amber:'#f5b041',teal:'#2ec4b6',blue:'#5aa9f5',red:'#f0706a',green:'#6fcf7f',violet:'#a78bfa',muted:'#94a6c0',line:'#263a5e',text:'#e9eff8',bg:'#0a1424'};
+const L10 = Math.log10;
+
+/* ---------- formatting ---------- */
+const sig = (x, n = 3) => Number(x.toPrecision(n)).toLocaleString('en-US');
+function cyc(n){ if(!isFinite(n)) return 'no limit'; if(n >= 1e9) return sig(n/1e9) + ' billion'; if(n >= 1e7) return sig(n/1e6) + ' million'; return sig(n); }
+function dur(min){
+  if(!isFinite(min)) return 'runs indefinitely';
+  if(min < 90) return sig(min, 2) + ' minutes';
+  if(min < 72*60) return sig(min/60, 2) + ' hours';
+  if(min < 2*365*1440) return sig(min/1440, 2) + ' days';
+  return sig(min/525600, 2) + ' years';
+}
+const tile = (k, v, n = '', key = false) => `<div class="tile${key ? ' key' : ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+function ncdf(z){ const t = 1/(1 + 0.2316419*Math.abs(z)); const d = 0.3989423*Math.exp(-z*z/2); const p = d*t*(0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274)))); return z > 0 ? 1 - p : p; }
+function rng(seed){ let s = seed >>> 0; const u = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0)/4294967296; }; return () => Math.sqrt(-2*Math.log(u() + 1e-12))*Math.cos(2*Math.PI*u()); }
+
+/* ---------- canvas helpers ---------- */
+function axes(cv, o){
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d);
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+  const m = {l: 58, r: 18, t: 12, b: 42}, W = r.width, H = r.height;
+  const fx = o.xlog ? L10 : v => v, fy = o.ylog ? L10 : v => v;
+  const X = v => m.l + (fx(v) - fx(o.x0))/(fx(o.x1) - fx(o.x0))*(W - m.l - m.r);
+  const Y = v => H - m.b - (fy(v) - fy(o.y0))/(fy(o.y1) - fy(o.y0))*(H - m.t - m.b);
+  c.font = '12px ui-sans-serif, -apple-system, "Segoe UI", Arial, sans-serif'; c.lineWidth = 1;
+  const ticks = (lo, hi, log) => { const out = [];
+    if(log){ const span = L10(hi) - L10(lo);
+      if(span >= 1.5){ for(let e = Math.ceil(L10(lo) - 1e-9); e <= L10(hi) + 1e-9; e++) out.push(Math.pow(10, e)); }
+      else { for(const v of [10,20,30,50,70,100,150,200,300,400,500,700,1000,1500,2000]) if(v >= lo && v <= hi) out.push(v); }
+    } else { const raw = (hi - lo)/6, p = Math.pow(10, Math.floor(L10(raw))), st = [1,2,5,10].map(k => k*p).find(s => s >= raw); for(let v = Math.ceil(lo/st)*st; v <= hi + 1e-9; v += st) out.push(v); }
+    return out; };
+  const lab = v => v >= 1e9 ? v/1e9 + 'B' : v >= 1e6 ? v/1e6 + 'M' : v >= 1e4 ? v/1e3 + 'k' : sig(v, 4);
+  c.strokeStyle = C.line; c.fillStyle = C.muted;
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for(const v of ticks(o.x0, o.x1, o.xlog)){ c.beginPath(); c.moveTo(X(v), m.t); c.lineTo(X(v), H - m.b); c.stroke(); c.fillText(lab(v), X(v), H - m.b + 6); }
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for(const v of ticks(o.y0, o.y1, o.ylog)){ c.beginPath(); c.moveTo(m.l, Y(v)); c.lineTo(W - m.r, Y(v)); c.stroke(); c.fillText(lab(v), m.l - 7, Y(v)); }
+  c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(o.xl, (m.l + W - m.r)/2, H - 2);
+  c.save(); c.translate(12, (m.t + H - m.b)/2); c.rotate(-Math.PI/2); c.textBaseline = 'middle'; c.fillText(o.yl, 0, 0); c.restore();
+  c.save(); c.beginPath(); c.rect(m.l, m.t, W - m.l - m.r, H - m.t - m.b); c.clip();
+  return {c, X, Y, m, W, H, o, done: () => c.restore()};
+}
+function path(a, pts, color, w = 2.5, dash = []){ const c = a.c; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(a.X(p[0]), a.Y(p[1])) : c.moveTo(a.X(p[0]), a.Y(p[1]))); c.strokeStyle = color; c.lineWidth = w; c.setLineDash(dash); c.lineJoin = 'round'; c.stroke(); c.setLineDash([]); }
+const hline = (a, y, color, dash = [6, 5], w = 1.8) => path(a, [[a.o.x0, y], [a.o.x1, y]], color, w, dash);
+const vline = (a, x, color, dash = [3, 4], w = 1.8) => path(a, [[x, a.o.y0], [x, a.o.y1]], color, w, dash);
+function dot(a, x, y, color, r = 5, hollow = false){ const c = a.c; c.beginPath(); c.arc(a.X(x), a.Y(y), r, 0, 7); if(hollow){ c.fillStyle = C.bg; c.fill(); c.strokeStyle = color; c.lineWidth = 2; c.stroke(); } else { c.fillStyle = color; c.fill(); } }
+function text(a, s, x, y, color, align = 'left', dy = -6){ const c = a.c; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic'; c.font = '600 12.5px ui-sans-serif, -apple-system, "Segoe UI", Arial, sans-serif'; c.fillText(s, a.X(x) + (align === 'left' ? 6 : -6), a.Y(y) + dy); }
+
+/* ---------- shared wiring ---------- */
+function presets(boxId, list, apply){
+  const box = $(boxId);
+  list.forEach((p, i) => { const b = document.createElement('button'); b.className = 'preset'; b.type = 'button'; b.innerHTML = `${p.name}<small>${p.note}</small>`;
+    b.addEventListener('click', () => { apply(p); [...box.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); }); box.append(b); });
+  return () => box.firstChild.click();
+}
+const clearPreset = boxId => [...$(boxId).children].forEach(x => x.classList.remove('on'));
+function bind(ids, boxId, fn){ ids.forEach(id => { $(id).addEventListener('input', () => { clearPreset(boxId); fn(); }); $(id).addEventListener('change', () => { clearPreset(boxId); fn(); }); }); }
+const num = id => parseFloat($(id).value);
+
+/* ============ TAB 1: S-N curve ============ */
+let knee = true;
+function material(){
+  const Su = num('aSu'), Sy = Math.min(num('aSy'), Su), S1 = 0.9*Su, Se = Math.min(num('aR')/100*Su, S1*0.98), Nk = Math.pow(10, num('aK'));
+  const b = L10(Se/S1)/(L10(Nk) - 3);
+  const stress = N => (knee && N >= Nk) ? Se : S1*Math.pow(N/1e3, b);
+  const life = S => S >= S1 ? 1e3*Math.pow(S/S1, 1/b) : (knee && S < Se) ? Infinity : 1e3*Math.pow(S/S1, 1/b);
+  return {Su, Sy, S1, Se, Nk, b, stress, life};
+}
+function curvePts(M, x0, x1, shift = 1){ const pts = []; for(let e = L10(x0); e <= L10(x1) + 1e-9; e += 0.02){ const N = Math.pow(10, e); pts.push([N, M.stress(N*shift)]); } return pts; }
+let snAxes = null;
+function drawSN(){
+  const M = material(), S = num('aS'), rpm = num('aRpm');
+  $('aSuv').textContent = M.Su; $('aSyv').textContent = M.Sy; $('aRv').textContent = num('aR') + ' % = ' + Math.round(M.Se) + ' MPa';
+  $('aKv').textContent = cyc(M.Nk); $('aSv').textContent = S; $('aRpmv').textContent = sig(rpm, 4);
+  $('aKnee').classList.toggle('on', knee); $('aKnee').textContent = knee ? 'Curve goes flat at reference life' : 'No flat part: curve keeps falling';
+  const N = M.life(S), low = S >= M.S1, factor = Math.pow(1.1, -1/M.b);
+  $('snTiles').innerHTML =
+    tile('Life at this stress', low ? 'under 1,000' : cyc(N), low ? 'low-cycle region, outside the curve' : isFinite(N) ? 'cycles to failure, median' : 'below the fatigue limit', true) +
+    tile('Running time', low ? 'under ' + dur(1000/rpm) : dur(N/rpm), 'at ' + sig(rpm, 4) + ' cycles per minute') +
+    tile('Static margin', sig(M.Sy/S, 3), S < M.Sy ? 'yield ÷ stress, passes a static check' : 'yield ÷ stress, the part yields') +
+    tile('Basquin exponent b', M.b.toFixed(3), 'slope of the line on log-log axes') +
+    tile('10 % more stress', '÷ ' + sig(factor, 2), 'what it does to the life');
+  let v;
+  if(low) v = `<b>${S} MPa is above 90 percent of ultimate strength.</b> The part fails in fewer than 1,000 cycles and a stress-life curve is the wrong model. Low-cycle fatigue needs a strain-life approach.`;
+  else if(!isFinite(N)) v = `<b>${S} MPa is below the fatigue limit of ${Math.round(M.Se)} MPa.</b> The curve predicts no fatigue failure. Treat that as a good approximation, since corrosion, notches and very long lives can all remove the flat part.`;
+  else if(S < M.Sy) v = `<b>${S} MPa is below the yield strength of ${M.Sy} MPa and the part still breaks.</b> The median life is ${cyc(N)} cycles, which is ${dur(N/rpm)} at this speed. A static check would pass this design with a margin of ${sig(M.Sy/S, 3)}.`;
+  else v = `<b>${S} MPa is at or above yield.</b> The part deforms on the first load and the median fatigue life is only ${cyc(N)} cycles.`;
+  $('snVerdict').innerHTML = v;
+  const x1 = Math.max(1e8, M.Nk*10), y1 = Math.ceil(M.Su*1.02/50)*50, y0 = Math.max(0, Math.floor(Math.min(M.Se, S)*0.7/50)*50);
+  const a = axes($('snCv'), {xlog: true, x0: 1e3, x1, y0, y1, xl: 'Cycles to failure (log scale)', yl: 'Stress amplitude, MPa'}); snAxes = {a, M};
+  if(M.Sy > M.Se){ a.c.fillStyle = 'rgba(245,176,65,.10)'; a.c.fillRect(a.X(1e3), a.Y(M.Sy), a.X(x1) - a.X(1e3), a.Y(M.Se) - a.Y(M.Sy)); }
+  hline(a, M.Sy, C.red); text(a, 'yield ' + M.Sy + ' MPa', x1, M.Sy, C.red, 'right');
+  hline(a, M.Se, C.green); text(a, (knee ? 'fatigue limit ' : 'strength at reference life ') + Math.round(M.Se) + ' MPa', x1, M.Se, C.green, 'right', 16);
+  path(a, curvePts(M, 1e3, x1), C.blue, 3.5);
+  if(!low){ const Np = isFinite(N) ? N : x1; path(a, [[1e3, S], [Np, S]], C.amber, 1.6, [3, 4]); if(isFinite(N)){ path(a, [[N, y0], [N, S]], C.amber, 1.6, [3, 4]); dot(a, N, S, C.amber, 6.5); text(a, cyc(N) + ' cycles', N, S, C.amber, N > x1/30 ? 'right' : 'left'); } }
+  else hline(a, S, C.amber, [3, 4]);
+  a.done();
+}
+$('aKnee').addEventListener('click', () => { knee = !knee; clearPreset('snPresets'); drawSN(); });
+$('snCv').addEventListener('pointermove', e => { if(!snAxes) return; const {a, M} = snAxes, r = e.target.getBoundingClientRect(), y = e.clientY - r.top;
+  const S = a.o.y0 + (a.H - a.m.b - y)/(a.H - a.m.t - a.m.b)*(a.o.y1 - a.o.y0); if(S <= 0) return; const N = M.life(S);
+  $('snRead').textContent = `${Math.round(S)} MPa: ` + (S >= M.S1 ? 'fewer than 1,000 cycles' : isFinite(N) ? cyc(N) + ' cycles, ' + dur(N/num('aRpm')) : 'below the fatigue limit, no failure predicted'); });
+$('snCv').addEventListener('pointerleave', () => $('snRead').textContent = 'Move the pointer over the chart to read the life at any stress');
+bind(['aSu','aSy','aR','aK','aS','aRpm'], 'snPresets', drawSN);
+const snStart = presets('snPresets', [
+  {name: 'Steel shaft from the article', note: '350 MPa against a 400 MPa yield', v: [600, 400, 50, 6, 350, 1500], knee: true},
+  {name: 'Same shaft loaded to yield', note: '400 MPa, life drops to 34,000 cycles', v: [600, 400, 50, 6, 400, 1500], knee: true},
+  {name: 'Same shaft under the limit', note: '290 MPa, below the 300 MPa knee', v: [600, 400, 50, 6, 290, 1500], knee: true},
+  {name: 'Aluminum bracket, no knee', note: '95 MPa quoted at 500 million cycles', v: [310, 275, 30.5, 8.7, 120, 3000], knee: false},
+  {name: 'High-strength steel spring', note: 'Strong, and still finite at 700 MPa', v: [1400, 1200, 45, 6, 700, 600], knee: true}
+], p => { ['aSu','aSy','aR','aK','aS','aRpm'].forEach((id, i) => $(id).value = p.v[i]); knee = p.knee; drawSN(); });
+
+/* ============ TAB 2: scatter and design curve ============ */
+let scSeed = 7;
+function drawSC(){
+  const M = material(), s = num('bSig'), n = num('bN'), k = num('bK'), Lr = Math.pow(10, num('bL')), shift = Math.pow(10, k*s);
+  $('bSigv').textContent = s.toFixed(2); $('bNv').textContent = n; $('bKv').textContent = k.toFixed(2); $('bLv').textContent = cyc(Lr);
+  const pf = ncdf(-k), Sm = M.stress(Lr), Sd = M.stress(Lr*shift), give = (1 - Sd/Sm)*100;
+  $('scTiles').innerHTML =
+    tile('Median curve allows', Math.round(Sm) + ' MPa', 'half the parts fail before ' + cyc(Lr)) +
+    tile('Design curve allows', Math.round(Sd) + ' MPa', 'at ' + k.toFixed(2) + ' standard deviations', true) +
+    tile('Stress given up', give.toFixed(1) + ' %', 'the price of the margin') +
+    tile('Life factor', '÷ ' + sig(shift, 3), 'design curve shifted left by this') +
+    tile('Early failures', pf >= 0.01 ? (pf*100).toFixed(1) + ' %' : '1 in ' + sig(1/pf, 2), 'parts expected below the design curve');
+  $('scSub').textContent = `${n} specimens at each of four stress levels, material from tab 1 (${M.Su} MPa ultimate, ${knee ? 'knee' : 'reference'} at ${cyc(M.Nk)})`;
+  const z = rng(scSeed), top = M.S1*0.86, bot = M.Se*1.06, levels = [0, 1, 2, 3].map(i => top - (top - bot)*i/3), pts = [];
+  levels.forEach(S => { for(let i = 0; i < n; i++) pts.push([M.life(S)*Math.pow(10, s*z()), S]); });
+  const x0 = 1e3, x1 = Math.max(1e7, M.Nk*30), y1 = Math.ceil(M.S1/50)*50, y0 = Math.floor(M.Se*0.8/50)*50;
+  const a = axes($('scCv'), {xlog: true, x0, x1, y0, y1, xl: 'Cycles to failure (log scale)', yl: 'Stress amplitude, MPa'});
+  path(a, curvePts(M, x0, x1), C.text, 3); path(a, curvePts(M, x0, x1, shift), C.red, 3, [8, 6]);
+  vline(a, Lr, C.amber); text(a, 'required life', Lr, y1, C.amber, Lr > x1/20 ? 'right' : 'left', 16);
+  pts.forEach(p => dot(a, Math.min(Math.max(p[0], x0), x1), p[1], C.blue, 4.5));
+  if(knee){ const Sr = M.Se*0.95; [2, 2.6, 3.4].forEach(f => { const x = M.Nk*f; dot(a, x, Sr, C.green, 5, true); path(a, [[x*1.08, Sr], [x*1.45, Sr]], C.green, 2); }); }
+  dot(a, Lr, Sm, C.text, 6); dot(a, Lr, Sd, C.red, 6);
+  a.done();
+  $('scVerdict').innerHTML = `For a required life of <b>${cyc(Lr)} cycles</b>, the median curve allows ${Math.round(Sm)} MPa and the design curve allows <b>${Math.round(Sd)} MPa</b>. Giving up ${give.toFixed(1)} percent of stress moves the part from a coin flip to about ${pf >= 0.01 ? (pf*100).toFixed(1) + ' percent' : 'one in ' + sig(1/pf, 2)} early failures.` + (knee && Lr*shift >= M.Nk ? ' At this life the design curve has already reached the flat fatigue limit.' : '');
+}
+$('bNew').addEventListener('click', () => { scSeed = (scSeed*31 + 11) % 100000; drawSC(); });
+bind(['bSig','bN','bK','bL'], 'scPresets', drawSC);
+const scStart = presets('scPresets', [
+  {name: 'Article example', note: 'Scatter 0.20, margin 3, life 200,000', v: [0.2, 6, 3, 5.3]},
+  {name: 'Tight process', note: 'Scatter 0.10, the curves almost touch', v: [0.1, 6, 3, 5.3]},
+  {name: 'Welded joint', note: 'Scatter 0.35, margin 2 as in weld codes', v: [0.35, 8, 2, 5.3]},
+  {name: 'Only three specimens per level', note: 'How little a small test shows', v: [0.2, 3, 3, 5.3]}
+], p => { ['bSig','bN','bK','bL'].forEach((id, i) => $(id).value = p.v[i]); drawSC(); });
+
+/* ============ TAB 3: fit your data ============ */
+function sample(S1k, b, s, levels, n, seed){ const z = rng(seed), out = []; levels.forEach(S => { for(let i = 0; i < n; i++) out.push(S + ', ' + Number((1e3*Math.pow(S/S1k, 1/b)*Math.pow(10, s*z())).toPrecision(3))); }); return out.join('\n'); }
+function drawFit(){
+  const k = num('cK'), Lr = Math.pow(10, num('cL')); $('cKv').textContent = k.toFixed(2); $('cLv').textContent = cyc(Lr);
+  const rows = $('cData').value.split(/\n+/).map(l => l.trim().split(/[\s,;]+/).map(Number)).filter(r => r.length >= 2 && r[0] > 0 && r[1] > 0);
+  const lev = [...new Set(rows.map(r => r[0]))].sort((p, q) => q - p);
+  if(rows.length < 4 || lev.length < 2){ $('cErr').textContent = 'Enter at least 4 specimens at 2 or more stress levels, as "stress, cycles".'; $('fitTiles').innerHTML = ''; $('cTable').innerHTML = ''; $('cVerdict').textContent = ''; axes($('cCv'), {xlog: true, ylog: true, x0: 1e3, x1: 1e7, y0: 100, y1: 1000, xl: 'Cycles to failure (log scale)', yl: 'Stress amplitude, MPa (log scale)'}).done(); return; }
+  $('cErr').textContent = '';
+  const xs = rows.map(r => L10(r[0])), ys = rows.map(r => L10(r[1])), n = rows.length, mx = xs.reduce((p, q) => p + q)/n, my = ys.reduce((p, q) => p + q)/n;
+  let sxx = 0, sxy = 0, syy = 0; xs.forEach((x, i) => { sxx += (x - mx)**2; sxy += (x - mx)*(ys[i] - my); syy += (ys[i] - my)**2; });
+  const c1 = sxy/sxx, c0 = my - c1*mx, sse = ys.reduce((p, y, i) => p + (y - c0 - c1*xs[i])**2, 0), s = Math.sqrt(sse/(n - 2)), r2 = 1 - sse/syy, b = 1/c1;
+  const lifeAt = S => Math.pow(10, c0 + c1*L10(S)), stressAt = N => Math.pow(10, (L10(N) - c0)/c1), shift = Math.pow(10, k*s);
+  const Sm = stressAt(Lr), Sd = stressAt(Lr*shift);
+  $('fitTiles').innerHTML =
+    tile('Basquin exponent b', b.toFixed(3), 'stress = A × N^b') +
+    tile('Inverse slope', (-c1).toFixed(1), 'life falls with stress to this power') +
+    tile('Scatter', s.toFixed(3), 'std. dev. of log10(life) about the line') +
+    tile('R²', r2.toFixed(3), n + ' specimens, ' + lev.length + ' stress levels') +
+    tile('Design stress', Math.round(Sd) + ' MPa', 'for ' + cyc(Lr) + ' cycles', true);
+  const Ns = rows.map(r => r[1]), Ss = rows.map(r => r[0]);
+  const x0 = Math.pow(10, Math.floor(L10(Math.min(...Ns, Lr)/shift) - 0.2)), x1 = Math.pow(10, Math.ceil(L10(Math.max(...Ns, Lr)) + 0.2));
+  const y0 = Math.min(...Ss, Sd)*0.8, y1 = Math.max(...Ss)*1.2;
+  const a = axes($('cCv'), {xlog: true, ylog: true, x0, x1, y0, y1, xl: 'Cycles to failure (log scale)', yl: 'Stress amplitude, MPa (log scale)'});
+  path(a, [[x0, stressAt(x0)], [x1, stressAt(x1)]], C.teal, 3); path(a, [[x0, stressAt(x0*shift)], [x1, stressAt(x1*shift)]], C.red, 3, [8, 6]);
+  vline(a, Lr, C.amber); rows.forEach(r => dot(a, r[1], r[0], C.blue, 4.5)); dot(a, Lr, Sm, C.teal, 6); dot(a, Lr, Sd, C.red, 6);
+  a.done();
+  $('cTable').innerHTML = '<tr><th>Stress, MPa</th><th>Specimens</th><th>Shortest life</th><th>Median line</th><th>Design line</th></tr>' +
+    lev.map(S => { const at = rows.filter(r => r[0] === S).map(r => r[1]); return `<tr><td>${S}</td><td>${at.length}</td><td>${cyc(Math.min(...at))}</td><td>${cyc(lifeAt(S))}</td><td>${cyc(lifeAt(S)/shift)}</td></tr>`; }).join('');
+  const under = rows.filter(r => r[1] < lifeAt(r[0])/shift).length;
+  $('cVerdict').innerHTML = `For <b>${cyc(Lr)} cycles</b> the fitted median line allows ${Math.round(Sm)} MPa and the design line allows <b>${Math.round(Sd)} MPa</b>. ${under ? under + ' of your specimens fall' : 'None of your specimens falls'} below the design line. ` + (s > 0.3 ? 'The scatter is wide, which is common for welds and cast parts. Check for mixed failure modes before trusting one line.' : n < 12 ? 'With fewer than 12 specimens the scatter estimate is rough, so treat the design line as provisional.' : 'The line holds only inside the tested stress range. Do not extend it past your longest test.');
+}
+bind(['cData','cK','cL'], 'fitPresets', drawFit);
+const fitStart = presets('fitPresets', [
+  {name: 'Steel bars, 24 specimens', note: 'Six at each of four levels, as in the article', t: () => sample(540, -0.0851, 0.2, [450, 400, 350, 320], 6, 7), v: [3, 5.3]},
+  {name: 'Aluminum alloy, 20 specimens', note: 'Shallower line, long lives', t: () => sample(280, -0.0824, 0.18, [200, 170, 140, 120, 105], 4, 21), v: [3, 6.5]},
+  {name: 'Welded joint, wide scatter', note: 'Steep line, scatter near 0.35', t: () => sample(420, -0.2, 0.35, [200, 150, 110, 80], 5, 33), v: [2, 6]},
+  {name: 'Small test, 6 specimens', note: 'What a quick screening run gives', t: () => sample(540, -0.0851, 0.2, [440, 380, 330], 2, 5), v: [3, 5.3]}
+], p => { $('cData').value = p.t(); $('cK').value = p.v[0]; $('cL').value = p.v[1]; drawFit(); });
+
+/* ============ TAB 4: from lab bar to real part ============ */
+const SURF = {pol: [1, 0, 'Mirror polished'], grd: [1.58, -0.085, 'Ground'], mach: [4.51, -0.265, 'Machined or cold drawn'], hot: [57.7, -0.718, 'Hot rolled'], forg: [272, -0.995, 'As forged']};
+function drawPart(){
+  const Su = num('dSu'), Sy = Math.min(num('dSy'), Su), d = num('dD'), Kf = num('dKf'), Sa = num('dSa'), Sm = num('dSm'), load = $('dLoad').value, sf = SURF[$('dSurf').value], kc = num('dRel');
+  $('dSuv').textContent = Su; $('dSyv').textContent = Sy; $('dDv').textContent = d; $('dKfv').textContent = Kf.toFixed(2); $('dSav').textContent = Sa; $('dSmv').textContent = Sm;
+  const Se0 = Math.min(0.5*Su, 700), ka = Math.min(1, sf[0]*Math.pow(Su, sf[1]));
+  const kb = load === 'axial' ? 1 : d <= 51 ? Math.min(1, 1.24*Math.pow(d, -0.107)) : 1.51*Math.pow(d, -0.157);
+  const kl = load === 'bend' ? 1 : load === 'axial' ? 0.85 : 0.59, Se = Se0*ka*kb*kl*kc, eff = Kf*Sa;
+  const nG = 1/(eff/Se + Sm/Su), nS = 1/(eff/Se + Sm/Sy), nY = Sy/(Sa + Sm), f2 = x => isFinite(x) ? (x > 99 ? '> 99' : x.toFixed(2)) : 'no load';
+  $('partTiles').innerHTML =
+    tile('Polished-bar limit', Math.round(Se0) + ' MPa', 'half of ultimate strength') +
+    tile('Limit of the real part', Math.round(Se) + ' MPa', Math.round((1 - Se/Se0)*100) + ' % lost to the factors', true) +
+    tile('Goodman safety factor', f2(nG), nG >= 1 ? 'infinite life predicted' : 'finite life') +
+    tile('Soderberg safety factor', f2(nS), nS >= 1 ? 'infinite life predicted' : 'finite life') +
+    tile('First-cycle yield factor', f2(nY), nY >= 1 ? 'no yielding' : 'yields on first load');
+  const row = (n, v, why) => `<tr><td>${n}</td><td>${v}</td><td style="font-family:var(--sans);text-align:left;color:var(--muted)">${why}</td></tr>`;
+  $('dTable').innerHTML = '<tr><th>Step</th><th>Value</th><th style="text-align:left">Reason</th></tr>' +
+    row('Polished-bar limit', Math.round(Se0) + ' MPa', 'small mirror-polished bar in rotating bending') +
+    row('Surface factor', ka.toFixed(3), sf[2] + ', stronger steels lose more') +
+    row('Size factor', kb.toFixed(3), load === 'axial' ? 'no size effect in axial loading' : d + ' mm diameter, more surface to start a crack') +
+    row('Load factor', kl.toFixed(2), load === 'bend' ? 'bending is the reference case' : load === 'axial' ? 'whole section sees the peak stress' : 'shear loading') +
+    row('Reliability factor', kc.toFixed(3), 'moves from the median to the chosen reliability') +
+    row('Limit of the real part', Math.round(Se) + ' MPa', 'product of the rows above') +
+    row('Alternating stress × Kf', Math.round(eff) + ' MPa', 'the notch raises the alternating stress at its root');
+  const x1 = Math.ceil(Su*1.05/100)*100, y1 = Math.ceil(Math.max(Se0, eff, Sy*0.5)*1.15/50)*50;
+  const a = axes($('dCv'), {x0: 0, x1, y0: 0, y1, xl: 'Mean stress, MPa', yl: 'Alternating stress, MPa'});
+  path(a, [[0, Se0], [Su, 0]], C.muted, 1.6, [4, 4]); path(a, [[0, Sy], [Sy, 0]], C.red, 1.8, [6, 5]);
+  path(a, [[0, Se], [Sy, 0]], C.violet, 3); path(a, [[0, Se], [Su, 0]], C.teal, 3);
+  dot(a, Math.min(Sm, x1), Math.min(eff, y1), C.amber, 7); text(a, `${Sm} mean, ${Math.round(eff)} alternating`, Math.min(Sm, x1), Math.min(eff, y1), C.amber, Sm > x1*0.6 ? 'right' : 'left', -10);
+  a.done();
+  $('partVerdict').innerHTML = (nY < 1 ? '<b>The part yields on the first load.</b> Fatigue is not the first problem here. ' : nS >= 1 ? `<b>Both criteria predict infinite life.</b> Soderberg, the more conservative one, gives a factor of ${f2(nS)}. ` : nG >= 1 ? `<b>Goodman passes at ${f2(nG)} and Soderberg fails at ${f2(nS)}.</b> The design sits between the two lines, so the answer depends on how conservative the criterion must be. ` : `<b>Both criteria predict finite life.</b> Goodman gives a factor of ${f2(nG)}. `) +
+    `The handbook limit of ${Math.round(Se0)} MPa became ${Math.round(Se)} MPa for this part` + (Kf > 1 ? `, and the notch turns ${Sa} MPa of alternating stress into ${Math.round(eff)} MPa.` : '.');
+}
+bind(['dSu','dSy','dSurf','dLoad','dD','dRel','dKf','dSa','dSm'], 'partPresets', drawPart);
+const partStart = presets('partPresets', [
+  {name: 'Machined shaft with a shoulder', note: '40 mm, Kf 1.8, 99 % reliability', v: [600, 400, 'mach', 'bend', 40, '0.814', 1.8, 70, 60]},
+  {name: 'Polished laboratory bar', note: 'Every factor equal to one', v: [600, 400, 'pol', 'bend', 7, '1', 1, 250, 0]},
+  {name: 'As-forged lifting hook', note: 'Rough surface, high mean load', v: [700, 480, 'forg', 'axial', 60, '0.753', 1.3, 40, 200]},
+  {name: 'Ground high-strength spindle', note: '1,400 MPa steel, small notch', v: [1400, 1200, 'grd', 'bend', 25, '0.868', 1.4, 300, 150]},
+  {name: 'Hot-rolled torsion bar', note: 'Shear loading with a keyway', v: [520, 300, 'hot', 'tors', 50, '0.897', 2.2, 30, 40]}
+], p => { ['dSu','dSy','dSurf','dLoad','dD','dRel','dKf','dSa','dSm'].forEach((id, i) => $(id).value = p.v[i]); drawPart(); });
+
+/* ---------- tabs ---------- */
+const draw = {sn: drawSN, sc: drawSC, fit: drawFit, part: drawPart};
+let current = 'sn';
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  current = t.dataset.t;
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + current));
+  draw[current]();
+}));
+snStart(); scStart(); fitStart(); partStart();
+window.addEventListener('resize', () => draw[current]());
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
